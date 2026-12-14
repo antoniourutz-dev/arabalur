@@ -543,7 +543,7 @@ const energyDesk = (() => {
     x,
   ) => `<div class="eBlock">${heading('utility-pole', t('Alternativas de conexión', 'Konexio-aukerak'))}
  <p>${t('Elige una subestación como referencia para la distancia y el coste. La asignación depende del gestor.', 'Aukeratu azpiestazioa distantzia eta kostua kalkulatzeko. Kudeatzaileak erabakitzen du esleipena.')}</p>
- <div class="eStationList">${x.stations.map((s) => `<button data-e="station:${s.id}" type="button" aria-pressed="${s.id === x.station.id}"><span>${esc(s.name)}${s.star ? '<i class="eStar">0*</i>' : ''}<small>${s.kv.map((k) => fmt(k)).join(' / ')} kV</small></span><b>${distance(s.distance)}</b></button>`).join('')}</div>
+ <div class="eStationList">${x.stations.map((s) => `<button data-e="station:${s.id}" type="button" aria-pressed="${s.id === x.station.id}"><span>${esc(s.name)}${s.star ? '<i class="eStar">0*</i>' : ''}<small>${s.kv.length ? s.kv.map((k) => fmt(k)).join(' / ') + ' kV' : t('Tensión sin confirmar', 'Tentsioa egiaztatu gabe')}</small></span><b>${distance(s.distance)}</b></button>`).join('')}</div>
  ${
    x.station
      ? `<dl>${pair(t('Máximo firme publicado', 'Argitaratutako maximo irmoa'), num(x.station.firm, 'MW'))}${pair(t('Déficit frente al máximo publicado', 'Gabezia argitaratutako maximoarekiko'), num(x.station.firm == null ? null : Math.max(0, p.mw - x.station.firm), 'MW'))}

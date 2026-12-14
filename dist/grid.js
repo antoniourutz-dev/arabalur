@@ -441,6 +441,7 @@ const redIndustrial = (() => {
  <div class="grFilters">${dropdown('town', t('Municipio', 'Udalerria'), [['', t('Municipios', 'Udalerriak')], ...data.towns.map((v, i) => [String(i), v])])}${dropdown('kv', t('Tensión', 'Tentsioa'), [['', t('Tensión', 'Tentsioa')], ...[...vs].sort((a, b) => b - a).map((v) => [String(v), fmt(v) + ' kV']), ['nd', t('Sin dato', 'Daturik gabe')]])}${dropdown(s ? 'cap' : 'src', s ? t('Datos', 'Datuak') : t('Capa de líneas', 'Linea-geruza'), modes)}</div>`;
   }
   function grRow(a, small = false, extra = '') {
+    if (!a) return '';
     const stat = a.kind === 's',
       kv = displayKv(a),
       s = stat
@@ -908,7 +909,7 @@ const redIndustrial = (() => {
           ...new Set([
             ...(sel.kind === 's' ? data.h : []),
             ...rows.filter((x) => ['s', 'h', sel.kind].includes(x.kind)),
-            ...(sel.near?.map(([id]) => byId[id]) || []),
+            ...(sel.near?.map(([id]) => byId[id]).filter(Boolean) || []),
             sel,
           ]),
         ]
