@@ -108,13 +108,13 @@ function searchbar() {
         (n ? ' (' + n + ')' : '') +
         '</button></div>' +
         (!n && !f.q
-          ? '<button class="home3" data-act="project">' +
+          ? '<div class="lHome"><button class="home3" data-act="project">' +
             icon('chart-no-axes-combined', 18) +
-            t(
-              'Buscar parcelas para mi proyecto',
-              'Bilatu nire proiekturako lursailak',
-            ) +
-            '</button>'
+            t('Buscar parcelas', 'Bilatu lursailak') +
+            '</button><button class="home3" data-act="lab:optimizar">' +
+            icon('factory', 18) +
+            t('Optimizar fábrica', 'Fabrika optimizatu') +
+            '</button></div>'
           : '') +
         (n
           ? '<div id="clear"><span>' +
@@ -1394,6 +1394,9 @@ async function action(op) {
   )
     resetSpot(true);
   switch (a) {
+    case 'lab':
+      await industrialLab.start(v);
+      break;
     case 'energy':
       await energyDesk.open(v);
       break;
@@ -1819,6 +1822,11 @@ async function boot() {
   }
   initEvents();
   render();
+  if (params.has('industria')) {
+    await industrialLab.open(params.get('industria'), params);
+    sync();
+    return;
+  }
   if (params.get('energia') === '1') {
     await energyDesk.open(params.get('ref') || '', params);
     sync();

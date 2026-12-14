@@ -446,9 +446,11 @@ const energyDesk = (() => {
  ${!list && !com ? B('list', t('Resultados', 'Emaitzak'), 'list', 'eLink') : ''}
  <span id="eSel">${!com && view !== 'method' ? selectBtn : ''}</span>${B('method', icon('info', 17) + '<span class="eSr">' + t('Método', 'Metodoa') + '</span>', '', 'eMobile')}</div>`;
     el.innerHTML = list
-      ? listing()
+      ? `<div class="lEntry"><button class="lStart" data-act="lab:fromEnergy">${icon('factory', 18)}${t('Optimizar fábrica a 20 años', 'Fabrika 20 urterako optimizatu')}</button><button class="lText" data-act="lab:balance">${icon('chart-area', 17)}${t('Balance eléctrico', 'Balantze elektrikoa')}</button></div>` +
+        listing()
       : one
-        ? detail(getRow(focusCode))
+        ? `<button type="button" class="lStart" data-act="lab:fromEnergy:${esc(focusCode)}">${icon('factory', 18)}${t('Optimizar esta implantación', 'Ezarpen hau optimizatu')}</button>` +
+          detail(getRow(focusCode))
         : com
           ? comparison()
           : method();
@@ -1089,5 +1091,5 @@ const energyDesk = (() => {
     paint();
   }
   let returnComparison = false;
-  return { open, launch };
+  return { open, launch, toFactory: () => ({ ...p, custom: actual?.vals }) };
 })();

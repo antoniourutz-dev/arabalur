@@ -436,7 +436,7 @@ const redIndustrial = (() => {
           ['f', 'GeoAraba · ALT'],
         ];
     return `<div class="row"><h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1><div class="energyGrid"><button type="button" data-act="energy">${icon('zap', 15)}${t('Evaluar MW', 'MW aztertu')}</button>${mini('info', t('Cobertura y fuentes', 'Estaldura eta iturriak'), 'info')}</div></div>
- <div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
+ ${industrialLab.shortcuts()}<div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
  <label class="search">${icon('search')}<input type="search" autocomplete="off" id="gridSearch" value="${esc(net.q)}" placeholder="${t('Nombre, municipio o código', 'Izena, udalerria edo kodea')}" aria-label="${t('Buscar en la red', 'Bilatu sarean')}"></label>
  <div class="grFilters">${dropdown('town', t('Municipio', 'Udalerria'), [['', t('Municipios', 'Udalerriak')], ...data.towns.map((v, i) => [String(i), v])])}${dropdown('kv', t('Tensión', 'Tentsioa'), [['', t('Tensión', 'Tentsioa')], ...[...vs].sort((a, b) => b - a).map((v) => [String(v), fmt(v) + ' kV']), ['nd', t('Sin dato', 'Daturik gabe')]])}${dropdown(s ? 'cap' : 'src', s ? t('Datos', 'Datuak') : t('Capa de líneas', 'Linea-geruza'), modes)}</div>`;
   }
@@ -730,7 +730,7 @@ const redIndustrial = (() => {
   function stationBody(a) {
     const s = a.ide,
       manual = a.footprints.length;
-    return `<dl>${baseInfo(t('Municipio cartográfico', 'Mapako udalerria'), data.towns[a.towns[0]])}${s ? baseInfo(t('Municipio i-DE', 'i-DEren udalerria'), s.municipality) : ''}${s ? baseInfo(t('Tensiones de acceso', 'Sarbide-tentsioak'), asKv(s.kv)) : ''}${baseInfo(t('Fuentes', 'Iturriak'), a.src.map(sourceName).join(' · '))}</dl>
+    return `${industrialLab.nearby(a, data.towns[a.towns[0]] || s?.municipality || '')}<dl>${baseInfo(t('Municipio cartográfico', 'Mapako udalerria'), data.towns[a.towns[0]])}${s ? baseInfo(t('Municipio i-DE', 'i-DEren udalerria'), s.municipality) : ''}${s ? baseInfo(t('Tensiones de acceso', 'Sarbide-tentsioak'), asKv(s.kv)) : ''}${baseInfo(t('Fuentes', 'Iturriak'), a.src.map(sourceName).join(' · '))}</dl>
  ${s && norm(data.towns[a.towns[0]]) !== norm(s.municipality) ? `<p class="grWarn">${t('El municipio indicado por i-DE difiere del que resulta al situar su coordenada en los límites de geoEuskadi.', 'i-DEk adierazitako udalerria eta geoEuskadiren mugen araberakoa ez datoz bat.')}</p>` : ''}
  ${s ? `${title3('plug-zap', 'i-DE · ' + s.id + ' · ' + deskData.demand.date)}<section id="grPower">${pointTable(a)}</section>` : `<p class="grWarn">${t('La edición pública enlaza la fuente de capacidad; no incorpora el registro. El uso y la tensión pueden estar sin documentar.', 'Ez dago lotutako sarbide-erregistrorik i-DEren datuetan. Baliteke erabilera eta tentsioa dokumentatu gabe egotea.')}</p>`}
  ${manual ? title3('layers', t('Recintos cartografiados', 'Mapako esparruak')) : ''}
@@ -1083,6 +1083,7 @@ const redIndustrial = (() => {
         offset: [0, 14],
       });
     }
+    industrialLab.overlay(layer, canClick);
     drawNames(taken);
     drawViewpoint();
   }

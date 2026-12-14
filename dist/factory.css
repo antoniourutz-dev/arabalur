@@ -1,0 +1,1296 @@
+.lHome,
+.lEntry,
+.labShort,
+.lRow,
+.lTop,
+.lLinks,
+.lSelects,
+.lPager,
+.lFind,
+.lHeroLinks,
+.lKeys,
+.lNav,
+.lab6 .dialogHead h2,
+.lUpload {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lHome {
+  gap: 7px;
+}
+.lHome .home3 {
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  gap: 5px;
+  padding: 8px;
+  line-height: 1.18;
+}
+.lHome .home3:last-child,
+.lStart {
+  background: #0b5b46;
+  color: #fff;
+}
+.lHome .home3:last-child:hover,
+.lStart:hover {
+  background: #073b32;
+  color: #fff;
+}
+.lEntry {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.lStart {
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-weight: 650;
+}
+.labShort {
+  gap: 6px;
+  margin: 12px 0 0;
+  flex-wrap: wrap;
+}
+.labShort button {
+  flex: 1;
+  background: #eff6f3;
+  color: #105842;
+  padding: 8px 6px;
+  gap: 4px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.labShort button:last-child[aria-pressed] {
+  flex: 0 0 34px;
+}
+.labShort button[aria-pressed='true'],
+.labShort button:hover {
+  background: #12624e;
+  color: white;
+}
+.leaflet-marker-icon.lPin {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px #193a3280;
+  color: white;
+  background: #2c6676;
+  border-radius: 7px;
+}
+.lPin.solar {
+  background: #aa6400;
+}
+.lPin.hydro {
+  background: #2855a5;
+}
+dialog.lab6 {
+  width: min(1520px, 97vw);
+  height: min(1100px, 96dvh);
+  max-width: 100%;
+  max-height: 100dvh;
+  border: 0;
+  --soft: #f4f8f6;
+  --tint: #dff4e8;
+  font-variant-numeric: tabular-nums;
+}
+.lab6 .dialogHead {
+  padding: 14px 24px;
+  justify-content: flex-start;
+}
+.lab6 .dialogHead h2 {
+  font-size: 1.23rem;
+  letter-spacing: -0.03em;
+}
+.lTop {
+  margin-left: auto;
+  gap: 20px;
+  margin-right: 6px;
+}
+.lTop button,
+.lText {
+  color: #096349;
+  font-weight: 650;
+}
+.lText:hover {
+  text-decoration: underline;
+}
+.lab6 .inside {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.lNav {
+  flex: none;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  gap: 22px;
+}
+.lNav button {
+  padding: 12px 0;
+  color: #51665f;
+  border-bottom: 3px solid transparent;
+  font-size: 0.94rem;
+}
+.lNav button[aria-pressed='true'] {
+  color: #056849;
+  font-weight: 700;
+  border-color: #08764f;
+}
+.lContent {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+  background: #f7faf8;
+}
+.lDesk {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(312px, 25%, 354px) minmax(0, 1fr);
+}
+#lSide,
+#lResult,
+.lScroll,
+.lContent,
+.lTable {
+  scrollbar-width: thin;
+  scrollbar-color: #b7cbc3 transparent;
+  overscroll-behavior: contain;
+}
+#lSide {
+  min-height: 0;
+  background: white;
+  border-right: 1px solid var(--line);
+}
+#lForm {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.lScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+#lForm > .primary {
+  flex: none;
+  margin: 12px 18px 17px;
+  min-height: 46px;
+  font-size: 0.94rem;
+}
+#lForm.lDirty > .primary {
+  box-shadow: 0 0 0 4px #d4efdf;
+}
+.lab6 h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.025em;
+}
+.lab6 h2 {
+  font-size: 1.44rem;
+}
+.lab6 p {
+  font-size: 0.92rem;
+  color: #425a51;
+  margin: 4px 0 0;
+}
+.lRow,
+.lPager {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.lPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.lField {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.875rem;
+  line-height: 1.28;
+  color: #40574f;
+  margin-top: 14px;
+  font-weight: 530;
+  min-width: 0;
+}
+.lField > span,
+.lab6 select,
+.lFind label {
+  border: 1px solid #cddbd6;
+  min-height: 40px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  background: white;
+  color: var(--ink);
+  font-size: 0.92rem;
+  padding: 0 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.lField span:focus-within,
+.lFind label:focus-within {
+  outline: 2px solid var(--green);
+}
+.lField input {
+  min-width: 0;
+  background: transparent;
+  border: none;
+  height: 35px;
+  outline: none;
+  width: 100%;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.lField input:disabled {
+  color: #74817b;
+}
+.lField input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.lField i {
+  font-size: 0.795rem;
+  color: #526960;
+  font-weight: 500;
+  white-space: nowrap;
+  font-style: normal;
+}
+.lab6 select {
+  appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+  background: white no-repeat center right 9px / 14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%23345149' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  text-overflow: ellipsis;
+}
+#lDemand,
+.lab6 .lInsight {
+  color: #095840;
+  padding: 10px 12px;
+  background: #e8f6ee;
+  border-radius: 9px;
+  margin: 12px 0;
+  line-height: 1.45;
+  font-weight: 550;
+  font-size: 0.875rem;
+}
+.lUpload {
+  position: relative;
+  cursor: pointer;
+  justify-content: center;
+  border: 1px dashed #9cb8ab;
+  border-radius: 8px;
+  color: #0b6249;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 38px;
+  overflow: hidden;
+}
+.lUpload input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.lUpload:focus-within {
+  outline: 2px solid var(--green);
+}
+#lForm .lText {
+  font-size: 0.84rem;
+}
+#lForm .lScroll > .lText {
+  margin: 10px 0;
+}
+#lError {
+  color: #8e321b;
+}
+.lab6 details {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  margin-top: 8px;
+}
+.lab6 details + details {
+  margin-top: 0;
+}
+.lab6 summary {
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: #23483d;
+}
+.lab6 details[open] summary {
+  margin-bottom: 7px;
+}
+#lResult {
+  overflow: auto;
+  min-width: 0;
+  padding: 20px 24px 32px;
+}
+#lResult.previous6:before {
+  content: 'Resultados anteriores · vuelve a optimizar para aplicar los cambios';
+  display: block;
+  padding: 10px;
+  background: #fff0d3;
+  color: #724005;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+:lang(eu) #lResult.previous6:before {
+  content: 'Aurreko emaitzak · optimizatu aldaketak aplikatzeko';
+}
+.lWait,
+.lEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  min-height: 320px;
+  gap: 14px;
+  padding: 20px;
+  color: var(--sub);
+}
+.lWait > span {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--line);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: lspin 0.9s linear infinite;
+}
+@keyframes lspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lWait > span {
+    animation: none;
+  }
+}
+.lWait progress {
+  accent-color: var(--green);
+  max-width: 88%;
+  width: 310px;
+  height: 9px;
+}
+.lLead {
+  margin-bottom: 16px;
+}
+.lLead p {
+  margin: 3px 0 0;
+  font-size: 0.875rem;
+}
+.lMobile {
+  display: none;
+}
+.lHero {
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(190px, 29%, 312px);
+  overflow: hidden;
+  background: linear-gradient(112deg, #0b4037, #105741);
+  color: white;
+  min-height: 210px;
+}
+.lHero h2 {
+  font-size: clamp(1.3rem, 1.75vw, 1.85rem);
+  margin: 4px 0 0;
+  color: #fff;
+}
+.lHero p {
+  color: #d4ede3;
+  margin: 3px 0 0;
+  font-size: 0.875rem;
+}
+.lHero .lKicker {
+  font-size: 0.8rem;
+  color: #a6f2bf;
+  font-weight: 680;
+  letter-spacing: 0.025em;
+  margin: 0;
+}
+.lBlock {
+  padding: 21px 24px;
+}
+.lPhoto {
+  position: relative;
+  min-width: 0;
+  background: #335a44;
+}
+.lPhoto svg {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-height: 100%;
+  height: auto;
+}
+.lPhoto span {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  color: white;
+  background: #133a30dc;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.81rem;
+}
+.lHeroLinks {
+  margin-top: 20px;
+  gap: 16px;
+}
+.lHeroLinks button {
+  color: #effff5;
+  font-size: 0.875rem;
+}
+.lHeroLinks button:hover {
+  text-decoration: underline;
+}
+.lMetrics,
+.lSet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.lMetrics > div,
+.lSet > div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+.lMetrics span,
+.lSet span {
+  font-size: 0.84rem;
+  color: #d2e7df;
+}
+.lMetrics b {
+  font-size: clamp(1.03rem, 1.4vw, 1.32rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.lMetrics.light {
+  margin: 16px 0;
+  padding: 14px;
+  background: #f1f7f4;
+  border-radius: 11px;
+}
+.lMetrics.light span,
+.lSet span {
+  color: #476259;
+}
+.lMetrics.light b {
+  font-size: 1.08rem;
+  color: var(--dark);
+}
+.lFlags {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: #704112;
+  font-size: 0.875rem;
+  padding: 13px 15px;
+  background: #fff4de;
+  border-radius: 11px;
+  line-height: 1.48;
+  margin: 12px 0 16px;
+}
+.lFlags svg {
+  margin-top: 1px;
+}
+.lSet {
+  grid-template-columns: 1.18fr 1fr 1fr 1fr 1.12fr;
+  background: #fff;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin: 0;
+  gap: 0;
+}
+.lSet > div {
+  padding: 0 12px;
+  border-left: 1px solid var(--line);
+}
+.lSet > div:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.lSet b {
+  font-size: 0.94rem;
+}
+.lSet > div:first-child b {
+  font-size: 0.855rem;
+}
+.lSub {
+  margin: 22px 0 11px;
+}
+.lSelects {
+  margin-bottom: 10px;
+  gap: 10px;
+}
+.lSelects select {
+  min-width: 0;
+  max-width: 55%;
+}
+.lColumn,
+.lChoice {
+  display: grid;
+  grid-template-columns: 2fr 1fr 0.95fr 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 11px 14px;
+}
+.lColumn {
+  font-size: 0.825rem;
+  color: var(--sub);
+  padding-block: 7px;
+}
+.lChoice {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  margin: 6px 0;
+  font-size: 0.88rem;
+}
+.lChoice:hover {
+  border-color: #6aab98;
+}
+.lChoice[aria-pressed='true'] {
+  background: #e5f6ec;
+  border-color: #2b966f;
+}
+.lChoice b {
+  font-size: 0.88rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.lChoice > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.lChoice .thumb {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+.lChoice small {
+  display: block;
+  color: #52655e;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+.lPager {
+  justify-content: flex-end;
+  font-size: 0.875rem;
+  color: var(--sub);
+  padding-top: 6px;
+}
+.lPanel {
+  max-width: 1320px;
+  padding: 24px;
+  margin: auto;
+}
+.lCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.lCard,
+.lCards article {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lCard {
+  margin: 14px 0;
+}
+.lab6 .lDL {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+}
+.lDL > div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 0.88rem;
+  border-bottom: 1px solid #e6edea;
+}
+.lDL dt {
+  color: #415e55;
+  font-weight: 450;
+}
+.lDL dd {
+  text-align: right;
+  font-weight: 610;
+  margin: 0;
+  flex: none;
+  max-width: 54%;
+}
+.lDL > div:last-child {
+  border: 0;
+}
+.lLinks {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.lab6 .lNote {
+  color: var(--sub);
+  font-size: 0.87rem;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.lMeta {
+  font-size: 0.875rem;
+  margin-bottom: 10px;
+  color: #4d675d;
+}
+.lMeta b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: #075d41;
+}
+.lCards h3 strong {
+  color: var(--green);
+}
+.lCards article > small {
+  display: block;
+  margin: 5px 0 9px;
+}
+.lTable {
+  max-width: 100%;
+  overflow: auto;
+  margin-top: 13px;
+}
+.lTable table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.875rem;
+  text-align: right;
+}
+.lTable td,
+.lTable th {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.lTable th {
+  color: #4d625b;
+  font-weight: 550;
+  background: #eef5f1;
+}
+.lTable th:first-child,
+.lTable td:first-child {
+  text-align: left;
+}
+.lGraph {
+  margin: 20px 0 12px;
+  padding: 0 12px;
+}
+.lGraph .lRow {
+  color: var(--sub);
+  font-size: 0.875rem;
+}
+.lGraph .lRow span {
+  font-weight: 700;
+  color: var(--green);
+}
+.lPlot {
+  height: 158px;
+  position: relative;
+}
+.lPlot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lPlot input[type='range'] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  margin: 0;
+  opacity: 0;
+}
+.lPlot:focus-within {
+  outline: 2px solid #1887ac;
+}
+.lAxis {
+  height: 30px;
+  position: relative;
+  color: #49635b;
+  font-size: 0.81rem;
+}
+.lAxis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.lKeys {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: 0.86rem;
+  gap: 10px 18px;
+}
+.lKeys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lKeys i,
+.lDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.lMix {
+  overflow: hidden;
+  display: flex;
+  height: 12px;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+.lCards select[name='territory'] {
+  margin-top: 10px;
+  width: 100%;
+}
+.lFind {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.lFind label {
+  flex: 1;
+  gap: 0;
+}
+.lFind input[type='search'] {
+  border: 0;
+  background: none;
+  outline: none;
+  flex: 1;
+  font-size: 0.91rem;
+  min-width: 0;
+  padding-left: 10px;
+  margin: 0;
+}
+@media (min-width: 1350px) {
+  #lResult .lCards {
+    gap: 18px;
+  }
+}
+@media (max-width: 1180px) {
+  #lResult .lCards {
+    grid-template-columns: 1fr;
+  }
+  .lColumn,
+  .lChoice {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  .lChoice > b:nth-child(4),
+  .lColumn span:nth-child(4) {
+    display: none;
+  }
+  .lSet {
+    grid-template-columns: 1.2fr 1fr 1fr;
+    row-gap: 15px;
+  }
+  .lSet > div:nth-child(4) {
+    border: none;
+    padding-left: 0;
+  }
+  .lBlock {
+    padding: 18px;
+  }
+  .lHero {
+    grid-template-columns: minmax(0, 1fr) 175px;
+  }
+  .lHero .lMetrics {
+    gap: 6px;
+  }
+  .lMetrics b {
+    font-size: 1rem;
+  }
+  .lActions button {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 1010px) {
+  .lHero {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+  .lChoice .thumb {
+    display: none;
+  }
+  .lMetrics span {
+    font-size: 0.79rem;
+  }
+  .lPhoto svg {
+    min-width: 240px;
+  }
+  .lSet {
+    padding: 12px;
+  }
+  .lSet > div {
+    padding-inline: 7px;
+  }
+  #lResult {
+    padding: 16px;
+  }
+  .lPhoto {
+    overflow: hidden;
+  }
+  .lHero h2 {
+    font-size: 1.3rem;
+  }
+  .lCards article {
+    padding: 16px;
+  }
+  .lMetrics.light b {
+    font-size: 0.96rem;
+  }
+}
+@media (max-width: 920px) {
+  .lDesk {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  .lMobile {
+    display: inline-flex;
+  }
+  #lSide {
+    display: none;
+  }
+  #lSide.show {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+  }
+  #lSide.show + #lResult {
+    display: none;
+  }
+  .lCards {
+    grid-template-columns: 1fr;
+  }
+  .lChoice .thumb {
+    display: block;
+  }
+  .lHero {
+    grid-template-columns: minmax(0, 1fr) 32%;
+  }
+  .lPhoto svg {
+    min-width: 100%;
+  }
+  .lSet {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .lSet > div:nth-child(4) {
+    border-left: 1px solid var(--line);
+    padding-left: 8px;
+  }
+  .lFind label {
+    flex-basis: 100%;
+  }
+  .lPanel {
+    padding: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .lHome .home3 {
+    display: flex;
+  }
+  .lHome {
+    gap: 6px;
+  }
+  .labShort button {
+    font-size: 0.81rem;
+  }
+  .labShort button:not(:last-child) svg {
+    display: none;
+  }
+  .lEntry {
+    flex-wrap: wrap;
+  }
+  .lEntry .lStart {
+    flex: 1;
+    font-size: 0.845rem;
+  }
+  .lEntry .lText {
+    width: 86px;
+  }
+  dialog.lab6 {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+  }
+  .lab6 .dialogHead {
+    padding: 11px 14px;
+    gap: 9px;
+  }
+  .lab6 .dialogHead h2 {
+    font-size: 1rem;
+    gap: 6px;
+    flex: 1;
+  }
+  .lTop {
+    gap: 4px;
+    margin: 0;
+  }
+  .lTop button {
+    font-size: 0.8rem;
+    padding: 5px;
+  }
+  .lTop button svg {
+    display: none;
+  }
+  .lNav {
+    gap: 5px;
+    display: grid;
+    grid-template-columns: 1.03fr 1.18fr 0.9fr 1.08fr;
+    padding: 0 8px;
+    align-items: stretch;
+  }
+  .lNav button {
+    font-size: 0.79rem;
+    line-height: 1.2;
+    padding: 10px 0;
+  }
+  .lSet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lSet > div:nth-child(4) {
+    border: none;
+    padding-left: 0;
+  }
+  .lSet > div:last-child {
+    grid-column: span 2;
+  }
+  .lChoice .thumb {
+    display: none;
+  }
+  .lLead h2 {
+    font-size: 1.25rem;
+  }
+  .lPanel,
+  #lResult {
+    padding: 14px 12px;
+  }
+  .lActions {
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  .lActions button {
+    font-size: 0.84rem;
+  }
+  .lCard,
+  .lCards article {
+    padding: 15px;
+  }
+  .lHero {
+    position: relative;
+    display: block;
+  }
+  .lPhoto {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 92px;
+    height: 82px;
+    border-radius: 9px;
+  }
+  .lHero h2,
+  .lHero .lKicker,
+  .lHero .lBlock > p {
+    max-width: calc(100% - 99px);
+  }
+  .lHero .lBlock > p {
+    font-size: 0.79rem;
+  }
+  .lHero h2 {
+    font-size: 1.14rem;
+  }
+  .lHero .lBlock {
+    padding: 15px;
+  }
+  .lHero .lMetrics {
+    margin-top: 22px;
+  }
+  .lPhoto span {
+    font-size: 0.69rem;
+    padding: 3px 5px;
+    bottom: 4px;
+    right: 4px;
+  }
+  .lColumn,
+  .lChoice {
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+  .lChoice > b:nth-child(2),
+  .lColumn span:nth-child(2) {
+    display: none;
+  }
+  .lChoice b,
+  .lChoice small {
+    font-size: 0.81rem;
+  }
+  .lChoice > div {
+    overflow-wrap: anywhere;
+  }
+  .lFind {
+    gap: 8px;
+  }
+  .lFind select {
+    flex: 1;
+  }
+  .lFind .lText svg,
+  .lActions button svg {
+    display: none;
+  }
+  .lSelects select {
+    max-width: 52%;
+    flex: 1;
+  }
+  .lActions .secondary,
+  .lActions .primary {
+    padding: 9px;
+  }
+  .lCards article,
+  .lCard {
+    padding: 13px;
+  }
+  .lSub h3 {
+    font-size: 1rem;
+  }
+  .lMetrics.light {
+    padding: 9px;
+    gap: 6px;
+  }
+  .lMetrics b,
+  .lMetrics.light b {
+    font-size: 0.91rem;
+  }
+  .lMetrics span,
+  .lSet span {
+    font-size: 0.79rem;
+  }
+  .lHero .lMetrics span {
+    min-height: 34px;
+  }
+  .lGraph {
+    margin: 16px 0;
+  }
+  .lHeroLinks {
+    margin-top: 15px;
+  }
+  .lSet b {
+    font-size: 0.85rem;
+  }
+  .lTable table {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 480px) {
+  .lTop button:first-child {
+    display: none;
+  }
+  .lNav button {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  .lHome .home3 {
+    font-size: 0.8rem;
+  }
+  .lFind .lText {
+    font-size: 0.81rem;
+  }
+  .lSelects select,
+  .lFind select {
+    font-size: 0.875rem;
+    max-width: 100%;
+  }
+  .lRow {
+    gap: 8px;
+  }
+  .lActions button {
+    font-size: 0.81rem;
+  }
+  .lab6 .lKicker {
+    line-height: 1.25;
+  }
+  .lHeroLinks button {
+    font-size: 0.82rem;
+  }
+  .lHero .lBlock > p {
+    line-height: 1.36;
+  }
+  .lActions .primary,
+  .lActions .secondary {
+    padding: 8px 7px;
+  }
+  .lChoice small {
+    font-size: 0.76rem;
+  }
+  .lMetrics b {
+    font-size: 0.89rem;
+  }
+  .lSet small {
+    font-size: 0.79rem;
+  }
+  .lab6 .lNote {
+    font-size: 0.84rem;
+  }
+  .lHome .home3 svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .lNav {
+    gap: 2px;
+    padding: 0 4px;
+  }
+  .lNav button {
+    font-size: 0.71rem;
+  }
+  .lActions {
+    gap: 7px;
+  }
+  .lActions button {
+    font-size: 0.762rem;
+  }
+  .lActions .lText {
+    max-width: 85px;
+  }
+  .lHero .lKicker {
+    font-size: 0.76rem;
+  }
+  .lSet {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lSet > div:nth-child(3),
+  .lSet > div:nth-child(5) {
+    border: none;
+    padding: 0;
+  }
+  .lSet > div:nth-child(4) {
+    padding-left: 7px;
+    border-left: 1px solid var(--line);
+  }
+  .lFind .lText {
+    width: 100%;
+  }
+}
+.lTable td,
+.lTable th,
+.lTable th:first-child {
+  min-width: 0;
+  max-width: none;
+  position: static;
+  white-space: normal;
+  vertical-align: middle;
+}
+.lTable td {
+  white-space: nowrap;
+}
+.lTable td button {
+  white-space: nowrap;
+}
+.lUpload {
+  margin-top: 10px;
+}
+.lPhoto {
+  overflow: hidden;
+}
+.lHero .lPhoto svg {
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+}
+.lHero .lPhoto {
+  background: #123d32;
+}
+.lHero .lPhoto svg image {
+  opacity: 1;
+}
+.lCards select[name='territory'] {
+  width: 100%;
+}
+.lKeys i {
+  flex: none;
+}
+.lAxis span:last-child {
+  transform: translateX(-70%);
+}
+@media (min-width: 1181px) {
+  .lHero .lPhoto svg {
+    width: 124%;
+    height: 135%;
+  }
+}
+@media (max-width: 760px) {
+  .lHero .lPhoto svg {
+    width: 129%;
+    height: 147%;
+  }
+  .lHero .lMetrics span {
+    min-height: 29px;
+  }
+  .lTable td,
+  .lTable th {
+    padding: 9px 5px;
+  }
+}
+@media (max-width: 380px) {
+  .lTable th,
+  .lTable td {
+    font-size: 0.77rem;
+  }
+}
+.lSmallTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.lSmallTools button {
+  min-height: 40px;
+}

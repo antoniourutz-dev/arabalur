@@ -76,3 +76,41 @@ Ejecutar `node scripts/test-study.cjs /tmp` para contrastar las 99 mallas con lo
 ## Desarrollo y despliegue
 
 Sitio estático. Para probarlo en local: `sh scripts/build-static.sh && python -m http.server 8000 --directory dist`. El comando comprueba y extrae los datos cartográficos de `data/arabalur-data.*`. Vercel ejecuta el mismo paso sin descargar dependencias y sirve `dist`.
+
+## ArabaLur 6 · Fábrica y red eléctrica
+
+Rutas de acceso en castellano y euskera (añadir `&lang=eu`).
+
+- `/?industria=optimizar` analiza el proyecto. `&caso=lotes` carga el ejemplo de 1 MW, 2.080 horas equivalentes y 40 kW de carga base. Mantiene los filtros geográficos, ambientales, de maniobra y de verificación del proyecto en el navegador.
+- `/?industria=balance` muestra electricidad facturada en municipios y comarcas, generación neta y bruta provincial y curvas estimadas.
+- `/?industria=centrales&q=Ekian` abre el ejemplo de producción horaria modelada con la energía anual de EVE.
+- `/?industria=planes` permite buscar actuaciones por localidad, fase, tecnología e hito. Las referencias del [inventario de actuaciones](RED-2030.md) conservan la fecha de cada fuente.
+
+### Cómo se elige una implantación
+
+El proceso sintético conserva el objetivo de producción mediante una intensidad energética constante. La energía es la potencia de proceso multiplicada por sus horas equivalentes, más la carga auxiliar de 8.760 horas. Se admiten turnos capaces de absorber ese volumen. El largo de nave se ajusta con la parte variable de la línea, probando tres largos distintos cuando existen. Un CSV de 8.760 valores en kW sustituye al calendario, conserva el perfil y se procesa en la pestaña. Un turno real puede requerir perfiles, personal o inversiones distintas.
+
+La simulación recorre una rejilla discreta de turnos, geometrías, coberturas solares, baterías y formas de uso. Se comprueba el encaje geométrico y se aplican los filtros del proyecto. Las parcelas marcadas como no urbanizadas quedan pendientes hasta que se indique su coste por m². La inversión incluye suelo, edificación, tierras, exteriores, honorarios, reserva, urbanización indicada, maquinaria indicada, línea, fotovoltaica y batería. Se omite la partida genérica de acometidas para evitar duplicidades. Los costes de equipos y de refuerzo se comparan solo si todas las alternativas disponen del importe correspondiente. El límite de inversión usa todos los importes conocidos.
+
+La batería comienza vacía, con capacidad útil del 90 %, potencia de 0,5 C y rendimiento de ciclo repartido por igual entre carga y descarga. Las estrategias usan excedentes solares, compra en valle o recorte de picos. Se distingue la electricidad comprada de la solar almacenada. Se propone un contrato a partir de la demanda horaria máxima de red y el margen elegido. La comprobación de acceso usa el pico bruto con ese margen. Validar perfiles cuarto-horarios, condiciones por periodo y respuesta del gestor antes de contratar.
+
+Se prioriza una respuesta suficiente registrada por el usuario y se minimiza el coste actualizado de las opciones estudiadas. La reposición se paga al inicio del año 11 y los importes anuales, a fin de año. El escenario repite un año tipo en euros constantes sin inflación, degradación, impuestos, financiación ni valor residual. Los precios son hipótesis. El comparador permite comprobar la diferencia frente a otra ubicación y su sensibilidad a gastos pendientes.
+
+### Procedencia y reproducción de datos
+
+La serie de Udalmap corresponde a electricidad facturada por Iberdrola, estimada multiplicando los datos por habitante por la población. Se omite el consumo industrial derivado cuando la diferencia es negativa. Las cifras provinciales de generación proceden del MITECO. Las curvas provinciales son aproximaciones que conservan las magnitudes anuales y usan las distribuciones mensuales de Euskadi de REData. El reparto intramensual de eólica, solar, hidráulica y demanda usa perfiles de España de [Energy-Charts.info, Fraunhofer ISE](https://api.energy-charts.info/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han completado huecos puntuales con la semana contigua, agregado intervalos de 15 minutos y normalizado los pesos. La cogeneración se reparte de forma uniforme dentro de cada mes y los combustibles por año. La curva de consumo solo se ofrece en 2023 y 2024. Estas series no miden flujos de un nudo concreto.
+
+Los archivos de las centrales enlazan las fuentes del registro y los datos históricos disponibles. Se conserva la capa geográfica aproximada por separado con sus identificadores y la atribución © OpenStreetMap contributors, ODbL 1.0. El modelo horario de Ekian está ajustado a las cifras de EVE para 2021–23. Los expedientes de red se mantienen mediante revisión documental.
+
+```sh
+python scripts/balance.py /tmp/grid6-cache dist/geo/balance.json
+python scripts/generation.py /tmp/grid6-cache dist/geo/generation.json
+python scripts/profiles.py /tmp/grid6-cache dist/geo/profiles.json
+python scripts/hourly.py /tmp/grid6-cache dist/geo
+python scripts/plants.py /tmp/generation-cache dist/geo/plants.json
+python scripts/generation-locations.py /tmp/euskadi.osm.pbf dist/geo/generation-locations.json
+python scripts/ekian.py /tmp/generation-cache dist/geo
+node scripts/test-factory.cjs /tmp
+```
+
+Verificar los cortes de origen y los parámetros de las series antes de regenerarlas. Las pruebas sin conexión cubren la igualdad de producción entre turnos, límites y balances de batería, condiciones de acceso, pagos descontados, conservación de totales horarios, cobertura y dos informes de ensayo.

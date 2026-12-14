@@ -128,7 +128,7 @@ function results3() {
  <div class="summaryCount"><strong>${good.length}<small> / ${studyRows.length}</small></strong><span>${t('preseleccionadas', 'aurrez hautatuta')}</span></div></div>
  <div class="resultTools"><div>${dsB('good', t('Candidatas', 'Hautagaiak') + ' ' + good.length, '', deskScope === 'good' ? 'sel' : '')}${dsB('bad', t('Excluidas', 'Baztertuak') + ' ' + bad.length, '', deskScope === 'bad' ? 'sel' : '')}</div>${select3('sort', t('Prioridad', 'Lehentasuna'), plans3())}</div>
  <div class="scroll3">
- ${energyDesk.launch('project')}
+ <button type="button" class="lStart" data-act="lab:fromStudy">${icon('factory', 18)}${t('Optimizar fábrica a 20 años', 'Fabrika 20 urterako optimizatu')}</button>${energyDesk.launch('project')}
  <p class="note3">${deskScope === 'good' ? t('Costes de escenario sin IVA. Cada suministro debe confirmarse en parcela.', 'Agertokiaren kostuak BEZik gabe. Hornidura bakoitza lursailean egiaztatu behar da.') : t('Fuera de la selección actual. Abre una ficha para revisar los motivos.', 'Uneko hautaketatik kanpo. Ireki fitxa arrazoiak ikusteko.')}</p>
  ${rows
    .slice(0, deskLimit)
