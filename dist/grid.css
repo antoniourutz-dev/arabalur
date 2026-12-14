@@ -1,0 +1,857 @@
+#top nav button[data-act='grid'] {
+  white-space: nowrap;
+}
+#top {
+  gap: clamp(20px, 3vw, 60px);
+}
+#top nav {
+  gap: clamp(16px, 2vw, 34px);
+}
+.gridMode #searchbar {
+  padding: 18px var(--pad) 14px;
+}
+.gridMode #sortbar {
+  padding: 13px var(--pad);
+  gap: 10px;
+}
+.gridMode #sortbar:empty {
+  display: none;
+}
+.gridMode #results {
+  padding-top: 0;
+}
+.gridMode #bottom button {
+  min-height: 42px;
+}
+.gridMode #searchbar h1 {
+  font-size: 1.55rem;
+}
+.gridMode #searchbar .search {
+  height: 42px;
+  margin: 12px 0 10px;
+}
+.gridMode #searchbar .search input {
+  height: 38px;
+}
+.gridIcon {
+  height: 32px;
+  width: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #365c50;
+  border: 1px solid #dfe8e3;
+}
+.gridIcon:hover {
+  background: #e8f4ec;
+}
+.grTabs,
+.grSwitch {
+  display: flex;
+  padding: 4px;
+  gap: 3px;
+  background: #edf2f0;
+  border-radius: 11px;
+  margin: 12px 0 0;
+}
+.grTabs button,
+.grSwitch button {
+  flex: 1;
+  padding: 8px 7px;
+  font-size: 0.875rem;
+  letter-spacing: -0.02em;
+  color: #425650;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.grTabs button[aria-pressed='true'],
+.grSwitch .chosen {
+  color: var(--dark);
+  box-shadow: 0 1px 5px #163c3022;
+  background: #fff;
+}
+.grFilters {
+  display: grid;
+  grid-template-columns: 1fr 0.83fr 1.24fr;
+  gap: 6px;
+}
+.grSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.grSelect select {
+  display: block;
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  appearance: none;
+  background: #fff;
+  padding: 0 22px 0 9px;
+  border: 1px solid #d6dfdb;
+  border-radius: 8px;
+  font:
+    550 0.827rem Inter,
+    sans-serif;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.grSelect svg {
+  position: absolute;
+  right: 6px;
+  color: #536d64;
+  pointer-events: none;
+}
+.grStats {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  background: #eef6f2;
+  border-radius: 12px;
+  padding: 12px 0;
+  gap: 0;
+}
+.grStats span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  gap: 2px;
+  line-height: 1.25;
+  color: #48675d;
+  font-size: 0.815rem;
+  font-weight: 500;
+  min-width: 0;
+}
+.grStats span + span {
+  border-left: 1px solid #c9ddd2;
+}
+.grStats b {
+  font-size: 1.245rem;
+  color: var(--dark);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.grHint,
+.grBody .grHint {
+  font-size: 0.831rem;
+  line-height: 1.45;
+  color: #52685f;
+  margin: 0 0 9px;
+}
+.grRow,
+.grAsset {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+.grRow:hover,
+.grAsset:hover {
+  background: #f6faf8;
+}
+.grIcon,
+.gridNear > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: color-mix(in srgb, var(--wire) 9%, white);
+  color: var(--wire);
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.grName,
+.grAsset > span {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.grName b,
+.grAsset > span {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 655;
+  overflow-wrap: anywhere;
+}
+.grRow small,
+.grAsset small,
+.grPoint small {
+  font-weight: 475;
+  font-size: 0.79rem;
+  line-height: 1.32;
+  color: var(--sub);
+  display: block;
+}
+.grRow > svg,
+.grAsset > svg {
+  color: #8ba299;
+}
+.grMetric,
+.grPill {
+  background: color-mix(in srgb, var(--wire) 8%, white);
+  color: color-mix(in srgb, var(--wire) 88%, #0b2132);
+  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-weight: 665;
+  text-align: right;
+  max-width: 31%;
+  line-height: 1.35;
+}
+.grMetric small {
+  font-size: 0.75rem;
+  margin-top: 3px;
+}
+.grRow.grSmall {
+  gap: 9px;
+}
+.grSmall .grIcon {
+  height: 29px;
+  width: 29px;
+  border-radius: 8px;
+}
+.grPill {
+  max-width: 60%;
+  font-size: 0.92rem;
+}
+.grBody {
+  padding: 18px 0 16px;
+  line-height: 1.48;
+}
+.grBody h2 {
+  margin: 10px 0 5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.grBody h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 1.025rem;
+  margin: 24px 0 10px;
+}
+.grBody h3 svg {
+  color: #21795a;
+}
+.grBody p {
+  font-size: 0.895rem;
+  color: #486057;
+  line-height: 1.51;
+  margin: 5px 0 12px;
+}
+.grBody dl {
+  display: block;
+  margin: 11px 0 0;
+}
+.grBody dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid #e6ece9;
+  gap: 15px;
+  padding: 7px 0;
+  font-size: 0.86rem;
+}
+.grBody dt {
+  color: #50635c;
+  min-width: 34%;
+  font-size: inherit;
+}
+.grBody dd {
+  margin: 0;
+  text-align: right;
+  color: var(--ink);
+  font-weight: 590;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.grBody .grWarn {
+  font-size: 0.855rem;
+  color: #51462d;
+  background: #fff6e3;
+  border-radius: 10px;
+  margin: 14px 0;
+  padding: 13px 15px;
+}
+.grBody .grOver {
+  font-weight: 670;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  font-size: 0.78rem;
+  color: var(--green);
+}
+.grBody .grPoint {
+  background: #f7faf9;
+  border: 1px solid #dfe6e2;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.grPoint summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 665;
+  list-style: none;
+}
+.grPoint summary::-webkit-details-marker {
+  display: none;
+}
+.grPoint summary span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grPoint summary b {
+  color: #105441;
+  text-align: right;
+}
+.grPoint summary small {
+  margin-top: 4px;
+}
+.grPoint[open] summary svg {
+  transform: rotate(180deg);
+}
+.grBody .source3 {
+  display: inline-flex;
+  font-size: 0.875rem;
+  margin: 10px 0 5px;
+  line-height: 1.42;
+}
+.grBody .grAsset .thumb {
+  width: 63px;
+  height: 51px;
+  min-height: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  flex: none;
+}
+.grGraph {
+  padding: 13px 13px 6px;
+  background: #f3f7f5;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.grGraph .row {
+  font-size: 0.82rem;
+  color: #496056;
+}
+.grGraph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 0;
+}
+.grGraph input[type='range'] {
+  accent-color: #086549;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: ew-resize;
+  height: 25px;
+  box-shadow: none;
+  background: none;
+  border: 0;
+}
+.grPath > button,
+.grPath > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  padding: 11px 0 14px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  position: relative;
+}
+.grPath > button.chosen {
+  color: #08634b;
+  background: #eff7f3;
+}
+.grPath b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.grPath > *:after {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  height: 4px;
+  border-radius: 20px;
+  content: '';
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    var(--wire) 0% var(--pct),
+    #e8eeec var(--pct) 100%
+  );
+}
+.wideGrid {
+  width: 100%;
+  margin: 12px 0;
+}
+.gridInfo .grBody {
+  padding: 0 2px 6px;
+}
+.grDownloads {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.gridNear {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f3f7f5;
+  border: 1px solid #d5e6de;
+  border-radius: 13px;
+  text-align: left;
+  padding: 13px;
+  margin: 13px 0 15px;
+  width: 100%;
+}
+.gridNear:hover {
+  border-color: var(--green);
+}
+.gridNear > i {
+  --wire: #075b44;
+  background: #daeee4;
+}
+.gridNear span {
+  display: grid;
+  flex: 1;
+  line-height: 1.4;
+  font-size: 0.94rem;
+  gap: 3px;
+}
+.gridNear small {
+  font-size: 0.825rem;
+  font-weight: 475;
+  color: #436254;
+}
+.grMark,
+.grPlot {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  border-radius: 4px;
+  border: 2px solid #fff;
+  box-shadow:
+    0 1px 5px #071a324d,
+    0 0 0 1px #07372f73;
+  background: #103d39;
+  color: #fff;
+}
+.grMark i {
+  width: 5px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+}
+.grMark.ide {
+  border-radius: 6px;
+  background: #0a4d3e;
+  color: white;
+}
+.grMark.ide svg {
+  fill: #ffd453;
+  color: #ffe490;
+}
+.grMark.selected,
+.grPlot {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 7px #0f695d33,
+    0 2px 9px #13293361;
+  background: #003b30;
+}
+.grMark b {
+  position: absolute;
+  background: white;
+  font:
+    700 10px/13px Inter,
+    sans-serif;
+  padding: 0 3px;
+  border-radius: 9px;
+  left: 67%;
+  top: -9px;
+  color: var(--dark);
+  border: 1px solid #aebfb7;
+  min-width: 16px;
+  text-align: center;
+}
+.grMark:hover {
+  background: #326459;
+}
+.gridMode .legend.gridLegend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 104px);
+  padding: 11px 14px;
+  line-height: 1;
+  bottom: 33px;
+}
+.gridLegend button {
+  font-size: 0.8125rem;
+  gap: 6px;
+  color: var(--ink);
+}
+.gridLegend button[aria-pressed='true'] {
+  color: var(--green);
+  font-weight: 800;
+  text-decoration: underline;
+}
+.gridLegend button i {
+  border-radius: 8px;
+  height: 4px;
+  width: 17px;
+  background: var(--wire);
+}
+.gridLegend span {
+  font-size: 0.77rem;
+  color: var(--sub);
+}
+.gridMode #mapfooter {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.gridMode #mapfooter button {
+  font-weight: 650;
+}
+.gridMode .leaflet-gridCursor-pane canvas,
+.gridMode .leaflet-parcels-pane {
+  pointer-events: none !important;
+}
+.gridMode .leaflet-parcels-pane canvas {
+  pointer-events: none !important;
+}
+@media (min-width: 761px) and (max-width: 1190px) {
+  #top {
+    padding: 0 16px;
+    gap: 18px;
+  }
+  #top nav {
+    gap: 14px;
+  }
+  #top nav button {
+    gap: 5px;
+    font-size: 0.835rem;
+  }
+  .rightTop {
+    gap: 12px;
+  }
+  .rightTop .project span,
+  nav small {
+    display: none;
+  }
+  #top .rightTop .project {
+    padding: 0 12px;
+  }
+  .lang {
+    padding-left: 0;
+    border: 0;
+  }
+  .gridMode .legend.gridLegend {
+    gap: 10px;
+    left: 12px;
+    padding: 10px;
+  }
+}
+@media (min-width: 761px) and (max-width: 928px) {
+  #top nav button svg {
+    display: none;
+  }
+  #top nav button {
+    font-size: 0.79rem;
+  }
+  .brand {
+    font-size: 1.27rem;
+  }
+  .rightTop {
+    gap: 9px;
+  }
+}
+@media (max-width: 760px) {
+  #top {
+    gap: 0;
+  }
+  #top nav {
+    gap: 4px;
+  }
+  #top nav button {
+    gap: 4px;
+    font-size: 0.775rem;
+  }
+  .gridMode #searchbar {
+    padding: 12px var(--pad);
+  }
+  .gridMode #sortbar {
+    padding: 10px var(--pad);
+  }
+  .gridMode #results {
+    padding-bottom: 86px;
+  }
+  .grStats {
+    padding: 9px 0;
+  }
+  .grStats b {
+    font-size: 1.1rem;
+  }
+  .grTabs {
+    margin-top: 9px;
+  }
+  .grTabs button {
+    font-size: 0.82rem;
+  }
+  .grFilters {
+    gap: 4px;
+  }
+  .grSelect select {
+    font-size: 0.8rem;
+  }
+  .grRow {
+    gap: 8px;
+  }
+  .grIcon {
+    width: 30px;
+    height: 30px;
+  }
+  .grName b {
+    font-size: 0.888rem;
+  }
+  .grBody {
+    padding-top: 14px;
+  }
+  .gridMode #mapfooter {
+    font-size: 9px;
+  }
+  .onmap.gridMode .legend.gridLegend {
+    display: flex !important;
+    left: 10px;
+    bottom: 100px;
+    gap: 8px;
+    max-width: calc(100% - 78px);
+    padding: 9px 10px;
+  }
+  .gridMode .gridLegend button {
+    font-size: 0.72rem;
+  }
+  .gridMode .gridLegend i {
+    width: 12px;
+  }
+  .gridMode.onmap #mobile:not([hidden]) {
+    bottom: calc(39px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 428px) {
+  #top nav button svg {
+    display: none;
+  }
+  #top nav button {
+    font-size: 0.793rem;
+  }
+  .grRow > svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #top nav button {
+    font-size: 0.714rem;
+  }
+  #top {
+    padding: 0 11px;
+  }
+  .grSelect select {
+    padding-left: 6px;
+    font-size: 0.747rem;
+  }
+  .grPoint summary {
+    font-size: 0.79rem;
+  }
+  .grBody dl > div {
+    font-size: 0.81rem;
+  }
+}
+@media (max-height: 600px) {
+  .gridMode #searchbar {
+    max-height: 36vh;
+    overflow-y: auto;
+  }
+  .gridMode #sortbar {
+    padding-block: 3px;
+  }
+  .grStats {
+    padding: 5px 0;
+  }
+  .grStats b {
+    font-size: 1rem;
+  }
+}
+
+body:not(.gridMode) .leaflet-gridLines-pane,
+body:not(.gridMode) .leaflet-gridCursor-pane {
+  display: none !important;
+}
+
+dialog.gridTerrain {
+  width: min(980px, 95vw);
+  max-height: 94dvh;
+}
+.meshHead,
+.meshTrack,
+.meshButtons {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+.meshHead b {
+  font-size: 1.04rem;
+  overflow-wrap: anywhere;
+}
+.meshHead span {
+  font-weight: 620;
+}
+.meshHead span:last-child {
+  margin-left: auto;
+  color: #456056;
+}
+.meshStage {
+  position: relative;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #fff 15%,
+    #f0f6f3 72%,
+    #e0ece7 100%
+  );
+  border: 1px solid #dbe8e1;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+#mesh3 {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 48dvh, 520px);
+  touch-action: none;
+  cursor: grab;
+}
+#mesh3:focus-visible {
+  outline-offset: -4px;
+}
+#mesh3:active {
+  cursor: grabbing;
+}
+#meshHint {
+  position: absolute;
+  inset: 42% 12px auto;
+  text-align: center;
+}
+#meshRead {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #103d34;
+  color: white;
+  font-size: 0.83rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.meshTrack {
+  font-weight: 600;
+  margin: 12px 0;
+}
+.meshTrack input {
+  flex: 1;
+  min-width: 80px;
+  width: 50%;
+  height: 32px;
+  cursor: pointer;
+}
+.meshButtons {
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 580;
+}
+.meshButtons label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.meshButtons select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: white;
+  font: inherit;
+  color: inherit;
+  appearance: auto;
+  width: auto;
+}
+.meshButtons button.secondary {
+  padding: 9px 12px;
+}
+.meshNote {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #4e625d;
+}
+@media (max-width: 600px) {
+  .gridTerrain .inside {
+    padding: 12px;
+  }
+  .gridTerrain .dialogHead {
+    padding: 12px 14px;
+  }
+  .meshHead {
+    gap: 4px 10px;
+    font-size: 0.8rem;
+  }
+  .meshHead b {
+    flex-basis: 100%;
+  }
+  .meshHead span:last-child {
+    margin: 0;
+  }
+  #mesh3 {
+    height: 36dvh;
+  }
+  .meshButtons {
+    gap: 8px;
+    font-size: 0.77rem;
+  }
+  .meshButtons button.secondary {
+    font-size: 0.77rem;
+    padding: 8px;
+    gap: 5px;
+  }
+  .meshButtons select {
+    padding: 6px;
+  }
+}

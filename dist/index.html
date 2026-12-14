@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ArabaLur · Espacios industriales de Álava</title>
+    <meta
+      name="description"
+      content="Localiza y compara parcelas, pabellones y oficinas en Álava. Arabako industria-lursailak, pabiloiak eta bulegoak."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="vendor/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="vendor/leaflet.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="map.js"></script>
+    <link rel="stylesheet" href="visit.css" />
+    <script defer src="visit.js"></script>
+    <script defer src="fit.js"></script>
+    <link rel="stylesheet" href="study.css" />
+    <script defer src="decision.js"></script>
+    <script defer src="turn.js"></script>
+    <script defer src="report.js"></script>
+    <script defer src="study.js"></script>
+    <link rel="stylesheet" href="grid.css" />
+    <script defer src="grid-relief.js"></script>
+    <script defer src="grid.js"></script>
+    <link rel="stylesheet" href="energy.css" />
+    <script defer src="energy-model.js"></script>
+    <script defer src="energy.js"></script>
+    <script defer src="energy-report.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header id="top"></header>
+    <main>
+      <aside id="panel">
+        <div id="searchbar"></div>
+        <div id="sortbar"></div>
+        <section id="results"></section>
+        <div id="bottom"></div>
+      </aside>
+      <div id="geoview">
+        <div id="map" aria-label="Mapa"></div>
+        <div id="controls"></div>
+        <div id="pop"></div>
+        <div id="visit" aria-live="polite"></div>
+        <div id="mapfooter"></div>
+      </div>
+    </main>
+    <button id="mobile" data-act="mobile"></button>
+    <dialog id="modal"></dialog>
+    <div role="status" id="toast"></div>
+    <div id="print"></div>
+    <noscript
+      >Activa JavaScript para consultar el mapa. Gaitu JavaScript mapa
+      ikusteko.</noscript
+    >
+  </body>
+</html>

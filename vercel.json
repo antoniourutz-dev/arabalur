@@ -1,0 +1,1 @@
+{"framework":null,"installCommand":"","buildCommand":"sh scripts/build-static.sh","outputDirectory":"dist"}

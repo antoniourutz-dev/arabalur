@@ -1,0 +1,7 @@
+.env*
+.vercel/
+__pycache__/
+dist/base/
+dist/geo/
+dist/thumb/
+dist/vendor/

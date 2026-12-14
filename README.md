@@ -1,3 +1,78 @@
 # ArabaLur
 
-Visor independiente de espacios empresariales en Álava. La edición pública incluye datos con condiciones de reutilización verificadas y enlaza las fuentes externas no redistribuidas. Las estimaciones no constituyen una oferta ni confirman disponibilidad o acceso a la red.
+Visor independiente de localización industrial en Álava. Interfaz en castellano y euskera. Publicación estática desde `dist`. No requiere instalación para servir el sitio.
+
+## Qué resuelve
+
+La entrada original de AAD integra el visor en un marco de altura fija junto a una introducción y separa la conectividad y la información de los parques en páginas independientes. El filtro configurado en la capa de oferta trabaja con tipo y superficie. En ArabaLur la unidad de trabajo es una decisión de implantación. El usuario puede delimitar la superficie y el radio, consultar la geometría, verificar las referencias con el comercializador y comparar cuatro ubicaciones.
+
+La búsqueda por proximidad aplica primero los filtros, incluidas las superficies en m² declaradas por el vendedor. Ordena el resultado por distancia geodésica desde el centro del rectángulo de la geometría al punto de GeoAraba. No calcula rutas ni tiempos de conducción. Los destacados iniciales son una muestra editorial de usos y emplazamientos. La modalidad es una referencia del parque y del tipo de espacio. Las fichas sin datos no reciben precios ni disponibilidad inferidos.
+
+## Inventario y contraste
+
+El 13/12/2026 las capas GeoAraba del mapa 429fe47626e049e8b739b7bebdd6c40b aportan 147 registros con contorno y uno sin ubicación precisa. La referencia GILJ21M18 corresponde a los identificadores 106 y 115, iguales en geometría y atributos salvo el identificador de registro. Quedan 147 fichas únicas, 146 localizadas. La oficina con superficie cero queda pendiente de confirmación. METJU601 se presenta solo en lista. El tercer punto de interés tiene una latitud de 47,852 y se excluye. Mercedes-Benz y Michelin aparecen en dos capas y se muestran una vez. La capa genérica Empresas devolvió cero registros. Las Cañas y El Pradillo 3 aparecen enlazados desde la guía sin inventar referencias.
+
+Los datos de oferta se comprueban al inicio y manualmente en Fuentes. Se valida el recuento individual de cada consulta. Ante errores de conexión, cambios de esquema o datos parciales se mantiene la última versión completa durante la sesión. La copia incluida, los cruces GIS y las ortofotos corresponden al corte documentado. Las nuevas geometrías deben reprocesarse para recibir miniaturas y cruces. Los guardados y la comparación se almacenan en el navegador. El botón de contacto abre el cliente de correo y no envía nada automáticamente.
+
+## Mantenimiento
+
+Ejecutar `python scripts/check.py` desde el proyecto. Verifica los conteos de la publicación, la concordancia de registros, las imágenes y las 33 parcelas de 5.000 m² o más en 5 km de la terminal de Júndiz.
+
+Para preparar otro corte, usar una carpeta temporal vacía. Con Python 3.12 y las dependencias requests, numpy, Pillow, pyproj, shapely y mapbox-vector-tile, ejecutar desde esa carpeta los archivos del directorio scripts en este orden.
+
+1. `download.py` obtiene las capas desde el mapa público, con recuentos de control. Comprobar el orden del mapa y los identificadores de las capas en cada actualización.
+2. `imagery.py` obtiene ortofotos del PNOA, teselas de OpenFreeMap y relieve Terrain Tiles. Para un nuevo corte generar en una copia limpia de las carpetas de miniaturas y cartografía.
+3. `relief.py` y `roads.py` producen el fondo regional y los rótulos.
+4. `prepare.py` genera las capas, los identificadores catastrales y los cruces cartográficos antes de simplificar los contornos. Se usa una tolerancia del 0,1 % del área en las coordenadas geográficas de la capa. Las capas temáticas se recortan en torno a las ofertas para aligerar la descarga.
+5. Revisar diferencias, datos comerciales, licencias, referencias, pruebas y fechas antes de sustituir la copia. Los contenidos externos enlazados pueden cambiar.
+
+## Procedencia
+
+- [AAD](https://www.aad.eus/buscar-espacios/) y [mapa de GeoAraba](https://geoaraba.maps.arcgis.com/home/item.html?id=429fe47626e049e8b739b7bebdd6c40b). Cartografía de Arabako Foru Aldundia / Diputación Foral de Álava. [GeoAraba](https://geo.araba.eus/es/) publica sus condiciones de atribución CC BY 4.0. Las fichas comerciales originales se enlazan.
+- [geoEuskadi](https://www.geo.euskadi.eus/) aporta los servicios de URA 98, S91B 352 y U11 505. Los cruces son orientativos. No acreditan contaminación, ausencia de riesgo, edificabilidad ni compatibilidad urbanística.
+- [IGN y PNOA](https://pnoa.ign.es/) para ortofotos y cartografía urbana. Base regional de [OpenFreeMap](https://openfreemap.org/), OpenMapTiles y © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) consultadas el 13/12/2026. Atribuciones originales en la guía.
+- Datos comerciales de contraste de AAD, GILSA, CTV y Azpilur. El portal no es un servicio oficial de esas entidades. Enlaces a los documentos de sus respectivos proveedores; no se incluyen los archivos comerciales.
+
+## Visitas y simulación
+
+El control amarillo activa una selección puntual en el mapa. El clic abre Street View con la latitud y longitud en una nueva pestaña y conserva el punto como referencia. Las fichas y la comparación admiten también un enlace directo a Street View. La ruta agrupa paradas iguales y envía hasta cuatro destinos ordenados a Google Maps. El navegador solo solicita abrir Google cuando el usuario decide consultar la panorámica o la ruta. [Formato de direcciones y panorámicas](https://developers.google.com/maps/documentation/urls/get-started).
+
+Para actualizar las referencias viarias después de preparar las capas, ejecutar `python scripts/visit.py /tmp/arl-tiles` con una carpeta vacía. Se usaron 28 teselas de OpenFreeMap de zoom 14, versión 20261122_124456_pt, datos © OpenStreetMap contributors (ODbL). El bloque views de dist/geo/visits.json contiene latitud, longitud, rumbo, nombres ES y EU y distancia al borde, derivado de esas vías. Se excluyen pistas, vías de servicio, autopistas y tramos marcados como restringidos. Se escoge un punto a 250 m o menos del centro interior usado en el cálculo y como máximo a 125 m de la superficie, favoreciendo calles locales. El rumbo apunta hacia la parcela. Para 135 ofertas se pudo calcular esta referencia orientativa. Otras 11 usan el centro del rectángulo de la geometría. La referencia sin localizar carece de enlaces de visita. No se presupone que la vía dé acceso, tenga imágenes o sea transitable para vehículos específicos.
+
+El bloque neighbors estima la colindancia de parcelas del mismo polígono en ETRS89 / UTM 30N. El umbral es de 4 m de lindero, con tolerancia de 12 cm y un solape máximo de 0,5 m². Hay 56 parejas en 63 parcelas. Los cruces y puntos de calle se desactivan si cambia el contorno. Comprobar la agrupación de fincas con el ayuntamiento y la propiedad.
+
+El simulador trabaja en coordenadas métricas locales, con escalas elipsoidales WGS84 en el centro de la extensión. El margen se añade por los cuatro lados del rectángulo. Se comprueba que el centro quede dentro del polígono y fuera de sus huecos, y se descarta cualquier arista que penetre en el interior del rectángulo ampliado. Se prueban orientaciones de lindes y una malla discreta de posiciones y ángulos. La búsqueda rápida puede omitir soluciones. La ocupación se calcula contra la superficie publicada. La altura solo interviene en la vista volumétrica, que es ilustrativa. El ensayo no resuelve condiciones urbanísticas, obstáculos, maniobra, topografía ni acometidas. El enlace compartido conserva las dimensiones, el centro local, el giro y la vista elegida. Depende de la geometría vigente.
+
+Para comprobar enlaces, puntos, lindes, geometrías con huecos y varios proyectos, ejecutar `node scripts/test-visit.cjs /tmp/placements.json`. A continuación, `python scripts/check-fit.py /tmp/placements.json` contrasta las ubicaciones resultantes con PROJ y GEOS mediante una segunda transformación geodésica en UTM, con tolerancia de 1 cm para diferencias de proyección. El control de este corte dio 325 encajes en cinco escenarios, todos contenidos dentro del límite con dicha tolerancia.
+
+## Mi proyecto · versión 3
+
+Entrar en `/?study=1` para editar los requisitos y en `/?ref=GILJ21M12&study=1` para consultar un ejemplo. Añadir `&lang=eu` para euskera. Las necesidades, los precios particulares de suelo y las respuestas aportadas por el usuario se conservan en su navegador. La posición de nave, el portón y la cota elegidos en el estudio se usan durante la sesión. Guardar el PDF de la parcela y el CSV de resultados para conservar una copia del análisis. La consulta comercial prepara un correo para revisión.
+
+La clasificación de implantación nueva trabaja con las 99 parcelas del corte. Las oficinas y los pabellones siguen en la búsqueda de inmuebles. El cálculo aparta los casos que incumplan los requisitos elegidos, los que no tengan encaje automático de la nave y las adjudicaciones detectadas. Ver los motivos en «Excluidas». Las cuatro alertas comerciales de Júndiz proceden del [anuncio municipal del 8 de mayo de 2026](https://blogs.vitoria-gasteiz.org/medios/2026/05/08/gilsa-adjudica-cuatro-parcelas-en-jundiz-para-el-desarrollo-de-proyectos-logisticos-por-un-importe-cercano-a-los-4-millones-de-euros/). Revisarlas con GILSA al renovar los datos. `kan.json` recoge límites específicos de ocupación y edificabilidad con enlaces a Azpilur. En los demás casos se debe recabar la ficha urbanística.
+
+### Puntuación
+
+Con prioridades equilibradas, la inversión supone 30 puntos, la proximidad 20, las redes 20, el terreno 15 y el giro 15. Los otros perfiles cambian los pesos en `decision.js`. La inversión se puntúa por el cociente entre el coste mínimo admisible y el de cada candidata. La distancia en línea recta puntúa linealmente hasta cero en el radio indicado o a 50 km por defecto. El terreno puntúa linealmente hasta cero a una pendiente del 10 %. La maniobra aporta todos sus puntos si el ensayo finaliza sin interferencias o si no se exige vehículo. Se desempata por cruces ambientales, coste, distancia y referencia. La puntuación depende del escenario y del conjunto de candidatas.
+
+Cada suministro requerido aporta su fracción de puntos si la capacidad registrada por el usuario es suficiente, la mitad si se documenta la red en el polígono y cero con antecedentes, planes o incertidumbre. Una ausencia expresa o una capacidad insuficiente excluyen la parcela cuando se necesita el suministro. Se puede exigir documentación o bien confirmación individual para todas las redes requeridas. `utilities.json` contiene evidencias y enlaces por parque. `demand.json` contiene enlaces a las fuentes del gestor, sin copia de sus tablas de capacidad. La capacidad firme de esos puntos de red no determina la potencia que se puede contratar en la parcela. Verificar acometida, ampliaciones, plazos y costes con las suministradoras.
+
+### Ensayos y límites
+
+- La maniobra recorre una recta, un arco de 90 grados y una recta final con paso de hasta 45 cm. Se ensayan los contornos de furgón, rígido o conjunto articulado contra la parcela y la nave. El remolque integra la orientación con una distancia de 8 m entre enganche y eje. El lado de entrada propuesto es hipotético. Revisar la carretera, el vado, el gálibo, las pendientes locales, la salida, los obstáculos y la ficha técnica del vehículo.
+- Para reproducir la capa de terreno, ejecutar `python scripts/terrain.py /tmp/elevations` con rasterio, shapely, pyproj, numpy y requests después de preparar las miniaturas. Se utiliza el [WCS de geoEuskadi](https://www.euskadi.eus/web01-a2ogaeko/es/contenidos/ds_geograficos/md_ideeu_wcs_cartografia/es_def/index.shtml), cobertura MDT más reciente de paso 1 m en EPSG:25830. La fecha de vuelo puede variar. Las alturas del ráster se almacenan en centímetros relativos a la media en enteros de 16 bits little endian, con -32768 fuera del recinto. La pendiente es la del plano de mínimos cuadrados. Los volúmenes suman diferencias de cota en celdas de 1 m² sobre la parcela completa. La discretización centimétrica no implica precisión topográfica. No se modelan taludes, esponjamiento, compactación, cimentación ni calidad del terreno.
+- El coste sin IVA utiliza hipótesis editables de suelo, nave, exteriores, tierras, acometidas, honorarios y reserva. Los valores de ejemplo no constituyen una oferta. El precio medio de las ventas de GILSA en 2025 se presenta por separado y nunca se aplica automáticamente. Revisar maquinaria, licencias, financiación e impuestos por separado.
+
+### Comprobaciones
+
+Ejecutar `node scripts/test-study.cjs /tmp` para contrastar las 99 mallas con los volúmenes, el filtro de redes, las cuatro modalidades de vehículo, las condiciones de exclusión y los informes en castellano y euskera. El ejemplo de partida de 30 × 50 m con margen de 3 m da 78 candidatas y 44 cuando se exige además un giro de rígido de 10 m sin interferencias detectadas. Correspondencia con el corte local de diciembre de 2026. Si se renueva el inventario hay que revisar estos conteos y las evidencias antes de publicarlos.
+
+## Red eléctrica y simulador de energía
+
+- `/?red=1` abre la red cartográfica de Álava. Se conservan las capas BTA5, GeoAraba y OpenStreetMap, el terreno y los perfiles. Las distancias son orientativas, no son rutas ni puntos de concesión de acceso.
+- `/?energia=1&mw=10` abre el simulador de demanda y autoconsumo. La potencia, los precios y costes son supuestos editables. La ubicación de un recinto cartografiado no determina la potencia disponible. Esta edición no distribuye los ficheros ni las tablas de i-DE. Consulta la [demanda](https://www.i-de.es/documents/d/guest/2026_12_03_r1-001_demanda-2-?download=true), la [generación](https://www.i-de.es/documents/d/guest/2026_12_03_r1-001_generacion) y las [capacidades de transporte de REE](https://www.ree.es/es/clientes/consumidor/acceso-conexion/conoce-la-capacidad-de-acceso) en origen.
+- Datos y cálculos fotovoltaicos basados en [PVGIS](https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en), © Unión Europea, Centro Común de Investigación (JRC). Cartografía BTA5 y relieve: Eusko Jaurlaritza / Gobierno Vasco (CC BY 4.0); GeoAraba: Arabako Foru Aldundia / Diputación Foral de Álava (CC BY 4.0); ortofotos: PNOA Máxima Actualidad © IGN, CC BY 4.0; elementos de OpenStreetMap: © sus colaboradores, ODbL 1.0, ver [licencia y atribución](https://www.openstreetmap.org/copyright). Cada conjunto derivado conserva la licencia de origen. Los documentos comerciales se consultan en sus fuentes, no se distribuyen en este repositorio.
+
+## Desarrollo y despliegue
+
+Sitio estático. Para probarlo en local: `sh scripts/build-static.sh && python -m http.server 8000 --directory dist`. El comando comprueba y extrae los datos cartográficos de `data/arabalur-data.*`. Vercel ejecuta el mismo paso sin descargar dependencias y sirve `dist`.
