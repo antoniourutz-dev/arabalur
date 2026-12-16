@@ -16,3 +16,4 @@ dist/vendor/
 !dist/geo/weight-2024.bin
 !dist/geo/weight-2025.bin
 !dist/geo/weights.json
+dist/observatorio/archive/

@@ -1,0 +1,35 @@
+{
+  "retrieved": "2026-12-16",
+  "sources": {
+    "period": {
+      "count": 1,
+      "sha256": "1d7b0e408c8baee5a365578cb7367bba089b54fbd373a6a8080402c3ea24e523",
+      "url": "https://services9.arcgis.com/F9FmuOlj5xjEjPRZ/arcgis/rest/services/Capacidad_Periodo/FeatureServer/10/query?f=json&where=1%3D1&outFields=%2A&returnGeometry=false",
+      "edited": 1796812903956
+    },
+    "demand": {
+      "count": 65,
+      "sha256": "facd0e5e233a08da41388ce63bed15f551ecd3996bc8dd7e880aab629d2de75a",
+      "url": "https://services9.arcgis.com/F9FmuOlj5xjEjPRZ/arcgis/rest/services/Demanda_en_Distribucion/FeatureServer/4/query?f=json&where=PROVINCIA%3D%27Araba%2F%C3%81lava%27&outFields=%2A&returnGeometry=true&outSR=4326",
+      "edited": 1796812847870
+    },
+    "generation": {
+      "count": 63,
+      "sha256": "a1727568d079e51bd1d24c2c9489577cac97ecd64f7c794309a64a84b4660905",
+      "url": "https://services9.arcgis.com/F9FmuOlj5xjEjPRZ/arcgis/rest/services/Generacion_en_Distribucion/FeatureServer/4/query?f=json&where=PROVINCIA%3D%27Araba%2F%C3%81lava%27&outFields=%2A&returnGeometry=true&outSR=4326",
+      "edited": 1796812883407
+    },
+    "td": {
+      "count": 0,
+      "sha256": "1fc423ae159c0a6192968e2e21dcdcc14f433100443c8a90144534292b03c808",
+      "url": "https://services9.arcgis.com/F9FmuOlj5xjEjPRZ/arcgis/rest/services/Demanda_en_Transporte_v2/FeatureServer/11/query?f=json&where=PROVINCIA%3D%27Araba%2F%C3%81lava%27&outFields=%2A&returnGeometry=true&outSR=4326",
+      "edited": 1796813766732
+    },
+    "tg": {
+      "count": 0,
+      "sha256": "1fc423ae159c0a6192968e2e21dcdcc14f433100443c8a90144534292b03c808",
+      "url": "https://services9.arcgis.com/F9FmuOlj5xjEjPRZ/arcgis/rest/services/Generacion_en_Transporte/FeatureServer/0/query?f=json&where=PROVINCIA%3D%27Araba%2F%C3%81lava%27&outFields=%2A&returnGeometry=true&outSR=4326",
+      "edited": 1796813693028
+    }
+  }
+}

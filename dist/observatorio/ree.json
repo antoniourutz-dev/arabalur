@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-12-16",
+    "pages": {
+      "demand": {
+        "url": "https://www.ree.es/es/clientes/consumidor/acceso-conexion/conoce-la-capacidad-de-acceso",
+        "links": [
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/Limitacion_instalacion_COMPENSADORES_SINCRONOS.pdf",
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/UmbralesWSCR_NudosRdT.xlsx"
+        ],
+        "sha256": "2d1e77f2b863850d23c8b8608fd4638da25c6c5880039252ce8d27a3e315a641"
+      },
+      "generation": {
+        "url": "https://www.ree.es/es/clientes/generador/acceso-conexion/conoce-la-capacidad-de-acceso",
+        "links": [
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/Limitacion_instalacion_COMPENSADORES_SINCRONOS.pdf",
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/UmbralesWSCR_NudosRdT.xlsx"
+        ],
+        "sha256": "8fce0fcb5c29436f506a958f766ca021476e20c362065a1984e4c28898b40e78"
+      },
+      "requests": {
+        "url": "https://www.ree.es/es/clientes/consumidor/acceso-conexion/conoce-el-estado-de-las-solicitudes",
+        "links": [
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/16-11-26-relacion-nudos-susceptibles-convocatoria-concurso-capacidad-acceso-demanda-noviembre-2026.pdf",
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/publicacion-solicitudes-acceso-demanda-noviembre-2026.pdf",
+          "https://www.ree.es/sites/default/files/12_CLIENTES/Documentos/publicacion-solicitudes-acceso-demanda-noviembre-2026.xlsx"
+        ],
+        "sha256": "c60a0bd7b5682d5482b5849238fb773b68ad4712f36125630ef6ca3f122cc8f7"
+      }
+    }
+  }
+]

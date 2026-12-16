@@ -1,0 +1,158 @@
+{
+  "ekienea": {
+    "mw": 107.525,
+    "owner": "Ekienea, S.L.",
+    "ref": "PFOT-1042",
+    "events": [
+      [
+        "2025-05-07",
+        "Declaración de impacto ambiental favorable con condiciones",
+        "Ingurumen-inpaktuaren aldeko adierazpena, baldintzekin",
+        "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-4061"
+      ],
+      [
+        "2025-12-22",
+        "Autorización previa del diseño de 107,6 MW",
+        "107,6 MW-eko diseinuaren aurretiazko baimena",
+        "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-4061"
+      ]
+    ]
+  },
+  "azazeta": {
+    "mw": 40,
+    "owner": "Aixeindar, S.A.",
+    "ref": "01-GE-Y-2026-00014",
+    "events": [
+      [
+        "2023-04-12",
+        "Autorización administrativa previa de 40 MW",
+        "40 MW-eko aurretiazko administrazio-baimena",
+        "https://www.euskadi.eus/bopv2/datos/2023/05/2302029a.pdf#page=13"
+      ]
+    ]
+  },
+  "subero": {
+    "mw": 9.9,
+    "owner": "Alerion Spain, S.L.",
+    "ref": "01-GE-Y-2025-00018 / 20-GE-Y-2025-00006"
+  },
+  "ferosca": {
+    "mw": 21
+  },
+  "navegantes": {
+    "mw": 30
+  },
+  "bat-sanmillan": {
+    "mw": 6.193,
+    "mwh": 24.773
+  },
+  "zapata": {
+    "mw": 2,
+    "mwh": 8.52
+  },
+  "labraza": {
+    "title": "Labraza · eólica de 40 MW",
+    "eu": "Labraza · 40 MW-eko parke eolikoa",
+    "place": "Oyón-Oion · Aguilar de Codés",
+    "keywords": [
+      "Labraza",
+      "Oyón-Oion",
+      "Oyón",
+      "Oion",
+      "Aguilar de Codés"
+    ],
+    "status": "works",
+    "date": "2026-07-31",
+    "owner": "Aixeindar, S.A.",
+    "mw": 40,
+    "source": "Iberdrola España",
+    "url": "https://www.iberdrolaespana.com/es/sala-comunicacion/noticias/llegada-primeras-palas-eolicas-aerogeneradores-parque-labraza",
+    "summary": "Llegan las primeras palas al parque en construcción. La potencia indicada corresponde al proyecto completo.",
+    "summaryEu": "Eraikitzen ari diren parkera lehenengo palak iritsi dira. Potentzia proiektu osoari dagokio.",
+    "events": [
+      [
+        "2026-02-14",
+        "Convocatoria de actas previas en Navarra",
+        "Nafarroako aurretiazko aktetarako deialdia",
+        "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2026-4468"
+      ],
+      [
+        "2026-02-20",
+        "Convocatoria de actas previas en Euskadi",
+        "Euskadiko aurretiazko aktetarako deialdia",
+        "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2026-5049"
+      ],
+      [
+        "2026-07-27",
+        "El EVE comunica un préstamo del BEI de 29 M€ para una inversión prevista de 59 M€",
+        "EEEEren arabera, EIBk 29 M€-ko mailegua eman du 59 M€-ko inbertsiorako",
+        "https://www.eve.eus/noticias/noticias/el-parque-eolico-labraza-recibe-un-prestamo-verde-del-bei-de-29-millones-de-euros/"
+      ]
+    ]
+  },
+  "miranda-ff": {
+    "title": "Miranda FF · solar de 4,99 MW",
+    "eu": "Miranda FF · 4,99 MW-eko eguzki-planta",
+    "place": "Araba/Álava · Burgos",
+    "keywords": [
+      "Miranda",
+      "Burgos"
+    ],
+    "status": "processing",
+    "date": "2026-02-10",
+    "owner": "Bermond Renewables, SL",
+    "mw": 4.99,
+    "source": "BOE-A-2026-3717",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3717",
+    "summary": "El informe ambiental exige evaluación de impacto ambiental ordinaria para la planta y su evacuación.",
+    "summaryEu": "Ingurumen-txostenak ohiko ingurumen-inpaktuaren ebaluazioa eskatzen du plantarako eta ebakuaziorako."
+  },
+  "zierbena": {
+    "title": "Zierbena Solar 26, 27 y 28 · evacuación",
+    "eu": "Zierbena Solar 26, 27 eta 28 · ebakuazioa",
+    "place": "Lantarón · Miranda de Ebro",
+    "keywords": [
+      "Zierbena",
+      "Lantarón",
+      "Pinavera"
+    ],
+    "status": "processing",
+    "date": "2026-06-15",
+    "owner": "Solaria Eguzki Sorkuntza, S.L.",
+    "ref": "PFot-1174-AC",
+    "source": "BOE-B-2026-20263",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2026-20263",
+    "summary": "Información pública conjunta. El tramo de 220 kV afecta a Lantarón. Las tres plantas se sitúan en Burgos y su potencia queda fuera del balance de Álava.",
+    "summaryEu": "Jendaurreko informazio bateratua. 220 kV-eko zatiak Lantaroni eragiten dio. Hiru plantak Burgosen daude eta horien potentzia Arabako balantzetik kanpo dago."
+  },
+  "tara": {
+    "title": "Tara · solicitud desestimada",
+    "eu": "Tara · eskaera ezetsita",
+    "place": "Zaragoza · Navarra · La Rioja · Araba/Álava · Burgos",
+    "keywords": [
+      "Tara"
+    ],
+    "status": "rejected",
+    "date": "2026-08-31",
+    "owner": "Energía Inagotable de Tara, SL",
+    "source": "BOE-A-2026-19108",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-19108",
+    "summary": "Resolución desfavorable. El ámbito de evacuación del expediente afecta a Álava. Se excluye del cómputo de proyectos activos.",
+    "summaryEu": "Aurkako ebazpena. Espedientearen ebakuazio-eremuak Arabari eragiten dio. Ez da proiektu aktibo gisa zenbatzen."
+  },
+  "kyoko": {
+    "title": "Kyoko · solicitud desestimada",
+    "eu": "Kyoko · eskaera ezetsita",
+    "place": "Zaragoza · Navarra · Araba/Álava",
+    "keywords": [
+      "Kyoko"
+    ],
+    "status": "rejected",
+    "date": "2026-02-18",
+    "owner": "Energía Inagotable de Kyoko, SL",
+    "source": "BOE-A-2026-5859",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-5859",
+    "summary": "Resolución desfavorable. El ámbito de evacuación del expediente afecta a Álava. Se excluye del cómputo de proyectos activos.",
+    "summaryEu": "Aurkako ebazpena. Espedientearen ebakuazio-eremuak Arabari eragiten dio. Ez da proiektu aktibo gisa zenbatzen."
+  }
+}

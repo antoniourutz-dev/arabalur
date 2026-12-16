@@ -33,7 +33,7 @@ function header() {
   const nav = (act, ic, txt, n = '') =>
     '<button data-act="' +
     act +
-    '" class="' +
+    '" aria-label="' + esc(txt) + '" class="' +
     (act === tab ? 'active' : '') +
     '">' +
     icon(ic, 19) +
@@ -45,6 +45,7 @@ function header() {
   $('#top').innerHTML =
     '<button data-act="home" class="brand"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></button><nav>' +
     nav('all', 'map', t('Explorar', 'Arakatu')) +
+    nav('observatory', 'radar', t('Observatorio', 'Behatokia')) +
     nav('grid', 'utility-pole', t('Red eléctrica', 'Sare elektrikoa')) +
     nav('energy', 'zap', t('Energía', 'Energia')) +
     nav('saved', 'bookmark', t('Guardados', 'Gordeak'), countSaved()) +
@@ -1400,6 +1401,9 @@ async function action(op) {
     case 'energy':
       await energyDesk.open(v);
       break;
+    case 'observatory':
+      location.href = 'observatorio.html' + (eu ? '?lang=eu' : '');
+      return;
     case 'grid':
       await redIndustrial.action(v);
       break;

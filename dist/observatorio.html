@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Observatorio eléctrico de Álava · ArabaLur</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="observatorio/style.css" />
+    <script defer src="vendor/leaflet.js"></script>
+    <script defer src="icons.js"></script>
+    <script type="module" src="observatorio/app.mjs"></script>
+  </head>
+  <body>
+    <header id="head"></header>
+    <main>
+      <div id="heading">
+        <p role="status">Cargando el observatorio… · Behatokia kargatzen…</p>
+      </div>
+      <div id="kpis"></div>
+      <div id="content"></div>
+    </main>
+    <dialog id="detail" aria-labelledby="modalName"></dialog>
+    <div id="toast" role="status"></div>
+    <noscript>Activa JavaScript · Gaitu JavaScript</noscript>
+  </body>
+</html>

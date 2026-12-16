@@ -130,6 +130,13 @@ const redIndustrial = (() => {
       around = null;
     }
   }
+  function observatoryLink(ref = '', site = '') {
+    const url = new URL('observatorio.html', location.href);
+    if (eu) url.searchParams.set('lang', 'eu');
+    if (ref) url.searchParams.set('id', 'plot-' + ref);
+    if (site) url.searchParams.set('id', site);
+    return `<a class="gridObservatory" href="${esc(url.href)}">${icon('radar', 18)}${ref || site ? t('Capacidad en subestaciones cercanas', 'Inguruko azpiestazioen ahalmena') : t('Observatorio · Capacidad y cambios', 'Behatokia · Ahalmena eta aldaketak')}${icon('chevron-right', 15)}</a>`;
+  }
   function near(a) {
     const obs = a.thumb && around?.items[a.code];
     if (!obs) return '';
@@ -137,7 +144,7 @@ const redIndustrial = (() => {
       [line, len] = obs.h[0],
       iv = around.labels[sid],
       hv = around.labels[line];
-    return `<button type="button" class="gridNear" data-act="grid:around:${esc(a.code)}"><i>${icon('utility-pole', 21)}</i><span><b>${t('Red eléctrica cercana', 'Inguruko sare elektrikoa')}</b><small>${esc(iv[0] + ' · ' + distanceLabel(meters) + '   /   ' + (hv[1].length ? asKv(hv[1]) : t('Línea', 'Linea')) + ' · ' + distanceLabel(len))}</small></span>${icon('chevron-right', 17)}</button>`;
+    return `<button type="button" class="gridNear" data-act="grid:around:${esc(a.code)}"><i>${icon('utility-pole', 21)}</i><span><b>${t('Red eléctrica cercana', 'Inguruko sare elektrikoa')}</b><small>${esc(iv[0] + ' · ' + distanceLabel(meters) + '   /   ' + (hv[1].length ? asKv(hv[1]) : t('Línea', 'Linea')) + ' · ' + distanceLabel(len))}</small></span>${icon('chevron-right', 17)}</button>${observatoryLink(a.code)}`;
   }
   function pdf(a) {
     const obs = a.thumb && around?.items[a.code];
@@ -436,7 +443,7 @@ const redIndustrial = (() => {
           ['f', 'GeoAraba · ALT'],
         ];
     return `<div class="row"><h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1><div class="energyGrid"><button type="button" data-act="energy">${icon('zap', 15)}${t('Evaluar MW', 'MW aztertu')}</button>${mini('info', t('Cobertura y fuentes', 'Estaldura eta iturriak'), 'info')}</div></div>
- ${industrialLab.shortcuts()}<div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
+ ${observatoryLink()}${industrialLab.shortcuts()}<div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
  <label class="search">${icon('search')}<input type="search" autocomplete="off" id="gridSearch" value="${esc(net.q)}" placeholder="${t('Nombre, municipio o código', 'Izena, udalerria edo kodea')}" aria-label="${t('Buscar en la red', 'Bilatu sarean')}"></label>
  <div class="grFilters">${dropdown('town', t('Municipio', 'Udalerria'), [['', t('Municipios', 'Udalerriak')], ...data.towns.map((v, i) => [String(i), v])])}${dropdown('kv', t('Tensión', 'Tentsioa'), [['', t('Tensión', 'Tentsioa')], ...[...vs].sort((a, b) => b - a).map((v) => [String(v), fmt(v) + ' kV']), ['nd', t('Sin dato', 'Daturik gabe')]])}${dropdown(s ? 'cap' : 'src', s ? t('Datos', 'Datuak') : t('Capa de líneas', 'Linea-geruza'), modes)}</div>`;
   }
@@ -482,7 +489,7 @@ const redIndustrial = (() => {
                 'Aukeratutako ibilbideek Araban duten luzera. Fitxek datu publikoak uztartzen dituzte.',
               );
     $('#sortbar').innerHTML =
-      `<div class="grStats" aria-live="polite">${net.kind !== 's' ? `<span><b>${l.length}</b>${t('Trazados', 'Ibilbideak')}</span><span><b>${fmt(total)}</b>km</span>` : ''}${net.kind !== 'h' ? `<span><b>${s.length}</b>${t('Fichas', 'Fitxak')}</span>` : ''}${net.kind === 's' ? `<span><b>${s.filter((x) => x.ide).length}</b>i-DE</span><span><b>${s.reduce((n, x) => n + (x.ide?.points.filter(pointMatch).length || 0), 0)}</b>${t('Puntos', 'Puntuak') + (net.cap === 'zero' ? ' 0*' : net.cap === 'gen' ? ' >0' : '')}</span>` : ''}</div>${changed ? mini('reset', t('Quitar filtros', 'Kendu iragazkiak'), 'list-restart') : ''}`;
+      `<div class="grStats" aria-live="polite">${net.kind !== 's' ? `<span><b>${l.length}</b>${t('Trazados', 'Ibilbideak')}</span><span><b>${fmt(total)}</b>km</span>` : ''}${net.kind !== 'h' ? `<span><b>${s.length}</b>${t('Fichas', 'Fitxak')}</span>` : ''}${net.kind === 's' && s.some(x => x.ide) ? `<span><b>${s.filter((x) => x.ide).length}</b>i-DE</span><span><b>${s.reduce((n, x) => n + (x.ide?.points.filter(pointMatch).length || 0), 0)}</b>${t('Puntos', 'Puntuak') + (net.cap === 'zero' ? ' 0*' : net.cap === 'gen' ? ' >0' : '')}</span>` : ''}</div>${changed ? mini('reset', t('Quitar filtros', 'Kendu iragazkiak'), 'list-restart') : ''}`;
     $('#results').innerHTML =
       `<p class="grHint">${net.view ? t('Zona visible · ', 'Eremu ikusgaia · ') : ''}${context}</p>` +
       rows
@@ -577,7 +584,7 @@ const redIndustrial = (() => {
       info[k]
         .map(([id, d]) => grRow(byId[id], true, distanceLabel(d)))
         .join('');
-    return `<article class="grBody"><span class="grOver">${t('Red próxima al inmueble', 'Higiezinaren inguruko sarea')}</span><h2>${parcelName(a)}</h2><p>${esc(town(a.city))} · ${area(a.area)}</p>
+    return `<article class="grBody">${observatoryLink(a.code)}<span class="grOver">${t('Red próxima al inmueble', 'Higiezinaren inguruko sarea')}</span><h2>${parcelName(a)}</h2><p>${esc(town(a.city))} · ${area(a.area)}</p>
  <div class="grWarn">${t('Distancia mínima en planta desde el límite del inmueble a cada punto o trazado, sin estimar la acometida.', 'Higiezinaren ertzetik puntu edo linea bakoitzerako distantzia laburrena planoan, hargunea kalkulatu gabe.')} ${note()}</div>
  ${a.type === 0 ? energyDesk.launch(a.code) : ''}
  ${block('h', at())}${block('m', kindText('m'))}
@@ -732,7 +739,8 @@ const redIndustrial = (() => {
       manual = a.footprints.length;
     return `${industrialLab.nearby(a, data.towns[a.towns[0]] || s?.municipality || '')}<dl>${baseInfo(t('Municipio cartográfico', 'Mapako udalerria'), data.towns[a.towns[0]])}${s ? baseInfo(t('Municipio i-DE', 'i-DEren udalerria'), s.municipality) : ''}${s ? baseInfo(t('Tensiones de acceso', 'Sarbide-tentsioak'), asKv(s.kv)) : ''}${baseInfo(t('Fuentes', 'Iturriak'), a.src.map(sourceName).join(' · '))}</dl>
  ${s && norm(data.towns[a.towns[0]]) !== norm(s.municipality) ? `<p class="grWarn">${t('El municipio indicado por i-DE difiere del que resulta al situar su coordenada en los límites de geoEuskadi.', 'i-DEk adierazitako udalerria eta geoEuskadiren mugen araberakoa ez datoz bat.')}</p>` : ''}
- ${s ? `${title3('plug-zap', 'i-DE · ' + s.id + ' · ' + deskData.demand.date)}<section id="grPower">${pointTable(a)}</section>` : `<p class="grWarn">${t('La edición pública enlaza la fuente de capacidad; no incorpora el registro. El uso y la tensión pueden estar sin documentar.', 'Ez dago lotutako sarbide-erregistrorik i-DEren datuetan. Baliteke erabilera eta tentsioa dokumentatu gabe egotea.')}</p>`}
+ ${s ? `${title3('plug-zap', 'i-DE · ' + s.id + ' · ' + deskData.demand.date)}<section id="grPower">${pointTable(a)}</section>` : `<p class="grWarn">${t('El recinto no tiene una asignación de acceso confirmada. Consulta la capacidad publicada en su entorno.', 'Esparruak ez du sarbide-esleipen berretsirik. Kontsultatu inguruan argitaratutako ahalmena.')}</p>`}
+ ${observatoryLink('', a.id)}
  ${manual ? title3('layers', t('Recintos cartografiados', 'Mapako esparruak')) : ''}
  ${s?.offset > 0 ? `<p>${t('El punto de i-DE está fuera del recinto más cercano. Vinculación espacial orientativa.', 'i-DEren puntua hurbileneko esparrutik kanpo dago. Gutxi gorabeherako lotura espaziala.')} ${distanceLabel(s.offset)}.</p>` : ''}
  ${a.footprints.map((x) => `<dl>${baseInfo(sourceName(x.src) + ' · ' + x.ref, x.area > 0 ? area(x.area) : t('Contorno abierto', 'Irekia'))}${x.name ? baseInfo(t('Nombre', 'Izena'), x.name) : ''}${x.created ? baseInfo(t('Alta cartográfica', 'Mapan alta emanda'), x.created) : ''}${x.updated ? baseInfo(t('Edición', 'Edizioa'), x.updated) : ''}</dl>`).join('')}
