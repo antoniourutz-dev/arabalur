@@ -114,3 +114,13 @@ node scripts/test-factory.cjs /tmp
 ```
 
 Verificar los cortes de origen y los parámetros de las series antes de regenerarlas. Las pruebas sin conexión cubren la igualdad de producción entre turnos, límites y balances de batería, condiciones de acceso, pagos descontados, conservación de totales horarios, cobertura y dos informes de ensayo.
+
+## Observatorio eléctrico de Álava
+
+El botón **Observatorio** abre `/observatorio.html`. Comparte los datos de ArabaLur y el despliegue estático. La nueva vista incorpora el histórico de los mapas integrados de la CNMC, la potencia fotovoltaica municipal, el seguimiento documental de REE y un radar del BOE. Consulta la [cobertura, las reglas de cálculo y el proceso de actualización](OBSERVATORIO.md).
+
+- `/observatorio.html?uso=demand` muestra las filas de demanda. Selecciona la tensión, el margen y si quieres excluir reservas. CSV descarga las filas del filtro aplicado.
+- `/observatorio.html?vista=index&q=Jundiz` busca en los registros de red, las centrales, las actuaciones y la oferta industrial. Cada ficha tiene enlace y versión imprimible.
+- `/observatorio.html?id=plot-GILJ21M12` calcula la distancia desde el centro del rectángulo de la parcela a las posiciones de distribución publicadas por la CNMC. El visor original mantiene sus distancias desde el límite a los recintos cartográficos.
+- `/observatorio.html?id=ekienea` reúne hitos del expediente. `/observatorio.html?vista=radar` permite filtrar los eventos por origen o por fichas seguidas en el navegador.
+- `/observatorio.html?vista=sources` enlaza los datos originales de cada corte de la CNMC y sus huellas SHA-256. Añade `&lang=eu` a cualquier consulta para la interfaz en euskera.

@@ -67,7 +67,7 @@ run(src('grid.js'));
   await run('redIndustrial.loadNear()');
   assert.match(
     run("redIndustrial.pdf(assets.find(a => a.code === 'GILJ21M12'))"),
-    /Júndiz 782 m . BTA5 220 kV 663 m/,
+    /Subestación de Jundiz 864 m · BTA5 220 kV 663 m/,
   );
   assert.equal(run("redIndustrial.pdf({code:'GILJ21M12'})"), '');
 

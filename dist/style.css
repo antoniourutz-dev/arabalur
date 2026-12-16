@@ -1736,3 +1736,23 @@ html[lang='eu'] .info strong {
     font-size: 0.73rem;
   }
 }
+
+/* Keep all six workspace destinations accessible at narrow widths. */
+#top { gap:clamp(16px,2.1vw,42px) }
+#top nav { gap:clamp(12px,1.55vw,34px) }
+@media (min-width:761px) and (max-width:1220px) {
+  #top nav small, #top .guide {display:none}
+  #top nav button {font-size:.84rem;gap:4px}
+}
+@media (min-width:761px) and (max-width:1020px) {
+  #top nav button svg, #top .project span {display:none}
+  #top {padding:0 12px;gap:12px}
+  #top nav {gap:11px}
+  #top .brand{font-size:1.25rem}
+  #top .rightTop {gap:8px}
+}
+@media (max-width:760px) {
+  #top {gap:0}
+  #top nav {gap:18px;overflow-x:auto;scrollbar-width:none;min-width:0}
+  #top nav button {white-space:nowrap;flex:none}
+}
