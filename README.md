@@ -115,12 +115,14 @@ node scripts/test-factory.cjs /tmp
 
 Verificar los cortes de origen y los parámetros de las series antes de regenerarlas. Las pruebas sin conexión cubren la igualdad de producción entre turnos, límites y balances de batería, condiciones de acceso, pagos descontados, conservación de totales horarios, cobertura y dos informes de ensayo.
 
-## Observatorio eléctrico de Álava
+## Capacidad, inventario y radar en Red eléctrica
 
-El botón **Observatorio** abre `/observatorio.html`. Comparte los datos de ArabaLur y el despliegue estático. La nueva vista incorpora el histórico de los mapas integrados de la CNMC, la potencia fotovoltaica municipal, el seguimiento documental de REE y un radar del BOE. Consulta la [cobertura, las reglas de cálculo y el proceso de actualización](OBSERVATORIO.md).
+Abre **Red eléctrica** en `/?red=1`. El panel lateral cambia entre Red, Capacidad, Inventario y Radar sin perder la posición, el zoom ni la base cartográfica. En móvil, pulsa **Lista y filtros** o **Panel eléctrico** para ver el panel. El menú **Capas** permite pasar de los recintos a la capacidad de la CNMC directamente desde el mapa. En Capacidad puedes superponer centrales, elegir trazados de BTA5, GeoAraba u OSM y colorear los municipios por indicador y año. **Ver en mapa** centra el elemento de una ficha.
 
-- `/observatorio.html?uso=demand` muestra las filas de demanda. Selecciona la tensión, el margen y si quieres excluir reservas. CSV descarga las filas del filtro aplicado.
-- `/observatorio.html?vista=index&q=Jundiz` busca en los registros de red, las centrales, las actuaciones y la oferta industrial. Cada ficha tiene enlace y versión imprimible.
-- `/observatorio.html?id=plot-GILJ21M12` calcula la distancia desde el centro del rectángulo de la parcela a las posiciones de distribución publicadas por la CNMC. El visor original mantiene sus distancias desde el límite a los recintos cartográficos.
-- `/observatorio.html?id=ekienea` reúne hitos del expediente. `/observatorio.html?vista=radar` permite filtrar los eventos por origen o por fichas seguidas en el navegador.
-- `/observatorio.html?vista=sources` enlaza los datos originales de cada corte de la CNMC y sus huellas SHA-256. Añade `&lang=eu` a cualquier consulta para la interfaz en euskera.
+Los enlaces antiguos a `/observatorio.html` se redirigen al visor principal y conservan la consulta. Consulta la [cobertura, las reglas de cálculo y el proceso de actualización](OBSERVATORIO.md).
+
+- `/?red=1&uso=demand` muestra las filas de demanda. Selecciona la tensión, el margen y si quieres excluir reservas. CSV descarga las filas del filtro aplicado.
+- `/?red=1&vista=index&q=Jundiz` busca en los registros de red, las centrales, las actuaciones y la oferta industrial. Cada ficha tiene enlace y versión imprimible.
+- `/?red=1&id=plot-GILJ21M12` calcula la distancia desde el centro del rectángulo de la parcela a las posiciones de distribución publicadas por la CNMC. La pestaña Red mide desde el límite a los recintos cartográficos.
+- `/?red=1&id=ekienea` reúne hitos del expediente. `/?red=1&vista=radar` permite filtrar los eventos por origen o por fichas seguidas en el navegador.
+- `/?red=1&vista=sources` enlaza los datos originales de cada corte de la CNMC y sus huellas SHA-256. Añade `&lang=eu` a cualquier consulta para la interfaz en euskera.

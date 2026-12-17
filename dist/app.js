@@ -45,7 +45,6 @@ function header() {
   $('#top').innerHTML =
     '<button data-act="home" class="brand"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></button><nav>' +
     nav('all', 'map', t('Explorar', 'Arakatu')) +
-    nav('observatory', 'radar', t('Observatorio', 'Behatokia')) +
     nav('grid', 'utility-pole', t('Red eléctrica', 'Sare elektrikoa')) +
     nav('energy', 'zap', t('Energía', 'Energia')) +
     nav('saved', 'bookmark', t('Guardados', 'Gordeak'), countSaved()) +
@@ -1401,9 +1400,6 @@ async function action(op) {
     case 'energy':
       await energyDesk.open(v);
       break;
-    case 'observatory':
-      location.href = 'observatorio.html' + (eu ? '?lang=eu' : '');
-      return;
     case 'grid':
       await redIndustrial.action(v);
       break;
@@ -1694,7 +1690,7 @@ function initEvents() {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('#modal').open) {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
       if (layerMenu) closePop();
       else if (picking || spot || paired) resetSpot(true);
       else if (ruler) action('measure');
@@ -1764,7 +1760,7 @@ async function boot() {
       ),
     );
   }
-  await Promise.all([loadStudy(), redIndustrial.loadNear()]);
+  await Promise.all([loadStudy(), redIndustrial.loadNear(raw)]);
   checks = ch;
   thumbs = th;
   pois = po
@@ -1789,7 +1785,7 @@ async function boot() {
     f.node = params.get('node');
     order = 'near';
   } else f.dist = '';
-  if (params.has('q')) f.q = params.get('q').slice(0, 100);
+  if (params.has('q') && !params.has('red')) f.q = params.get('q').slice(0, 100);
   for (let key of ['only', 'documents']) f[key] = params.get(key) === 'true';
   for (let key of ['city', 'seller', 'park', 'zone', 'prev'])
     if (params.has(key) && assets.some((a) => a[key] === params.get(key)))
@@ -1825,6 +1821,11 @@ async function boot() {
     }
   }
   initEvents();
+  if (params.get('red') === '1' && !params.has('industria') && !params.has('energia')) {
+    await redIndustrial.start(params);
+    sync();
+    return;
+  }
   render();
   if (params.has('industria')) {
     await industrialLab.open(params.get('industria'), params);
@@ -1833,11 +1834,6 @@ async function boot() {
   }
   if (params.get('energia') === '1') {
     await energyDesk.open(params.get('ref') || '', params);
-    sync();
-    return;
-  }
-  if (params.get('red') === '1') {
-    await redIndustrial.start(params);
     sync();
     return;
   }

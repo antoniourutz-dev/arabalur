@@ -563,6 +563,7 @@ function layersPanel() {
     '</b>' +
     btn('dismiss', 'x', t('Cerrar', 'Itxi')) +
     '</div>' +
+    (redIndustrial.active() ? redIndustrial.mapLayers() : '') +
     Object.entries(layerLabels())
       .map(
         ([k, label]) =>
