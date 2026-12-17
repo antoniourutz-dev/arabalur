@@ -869,16 +869,3 @@ dialog.gridTerrain {
   background:var(--pale);
 }
 .gridObservatory svg:last-child{margin-left:auto}
-@media(min-width: 1191px) and (max-width: 1380px) {
-  #top {gap: 20px; padding: 0 18px}
-  #top nav {gap: 15px}
-  #top nav small {display: none}
-}
-@media(max-width: 500px) {
-  #top {padding: 0 10px}
-  #top nav button[data-act="saved"] span,
-  #top nav button[data-act="compare"] span {display:none}
-  #top nav button[data-act="saved"] svg,
-  #top nav button[data-act="compare"] svg {display:block;width:18px}
-  #top nav button {min-width:28px}
-}

@@ -123,19 +123,17 @@ const redIndustrial = (() => {
     })[k];
   const livePlot = () =>
     net.plot && get(net.plot)?.thumb ? get(net.plot) : null;
-  async function loadNear() {
+  let listings;
+  async function loadNear(raw) {
+    if (raw) listings = raw;
     try {
       around = await loadJSON(geo('grid-near'));
     } catch {
       around = null;
     }
   }
-  function observatoryLink(ref = '', site = '') {
-    const url = new URL('observatorio.html', location.href);
-    if (eu) url.searchParams.set('lang', 'eu');
-    if (ref) url.searchParams.set('id', 'plot-' + ref);
-    if (site) url.searchParams.set('id', site);
-    return `<a class="gridObservatory" href="${esc(url.href)}">${icon('radar', 18)}${ref || site ? t('Capacidad en subestaciones cercanas', 'Inguruko azpiestazioen ahalmena') : t('Observatorio · Capacidad y cambios', 'Behatokia · Ahalmena eta aldaketak')}${icon('chevron-right', 15)}</a>`;
+  function observatoryLink(ref, site) {
+    return `<button type="button" class="gridObservatory" data-act="grid:inspect:${esc(site || 'plot-' + ref)}">${icon('radar', 18)}${t('Capacidad en subestaciones cercanas', 'Inguruko azpiestazioen ahalmena')}${icon('chevron-right', 15)}</button>`;
   }
   function near(a) {
     const obs = a.thumb && around?.items[a.code];
@@ -198,6 +196,7 @@ const redIndustrial = (() => {
       );
     }
   }
+  const sourceRequests = {};
   async function ensure(src) {
     if (!data) {
       if (!req)
@@ -213,12 +212,139 @@ const redIndustrial = (() => {
       await req;
     }
     if ((src === 'm' || src === 'f') && !data[src]) {
-      const features = await loadJSON(
+      sourceRequests[src] ??= loadJSON(
         geo(src === 'm' ? 'grid-medium' : 'grid-dfa'),
-      );
-      initRecords(features);
-      data[src] = features;
+      )
+        .then((features) => {
+          initRecords(features);
+          data[src] = features;
+        })
+        .finally(() => delete sourceRequests[src]);
+      await sourceRequests[src];
     }
+  }
+
+  let desk,
+    analysisData,
+    analysisRequest,
+    analytics = false,
+    retryPage,
+    retryParams;
+  const showingDesk = () =>
+    analytics && active() && !loading && !error && !!desk;
+  function gridHeader(page) {
+    const sections = [
+      ['network', t('Red', 'Sarea')],
+      ['home', t('Capacidad', 'Ahalmena')],
+      ['index', t('Inventario', 'Inbentarioa')],
+      ['radar', t('Radar', 'Radarra')],
+    ];
+    return `<div class="row"><h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1><div class="energyGrid"><button type="button" data-act="energy">${icon('zap', 15)}${t('Evaluar MW', 'MW aztertu')}</button>${mini(page === 'network' ? 'info' : 'section:sources', t('Cobertura y fuentes', 'Estaldura eta iturriak'), 'info')}</div></div>
+      <div class="grSections">${sections.map(([key, title]) => `<button data-act="grid:section:${key}" aria-pressed="${page === key}">${title}</button>`).join('')}</div>`;
+  }
+  function cleanDeskURL() {
+    const u = new URL(location.href);
+    if (!active() && !u.searchParams.has('red')) return;
+    u.search = eu ? '?lang=eu' : '';
+    if (active()) u.searchParams.set('red', '1');
+    window.history.replaceState(null, '', u);
+  }
+  function mapLayers() {
+    if (loading || error) return '';
+    const on = showingDesk();
+    const label = on
+      ? t('Red y recintos', 'Sarea eta esparruak')
+      : t('Capacidad CNMC', 'CNMCren ahalmena');
+    return `<div class="gridLayers"><button class="txt" data-act="grid:section:${on ? 'network' : 'home'}">${icon('utility-pole', 16)}${label}${icon('chevron-right', 16)}</button>${on ? desk.layerButtons() : ''}</div>`;
+  }
+  function makeDesk(p) {
+    return analysisData.module.createDesk({
+      eu,
+      data: analysisData.records,
+      params: p,
+      gridHeader,
+      source: () => net.src,
+      changeSource(src) {
+        net.src = src;
+        net.kv = '';
+        if (net.kind === 's') net.kind = 'all';
+      },
+      redraw() {
+        if (showingDesk()) {
+          drawMap();
+          legend();
+          mobile();
+        }
+      },
+      navigate(query) {
+        const url = new URLSearchParams({ ...query, lang: eu ? 'eu' : 'es' });
+        if (query.red) return start(url);
+        if (query.energia) return energyDesk.open(query.ref || '', url);
+        if (query.industria) return industrialLab.open(query.industria, url);
+        if (query.ref) openDetail(query.ref);
+      },
+      showMap() {
+        mapMode(true);
+      },
+    });
+  }
+  async function loadAnalysis() {
+    const module = await import('./observatorio/app.mjs');
+    const [extra] = await Promise.all([
+      module.loadData(deskData),
+      ensure('m'),
+      ensure('f'),
+    ]);
+    return {
+      module,
+      records: { ...extra, grid: data, medium: data.m, dfa: data.f, listings },
+    };
+  }
+  async function section(page, p = null) {
+    clearTimeout(timer);
+    closePop();
+    if (cursor) {
+      cursor.remove();
+      cursor = null;
+    }
+    const token = ++pending;
+    analytics = page !== 'network';
+    error = false;
+    loading = false;
+    showSearch = false;
+    if (!analytics) {
+      cleanDeskURL();
+      if (!data?.[net.src]) return refresh(false);
+      render(false);
+      return;
+    }
+    const options = p || new URLSearchParams({ vista: page });
+    retryPage = page;
+    retryParams = options;
+    if (!analysisData) {
+      loading = true;
+      render(false);
+      try {
+        analysisRequest ??= loadAnalysis();
+        analysisData = await analysisRequest;
+      } catch (reason) {
+        analysisRequest = null;
+        console.error(reason);
+        if (token === pending && active()) {
+          error = true;
+          loading = false;
+          render(false);
+        }
+        return;
+      }
+    }
+    if (token !== pending || !active()) return;
+    loading = false;
+    if (!desk || p || desk.eu !== eu)
+      desk = makeDesk(p || desk?.state() || options);
+    desk.setPage(page);
+    render(false);
+    if (p?.get('id')) desk.open(p.get('id'));
   }
   const tight = () => window.matchMedia('(max-width:760px)').matches;
   function openGrid() {
@@ -238,6 +364,12 @@ const redIndustrial = (() => {
   }
   async function start(p = null, plot = null, study = false) {
     const token = ++pending;
+    clearTimeout(timer);
+    if (analytics && active()) {
+      cleanDeskURL();
+      if (p?.has('red')) window.history.replaceState(null, '', '?' + p);
+    }
+    analytics = false;
     if (cursor) {
       cursor.remove();
       cursor = null;
@@ -267,6 +399,20 @@ const redIndustrial = (() => {
     }
     loading = true;
     openGrid();
+    if (
+      p &&
+      (['home', 'index', 'radar', 'sources'].includes(p.get('vista')) ||
+        p.has('id') ||
+        p.has('uso') ||
+        p.has('corte'))
+    ) {
+      const page = ['index', 'radar', 'sources'].includes(p.get('vista'))
+        ? p.get('vista')
+        : p.has('q')
+          ? 'index'
+          : 'home';
+      return section(page, p);
+    }
     render(false);
     try {
       await ensure(net.plot ? 'm' : net.src);
@@ -302,7 +448,9 @@ const redIndustrial = (() => {
       loading = false;
       filter();
       render(false);
-      fit();
+      if (sel || net.plot || net.q || net.town || net.view || net.kv || net.cap)
+        fit();
+      else if (!p) cleanDeskURL();
       if (p?.get('vista') === '3d' && sel?.profile) await action('terrain');
     } catch (e) {
       console.error(e.stack);
@@ -388,15 +536,18 @@ const redIndustrial = (() => {
     $('#mobile').innerHTML =
       icon(mapOnly ? 'list' : 'map', 17) +
       (mapOnly
-        ? sel || livePlot()
-          ? t('Ver ficha', 'Fitxa ikusi')
-          : t('Lista y filtros', 'Zerrenda eta iragazkiak') +
-            ' · ' +
-            rows.length
+        ? analytics
+          ? t('Panel eléctrico', 'Panel elektrikoa')
+          : sel || livePlot()
+            ? t('Ver ficha', 'Fitxa ikusi')
+            : t('Lista y filtros', 'Zerrenda eta iragazkiak') +
+              ' · ' +
+              rows.length
         : t('Ver mapa', 'Mapa ikusi'));
   }
   function fit() {
     if (!active() || loading || !data) return;
+    if (showingDesk()) return desk.fit();
     const plot = livePlot();
     if (sel) {
       if (zoomTown !== '' && sel.zones?.[zoomTown])
@@ -442,8 +593,7 @@ const redIndustrial = (() => {
           ['o', 'OSM · ' + t('Contraste', 'Kontrastea')],
           ['f', 'GeoAraba · ALT'],
         ];
-    return `<div class="row"><h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1><div class="energyGrid"><button type="button" data-act="energy">${icon('zap', 15)}${t('Evaluar MW', 'MW aztertu')}</button>${mini('info', t('Cobertura y fuentes', 'Estaldura eta iturriak'), 'info')}</div></div>
- ${observatoryLink()}${industrialLab.shortcuts()}<div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
+    return `${gridHeader('network')}${industrialLab.shortcuts()}<div class="grTabs">${['all', 'h', 's'].map((k) => `<button data-act="grid:kind:${k}" aria-pressed="${net.kind === k}">${k === 'all' ? t('Resumen', 'Laburpena') : kindText(k)}</button>`).join('')}</div>
  <label class="search">${icon('search')}<input type="search" autocomplete="off" id="gridSearch" value="${esc(net.q)}" placeholder="${t('Nombre, municipio o código', 'Izena, udalerria edo kodea')}" aria-label="${t('Buscar en la red', 'Bilatu sarean')}"></label>
  <div class="grFilters">${dropdown('town', t('Municipio', 'Udalerria'), [['', t('Municipios', 'Udalerriak')], ...data.towns.map((v, i) => [String(i), v])])}${dropdown('kv', t('Tensión', 'Tentsioa'), [['', t('Tensión', 'Tentsioa')], ...[...vs].sort((a, b) => b - a).map((v) => [String(v), fmt(v) + ' kV']), ['nd', t('Sin dato', 'Daturik gabe')]])}${dropdown(s ? 'cap' : 'src', s ? t('Datos', 'Datuak') : t('Capa de líneas', 'Linea-geruza'), modes)}</div>`;
   }
@@ -489,7 +639,7 @@ const redIndustrial = (() => {
                 'Aukeratutako ibilbideek Araban duten luzera. Fitxek datu publikoak uztartzen dituzte.',
               );
     $('#sortbar').innerHTML =
-      `<div class="grStats" aria-live="polite">${net.kind !== 's' ? `<span><b>${l.length}</b>${t('Trazados', 'Ibilbideak')}</span><span><b>${fmt(total)}</b>km</span>` : ''}${net.kind !== 'h' ? `<span><b>${s.length}</b>${t('Fichas', 'Fitxak')}</span>` : ''}${net.kind === 's' && s.some(x => x.ide) ? `<span><b>${s.filter((x) => x.ide).length}</b>i-DE</span><span><b>${s.reduce((n, x) => n + (x.ide?.points.filter(pointMatch).length || 0), 0)}</b>${t('Puntos', 'Puntuak') + (net.cap === 'zero' ? ' 0*' : net.cap === 'gen' ? ' >0' : '')}</span>` : ''}</div>${changed ? mini('reset', t('Quitar filtros', 'Kendu iragazkiak'), 'list-restart') : ''}`;
+      `<div class="grStats" aria-live="polite">${net.kind !== 's' ? `<span><b>${l.length}</b>${t('Trazados', 'Ibilbideak')}</span><span><b>${fmt(total)}</b>km</span>` : ''}${net.kind !== 'h' ? `<span><b>${s.length}</b>${t('Fichas', 'Fitxak')}</span>` : ''}${net.kind === 's' && s.some((x) => x.ide) ? `<span><b>${s.filter((x) => x.ide).length}</b>i-DE</span><span><b>${s.reduce((n, x) => n + (x.ide?.points.filter(pointMatch).length || 0), 0)}</b>${t('Puntos', 'Puntuak') + (net.cap === 'zero' ? ' 0*' : net.cap === 'gen' ? ' >0' : '')}</span>` : ''}</div>${changed ? mini('reset', t('Quitar filtros', 'Kendu iragazkiak'), 'list-restart') : ''}`;
     $('#results').innerHTML =
       `<p class="grHint">${net.view ? t('Zona visible · ', 'Eremu ikusgaia · ') : ''}${context}</p>` +
       rows
@@ -508,12 +658,18 @@ const redIndustrial = (() => {
   }
   function renderPanel(refit = false) {
     visible = [];
+    if (showingDesk()) {
+      if (desk.eu !== eu) desk = makeDesk(desk.state());
+      desk.render();
+      return;
+    }
     if (loading || error || !data) {
-      $('#searchbar').innerHTML =
-        `<h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1>`;
+      $('#searchbar').innerHTML = analytics
+        ? gridHeader(retryPage)
+        : `<h1>${t('Red eléctrica', 'Sare elektrikoa')}</h1>`;
       $('#sortbar').innerHTML = $('#bottom').innerHTML = '';
       $('#results').innerHTML =
-        `<div role="status" class="empty">${icon('utility-pole', 30)}<h3>${error ? t('Datos no disponibles', 'Datuak ez daude eskuragarri') : t('Cargando trazados…', 'Ibilbideak kargatzen…')}</h3>${error ? item('retry', t('Reintentar', 'Saiatu berriro'), 'refresh-ccw', 'secondary') : ''}</div>`;
+        `<div role="status" class="empty">${icon('utility-pole', 30)}<h3>${error ? t('Datos no disponibles', 'Datuak ez daude eskuragarri') : t('Cargando datos eléctricos…', 'Datu elektrikoak kargatzen…')}</h3>${error ? item('retry', t('Reintentar', 'Saiatu berriro'), 'refresh-ccw', 'secondary') : ''}</div>`;
     } else if (sel || livePlot()) {
       $('#searchbar').innerHTML =
         `<div class="row">${item('back', history.length ? t('Atrás', 'Atzera') : !sel ? t('Volver a la ficha', 'Itzuli fitxara') : t('Resultados', 'Emaitzak'), 'chevron-left', 'txt')}<div class="inline">${mini('fit', t('Centrar mapa', 'Erdiratu mapa'), 'scan')}${mini('resetAll', t('Toda la red', 'Sare osoa'), 'utility-pole')}</div></div>`;
@@ -552,7 +708,7 @@ const redIndustrial = (() => {
           net[x.dataset.gridInput] = x.value;
           if (x.dataset.gridInput === 'src') net.kv = '';
           net.view = null;
-          refresh(true);
+          refresh(false);
         }),
     );
   }
@@ -836,6 +992,7 @@ const redIndustrial = (() => {
     return `<article class="grBody"><div class="row"><span class="grOver">${tag(a)}</span><strong class="grPill" style="--wire:${c(a)}">${esc(displayKv(a))}</strong></div><h2>${esc(codename(a))}</h2><p>${a.kind === 's' ? kindText('s') : kindText(a.kind)} · ${a.kind === 's' ? esc(data.towns[a.towns[0]]) : t('Álava', 'Araba')}</p>${a.kind === 's' ? stationBody(a) : lineBody(a)}${assetsNearby(a)}<div class="grWarn">${t('Información de planificación. Comprueba el trazado, la titularidad y las afecciones con la administración y el gestor.', 'Plangintzarako informazioa. Egiaztatu ibilbidea, titulartasuna eta eraginak administrazioarekin eta kudeatzailearekin.')}</div>${item('info', t('Fuentes y método', 'Iturriak eta metodoa'), 'info', 'txt')}</article>`;
   }
   function clear() {
+    if (layer && tab !== 'grid') cleanDeskURL();
     if (layer) {
       layer.remove();
       layer = null;
@@ -871,6 +1028,11 @@ const redIndustrial = (() => {
   function legend() {
     const el = $('#controls .legend');
     if (!el) return;
+    if (showingDesk()) return desk.legend(el);
+    if (analytics && (loading || error)) {
+      el.hidden = true;
+      return;
+    }
     el.classList.add('gridLegend');
     const vs =
       net.src === 'm'
@@ -899,29 +1061,34 @@ const redIndustrial = (() => {
   function draw() {
     if (layer) layer.remove();
     layer = L.layerGroup().addTo(map);
-    if (!active() || loading || !data || error) {
+    if (!active() || !data || (!analytics && (loading || error))) {
       drawNames([]);
       return;
     }
-    const focus = sel?.id,
+    const thematic = showingDesk();
+    const focus = !thematic && sel?.id,
       z = map.getZoom(),
       windowBox = map.getBounds().pad(0.1),
       large = z >= 12;
     if (!map.getPane('gridLines')) {
       map.createPane('gridLines').style.zIndex = 407;
     }
-    const canClick = !ruler && !picking;
-    const plot = livePlot();
-    const shown = sel
-      ? [
-          ...new Set([
-            ...(sel.kind === 's' ? data.h : []),
-            ...rows.filter((x) => ['s', 'h', sel.kind].includes(x.kind)),
-            ...(sel.near?.map(([id]) => byId[id]).filter(Boolean) || []),
-            sel,
-          ]),
-        ]
-      : rows;
+    const canClick = !ruler && !picking && !loading && !error;
+    const plot = !thematic && livePlot();
+    const shown = thematic
+      ? desk.lines
+        ? data[net.src]
+        : []
+      : sel
+        ? [
+            ...new Set([
+              ...(sel.kind === 's' ? data.h : []),
+              ...rows.filter((x) => ['s', 'h', sel.kind].includes(x.kind)),
+              ...(sel.near?.map(([id]) => byId[id]).filter(Boolean) || []),
+              sel,
+            ]),
+          ]
+        : rows;
     const taken = [];
     const wires = shown
       .filter((a) => a.kind !== 's' && a.bounds.intersects(windowBox))
@@ -968,7 +1135,7 @@ const redIndustrial = (() => {
           sticky: true,
           direction: 'top',
         });
-        line.on('click', () => selectRecord(a));
+        line.on('click', () => (thematic ? desk.open(a.id) : selectRecord(a)));
         line
           .on('mouseover', () =>
             line.setStyle({ weight: width + 3, opacity: 1 }),
@@ -1091,7 +1258,8 @@ const redIndustrial = (() => {
         offset: [0, 14],
       });
     }
-    industrialLab.overlay(layer, canClick);
+    if (thematic) desk.draw(map, layer, canClick, taken);
+    else industrialLab.overlay(layer, canClick);
     drawNames(taken);
     drawViewpoint();
   }
@@ -1361,15 +1529,45 @@ const redIndustrial = (() => {
   }
   async function action(op) {
     const [k, v] = op.split(':');
-    if (!k) return start();
+    if (!k) {
+      if (active()) {
+        document.body.classList.remove('full');
+        mapMode(false);
+        return;
+      }
+      return start();
+    }
+    if (k === 'section') {
+      if (
+        v === 'sources' &&
+        (tight() || document.body.classList.contains('full'))
+      ) {
+        document.body.classList.remove('full');
+        mapMode(false);
+      }
+      return section(v);
+    }
+    if (k === 'layer' && showingDesk()) {
+      desk.toggle(v);
+      layersPanel();
+      return;
+    }
+    if (k === 'inspect') {
+      if (!active())
+        return start(new URLSearchParams({ vista: 'home', id: v }));
+      await section('home');
+      if (showingDesk()) desk.open(v);
+      return;
+    }
     if (k === 'around') return start(null, get(v), !!$('#modal').open);
     if (k === 'info') return info();
     if (k === 'asset') {
       openDetail(v);
       return;
     }
-    if (k === 'back') return back();
-    if (k === 'retry') return start();
+    if (k === 'back') return analytics ? section('network') : back();
+    if (k === 'retry')
+      return analytics ? section(retryPage, retryParams) : start();
     if (!active() || !data || loading) return;
     if (k === 'export') return exportGrid(v);
     if (k === 'terrain' && sel?.profile)
@@ -1439,10 +1637,11 @@ const redIndustrial = (() => {
       showSearch = false;
       mapMode(false);
     }
-    await refresh(k !== 'viewport');
+    await refresh(k === 'reset' || k === 'resetAll');
   }
   return {
     active,
+    mapLayers,
     async forEnergy() {
       await ensure('h');
       if (!around) await loadNear();
@@ -1458,7 +1657,7 @@ const redIndustrial = (() => {
     legend,
     clear,
     mobile,
-    focused: () => Boolean(sel || net.plot),
+    focused: () => analytics || Boolean(sel || net.plot),
     action,
   };
 })();
