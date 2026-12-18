@@ -251,6 +251,37 @@ const factoryCore = (() => {
       replacement / r ** 10
     );
   }
+  // The peak/valley price ratio is unchanged. For positive multipliers,
+  // dispatch, power fees, staffing and replacement do not change.
+  function reprice(row, multiplier, p) {
+    return lifetime(
+      row.initial,
+      row.running + row.a.flow.energy * (multiplier - 1),
+      row.a.rep,
+      p,
+    );
+  }
+  function sensitivity(rows, selected, p) {
+    const pool = rows.filter(
+      (r) => r.candidate.confirmed === selected.candidate.confirmed,
+    );
+    return [0.75, 1, 1.25, 1.5].map((multiplier) => {
+      let best = selected,
+        cost = reprice(selected, multiplier, p),
+        minimum = cost;
+      for (const row of pool) {
+        const amount = reprice(row, multiplier, p);
+        if (
+          amount < minimum ||
+          (amount === minimum && row.initial < best.initial)
+        ) {
+          minimum = amount;
+          best = row;
+        }
+      }
+      return { multiplier, best, cost, minimum, difference: cost - minimum };
+    });
+  }
   function urbanCost(p, a) {
     if (!/no\s+urbaniza/i.test(a.ref)) return 0;
     return p.urban === '' || p.urban == null ? null : a.area * p.urban;
@@ -332,6 +363,8 @@ const factoryCore = (() => {
     dispatch,
     options,
     lifetime,
+    reprice,
+    sensitivity,
     results,
   };
 })();

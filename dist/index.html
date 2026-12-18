@@ -45,15 +45,25 @@
     <script defer src="grid-context.js"></script>
     <script defer src="factory.js"></script>
     <link rel="stylesheet" href="observatorio/style.css" />
+    <link rel="stylesheet" href="selection.css" />
+    <script defer src="selection.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
-    <header id="top"></header>
+    <header id="top">
+      <div class="brand">
+        <img src="mark.svg" alt="" /><b>Araba<span>Lur</span></b>
+      </div>
+    </header>
     <main>
       <aside id="panel">
         <div id="searchbar"></div>
         <div id="sortbar"></div>
-        <section id="results"></section>
+        <section id="results" aria-label="Resultados">
+          <div class="loadHint" role="status">
+            Cargando inventario · Inbentarioa kargatzen
+          </div>
+        </section>
         <div id="bottom"></div>
       </aside>
       <div id="geoview">

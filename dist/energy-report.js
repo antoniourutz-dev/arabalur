@@ -125,8 +125,8 @@ function buildEnergyPDF(
   box(15, 59, 180, 20, '#fff5df');
   txt(
     t(
-      'Capacidad no incorporada en esta edición. Consulta al gestor. La proximidad a una estación no acredita suministro.',
-      'Edizio honek ez du ahalmenik jasotzen. Kontsultatu kudeatzaileari. Gertutasunak ez du hornidura bermatzen.',
+      'CNMC indica el máximo de demanda de la estación más cercana. Puede diferir de la referencia de costes. La proximidad no acredita suministro.',
+      'CNMCk hurbileneko estazioaren gehieneko eskari-marjina erakusten du. Kostuen erreferentzia desberdina izan daiteke. Gertutasunak ez du hornidura bermatzen.',
     ),
     19,
     67,
@@ -303,7 +303,9 @@ function buildEnergyPDF(
         ],
         [
           t('Firme máx. publicada', 'Argitaratutako max.'),
-          number(x.station?.firm, 'MW'),
+          Number.isFinite(x.station?.firm)
+            ? number(x.station.firm, 'MW')
+            : t('Sin dato', 'Daturik gabe'),
         ],
         [
           t('Respuesta registrada', 'Erantzuna'),
@@ -367,6 +369,18 @@ function buildEnergyPDF(
       178,
       4,
     );
+    if (typeof demandContext !== 'undefined') {
+      txt(
+        'CNMC · ' + demandContext.line(x.a),
+        15,
+        242,
+        8.6,
+        true,
+        green,
+        180,
+        1,
+      );
+    }
     if (x.record)
       txt(
         t('Dato propio', 'Zure datua') +

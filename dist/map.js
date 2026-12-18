@@ -70,12 +70,22 @@ function startMap() {
   aerial = wmts('pnoa-ma', 'OI.OrthoimageCoverage', 'jpeg');
   for (const l of [standard, aerial])
     l.on('tileerror', () => {
-      if (map.hasLayer(l) && !l.failed) {
+      if (map.hasLayer(l) && !l.fallback) {
+        l.fallback = true;
+        localPhoto();
+      }
+      if (
+        map.hasLayer(l) &&
+        !l.failed &&
+        !localLayer &&
+        (!window.matchMedia('(max-width:760px)').matches ||
+          document.body.classList.contains('onmap'))
+      ) {
         l.failed = true;
         notice(
           t(
-            'Algunas teselas del IGN no se han cargado.',
-            'IGNren lauza batzuk ez dira kargatu.',
+            'El mapa del IGN se ha cargado parcialmente.',
+            'IGNren mapa partzialki kargatu da.',
           ),
         );
       }
@@ -170,6 +180,37 @@ function flyRows(rows, zoom = 17) {
   showSearch = false;
   toggleSearch();
 }
+// Keep the cached georeferenced PNOA crop behind any successful IGN tiles.
+let localLayer, localId;
+function localPhoto() {
+  const target = selected || siteFit.focus();
+  const thumb =
+    map.getZoom() >= 15 &&
+    target?.thumb &&
+    (base === 'ortho' ? aerial : standard)?.fallback
+      ? target.thumb
+      : null;
+  if (localLayer && localId !== thumb?.[0]) {
+    map.removeLayer(localLayer);
+    localLayer = null;
+    localId = null;
+  }
+  if (thumb && !localLayer) {
+    const [id, x, y, side] = thumb;
+    const edge = (k) =>
+      L.CRS.EPSG3857.unproject(L.point(x + (k * side) / 2, y + (k * side) / 2));
+    localId = id;
+    localLayer = L.imageOverlay('thumb/' + id + '.webp', [edge(-1), edge(1)], {
+      pane: 'tilePane',
+      zIndex: 2,
+      className: 'localCoverage',
+      interactive: false,
+      alt: '',
+    }).addTo(map);
+  }
+  const note = $('.localNote');
+  if (note) note.hidden = !localLayer;
+}
 function changeBase() {
   const near =
     map.getZoom() >= 11.7 ||
@@ -192,6 +233,7 @@ function toggleSearch() {
       !!selected ||
       tab === 'saved' ||
       tab === 'study' ||
+      siteFit.active() ||
       (tab === 'grid' && redIndustrial.focused()) ||
       !!ruler ||
       picking ||
@@ -303,6 +345,7 @@ function drawNames(taken) {
 }
 function drawMap() {
   if (!map) return;
+  localPhoto();
   markLayer.clearLayers();
   shapeLayer.clearLayers();
   infraLayer.clearLayers();
@@ -348,6 +391,7 @@ function drawMap() {
         )
         .bindTooltip(esc(a.ref) + ' · ' + area(a.area), { sticky: true })
         .addTo(shapeLayer);
+      siteFit.draw(a);
     }
     if (active || selected || ruler || (picking && z >= 14)) continue;
     const p = map.latLngToContainerPoint(a.center);
@@ -365,7 +409,8 @@ function drawMap() {
       a = q.rows[0],
       multi = n > 1,
       sz = multi ? (n >= 30 ? 52 : n >= 10 ? 45 : 37) : z < 15 ? 32 : 25;
-    const index3 = tab === 'study' ? visible.indexOf(a) + 1 : 0;
+    const index3 =
+      tab === 'study' || siteFit.active() ? visible.indexOf(a) + 1 : 0;
     const text = multi
       ? n + ' ' + t('espacios', 'espazio')
       : a.title + ' · ' + area(a.area);
@@ -703,6 +748,22 @@ function controls() {
     '<button data-act="guide:sources">' +
     t('Fuentes', 'Iturriak') +
     '</button> · <a target="_blank" rel="noopener" href="https://geo.araba.eus/">DFA / AFA</a> · © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a target="_blank" rel="noopener" href="https://openfreemap.org/">OpenFreeMap</a> · IGN / PNOA';
+  $('#controls').insertAdjacentHTML(
+    'beforeend',
+    '<span class="localNote" hidden>' +
+      t(
+        'Carga parcial · apoyo local PNOA de baja resolución',
+        'Karga partziala · bereizmen txikiko tokiko PNOA',
+      ) +
+      '</span>',
+  );
+  localPhoto();
+  if (siteFit.active())
+    $('.legend').innerHTML =
+      '<button data-act="recenter">' +
+      icon('scan', 17) +
+      t('Ver candidatas', 'Hautagaiak ikusi') +
+      '</button>';
   if (redIndustrial.active()) redIndustrial.legend();
   toggleSearch();
   drawRuler();

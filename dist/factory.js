@@ -67,7 +67,8 @@ const industrialLab = (() => {
   const eur = (x) =>
     x == null ? '—' : Math.abs(x) >= 1e6 ? unit(x / 1e6, 'M€') : cash(x);
   const mega = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 3 });
-  const power = x => x >= 1000 ? mega.format(x/1000)+' MW' : unit(x,'kW');
+  const power = (x) =>
+    x >= 1000 ? mega.format(x / 1000) + ' MW' : unit(x, 'kW');
   const en = (x) => (x >= 1e6 ? unit(x / 1e6, 'GWh') : unit(x / 1000, 'MWh'));
   const label = (s, v, small = '') =>
     `<div><span>${s}</span><b>${v}</b>${small ? `<small>${small}</small>` : ''}</div>`;
@@ -308,7 +309,14 @@ const industrialLab = (() => {
   function baseSite(r, d, offers) {
     const a = r.a,
       manual = offers[a.code] || {},
-      points = [...(grid.around.items[a.code]?.i || []), ...(grid.around.items[a.code]?.s || [])].filter(([id]) => grid.byId[id]);
+      points = (
+        a.thumb
+          ? [
+              ...(grid.around.items[a.code]?.i || []),
+              ...(grid.around.items[a.code]?.s || []),
+            ]
+          : []
+      ).filter(([id]) => grid.byId[id]);
     const station = points.find((v) => v[0] === manual.station) || points[0];
     if (!station || !r.cost || !sun[a.park]) return;
     const [id, m] = station,
@@ -592,11 +600,13 @@ const industrialLab = (() => {
  <div class="lPhoto">${svg}<span>${unit(d.w)} × ${unit(d.l)} m</span></div></div>
  <div class="lFlags">${icon('info', 19)}<div><b>${c.confirmed ? t('Hay una respuesta propia suficiente. Revisa su vigencia.', 'Zure datua nahikoa da. Egiaztatu indarrean dagoela.') : t('Acceso eléctrico pendiente de confirmación.', 'Sareko sarbidea baieztatu gabe.')}</b> ${esc(c.station)}${c.star ? ' · 0*' : ''} · ${km(c.m / 1000)}. ${t('Potencia a consultar', 'Kontsultatu beharreko potentzia')} ${power(d.access)}. ${outside() ? t('Comparación parcial. Se excluyen ', 'Alderaketa partziala. Kanpo geratu dira ') + outside() + '.' : ''}
  ${r.conflicts ? t('Revisar afecciones ambientales. ', 'Begiratu ingurumen-eraginak. ') : ''}${t('El total incluye la inversión inicial y la energía, sin duplicar la instalación eléctrica.', 'Guztizkoak hasierako inbertsioa eta energia biltzen ditu, instalazio elektrikoa bikoiztu gabe.')}</div></div>
- <div class="lSet">${label(t('Turno', 'Txanda'), shifts()[d.shift], unit(d.count, 'h')) + label(t('Nave', 'Nabea'), unit(d.area, 'm²'), curve?t('Curva fija','Kurba finkoa'):unit(d.speed * 100, '%') + ' ' + t('de línea', 'lineakoa')) + label(t('Fotovoltaica', 'Fotovoltaikoa'), unit(a.pv, 'kWp'), unit((b.solarUse / d.demand) * 100, '%') + ' ' + t('cubierto', 'estalia')) + label(t('Batería', 'Bateria'), unit(a.cap, 'kWh'), power(a.cap / 2)) + label(t('Contrato estimado', 'Kontratu zenbatetsia'), power(b.contract), t('Pico', 'Punta') + ' ' + power(b.peak))}</div>
+ ${demandContext.panel(r.a)}
+ <div class="lSet">${label(t('Turno', 'Txanda'), shifts()[d.shift], unit(d.count, 'h')) + label(t('Nave', 'Nabea'), unit(d.area, 'm²'), curve ? t('Curva fija', 'Kurba finkoa') : unit(d.speed * 100, '%') + ' ' + t('de línea', 'lineakoa')) + label(t('Fotovoltaica', 'Fotovoltaikoa'), unit(a.pv, 'kWp'), unit((b.solarUse / d.demand) * 100, '%') + ' ' + t('cubierto', 'estalia')) + label(t('Batería', 'Bateria'), unit(a.cap, 'kWh'), power(a.cap / 2)) + label(t('Contrato estimado', 'Kontratu zenbatetsia'), power(b.contract), t('Pico', 'Punta') + ' ' + power(b.peak))}</div>
  <div class="lRow lSub"><h3>${t('Comparar alternativas', 'Alderatu aukerak')}</h3>${btn6('variants', pattern ? t('Todas las parcelas', 'Lursail guztiak') : t('Variantes de esta parcela', 'Lursail honen aukerak'), 'layers', 'lText')}</div>
  <div class="lSelects">${sel('lOrder', orders(), sort, t('Orden', 'Hurrenkera'))}${sel('lScope', plantSelect, pattern, t('Ver alternativas', 'Ikusi aukerak'))}</div>
  <div id="lChoices"></div>${deferredNotice}
  ${riskDelta(x)}
+ ${sensitivityCard(x)}
  <div class="lRow lSub"><h3>${parcelName(r.a)} · ${t('Desglose', 'Xehetasunak')}</h3>${btn6('apply', t('Copiar nave, potencia y precios al proyecto', 'Kopiatu nabea, potentzia eta prezioak proiektura'), 'target', 'secondary')}</div>
  <div class="lCards"><article><h3>${t('Implantación', 'Ezarpena')}</h3>${list(investment(x))}
  ${note(t('Incluye el terreno completo y la obra exterior. Se sustituye la acometida genérica por la línea estimada.', 'Lurzoru osoa eta kanpoko obra barne. Hargune generikoaren ordez zenbatetsitako linea erabili da.'))}
@@ -666,6 +676,23 @@ const industrialLab = (() => {
       chosenIndex = page = 0;
       renderResult();
     };
+  }
+  function sensitivityCard(x) {
+    const cases = core.sensitivity(output.rows, x, p);
+    const max = Math.max(1, ...cases.map((v) => v.cost));
+    return `<article class="lCard stress7"><h3>${t('¿Y si cambia el precio de la energía?', 'Eta energiaren prezioa aldatzen bada?')}</h3>
+      <p>${t('Coste total actualizado a 20 años de la opción seleccionada. Debajo de cada barra, la alternativa de menor coste en ese escenario y el ahorro al cambiar.', 'Hautatutako aukeraren 20 urteko kostu eguneratua. Barra bakoitzaren azpian, agertoki horretako aukerarik merkeena eta aldatzeak dakarren aurrezkia.')}</p>
+      ${cases
+        .map(
+          ({ multiplier, best, cost, difference }) => `<div class="stressCase">
+        <b>${multiplier === 1 ? t('Base', 'Oinarria') : (multiplier > 1 ? '+' : '') + Math.round(100 * (multiplier - 1)) + ' %'}</b>
+        <span class="stressMeter"><i style="width:${(100 * cost) / max}%"></i></span>
+        <strong>${cash(cost)}</strong>
+        <small>${difference < 0.005 ? t('La selección sigue entre las más económicas', 'Hautaketa merkeenen artean dago') : parcelName(best.candidate.r.a) + ' · ' + shifts()[best.d.shift] + ' · ' + unit(best.d.area, 'm²') + ' · ' + unit(best.a.pv, 'kWp') + ' · ' + unit(best.a.cap, 'kWh') + ' · ' + t('ahorro', 'aurrezkia') + ' ' + cash(difference)}</small>
+      </div>`,
+        )
+        .join('')}
+      ${note(t('Se modifican por igual los precios punta y valle. Se comparan todas las configuraciones calculadas con el mismo estado de confirmación de potencia. Se mantienen los demás costes y exclusiones.', 'Puntako eta haraneko prezioak proportzio berean aldatzen dira. Potentziaren baieztapen-egoera bereko konfigurazio guztiak alderatzen dira. Gainerako kostuak eta bazterketak mantentzen dira.'))}</article>`;
   }
   function riskDelta(x) {
     const other = output.best.find(
@@ -1412,6 +1439,10 @@ const industrialLab = (() => {
           'Excluido',
           'Dato_usuario_suficiente',
           'Estacion_referencia',
+          'Actualizado_precio_menos25',
+          'Actualizado_precio_mas25',
+          'Actualizado_precio_mas50',
+          ...demandContext.headings,
         ],
         ...items.map((v) => [
           v.candidate.code,
@@ -1436,6 +1467,8 @@ const industrialLab = (() => {
           outside(),
           Number(v.candidate.confirmed),
           v.candidate.station,
+          ...[0.75, 1.25, 1.5].map((factor) => core.reprice(v, factor, p)),
+          ...demandContext.cells(v.candidate.r.a),
         ]),
       ]);
   }
@@ -1691,9 +1724,17 @@ const industrialLab = (() => {
     }
     if (k === 'fromStudy') {
       p = p || setup();
-      Object.assign(p,{w:project.w,l:Math.ceil(project.l),land:project.land,build:project.build,cap:project.budget,process:'custom'});
-      if(project.power>0){
-        p.base=0;p.mw=project.power/1000;
+      Object.assign(p, {
+        w: project.w,
+        l: Math.ceil(project.l),
+        land: project.land,
+        build: project.build,
+        cap: project.budget,
+        process: 'custom',
+      });
+      if (project.power > 0) {
+        p.base = 0;
+        p.mw = project.power / 1000;
       }
       return open('optimizar');
     }

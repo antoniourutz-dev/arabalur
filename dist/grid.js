@@ -1650,6 +1650,9 @@ const redIndustrial = (() => {
     pdf,
     render: renderPanel,
     loadNear,
+    setListings: (raw) => {
+      listings = raw;
+    },
     near,
     start,
     draw,

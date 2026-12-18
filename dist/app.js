@@ -33,8 +33,10 @@ function header() {
   const nav = (act, ic, txt, n = '') =>
     '<button data-act="' +
     act +
-    '" aria-label="' + esc(txt) + '" class="' +
-    (act === tab ? 'active' : '') +
+    '" aria-label="' +
+    esc(txt) +
+    '" class="' +
+    (act === tab || (act === 'all' && tab === 'match') ? 'active' : '') +
     '">' +
     icon(ic, 19) +
     '<span>' +
@@ -77,9 +79,8 @@ function searchbar() {
   $('#searchbar').innerHTML =
     tab === 'saved'
       ? '<h1>' + t('Espacios guardados', 'Gordetako espazioak') + '</h1>'
-      : '<h1>' +
-        t('Espacios industriales', 'Industria-espazioak') +
-        '</h1><label class="search">' +
+      : inventoryTitle() +
+        '<label class="search">' +
         icon('search', 20) +
         '<input type="search" value="' +
         esc(f.q) +
@@ -87,10 +88,26 @@ function searchbar() {
         t('Buscar', 'Bilatu') +
         '" placeholder="' +
         t(
-          'Municipio, polígono o referencia',
-          'Udalerria, industrialdea edo erref.',
+          'Júndiz, M12, parcelas ≥ 5.000 m²…',
+          'Jundiz, M12, lursailak ≥ 5.000 m²…',
         ) +
-        '"></label><div id="filters"><button data-act="filter:type" class="' +
+        '"></label><div id="typedArea" role="status">' +
+        parseInventory(f.q)
+          .constraints.map(
+            ([op, n]) =>
+              (op === '<'
+                ? '&lt;'
+                : op === '>'
+                  ? '&gt;'
+                  : ['≤', '<=', 'hasta', 'gehienez'].includes(op)
+                    ? '≤'
+                    : '≥') +
+              ' ' +
+              fmt(n) +
+              ' m²',
+          )
+          .join(' · ') +
+        '</div><div id="filters"><button data-act="filter:type" class="' +
         (f.type !== '' ? 'used' : '') +
         '">' +
         (f.type === '' ? t('Tipo', 'Mota') : types()[f.type]) +
@@ -107,10 +124,10 @@ function searchbar() {
         t('Filtros', 'Iragazkiak') +
         (n ? ' (' + n + ')' : '') +
         '</button></div>' +
-        (!n && !f.q
-          ? '<div class="lHome"><button class="home3" data-act="project">' +
-            icon('chart-no-axes-combined', 18) +
-            t('Buscar parcelas', 'Bilatu lursailak') +
+        (f.type === '' || f.type === '0'
+          ? '<div class="lHome"><button class="home3" data-act="sites:open">' +
+            icon('scan', 18) +
+            t('¿Cabe mi nave?', 'Nabea sartzen da?') +
             '</button><button class="home3" data-act="lab:optimizar">' +
             icon('factory', 18) +
             t('Optimizar fábrica', 'Fabrika optimizatu') +
@@ -120,6 +137,10 @@ function searchbar() {
           ? '<div id="clear"><span>' +
             esc(
               [
+                f.type !== '' ? types()[f.type] : '',
+                f.documents ? t('Con ficha', 'Fitxarekin') : '',
+                f.only ? t('Con ubicación', 'Kokapenarekin') : '',
+                f.prev ? t('Actividad previa', 'Aurretiko jarduera') : '',
                 viewport ? t('Zona visible', 'Eremu ikusgaia') : '',
                 f.min ? '≥ ' + area(f.min) : '',
                 f.max ? '≤ ' + area(f.max) : '',
@@ -144,7 +165,11 @@ function searchbar() {
 function foot() {
   if (tab === 'grid' && !selected) return;
   $('#bottom').innerHTML =
-    '<button class="muted" data-act="guide:sources">' +
+    '<button class="muted" aria-label="' +
+    t('Fuentes y fecha', 'Iturriak eta data') +
+    ' · GeoAraba · ' +
+    sourceDate +
+    '" data-act="guide:sources">' +
     icon('info', 15) +
     'GeoAraba · ' +
     sourceDate +
@@ -195,15 +220,21 @@ function sortbar() {
     visible.length +
     ' ' +
     t(visible.length === 1 ? 'resultado' : 'resultados', 'emaitza') +
-    '</strong><label class="sort">' +
-    icon('arrow-up-down', 15) +
-    '<select id="sort" aria-label="' +
-    t('Ordenar', 'Ordenatu') +
-    '">' +
-    options(opts, order) +
-    '</select>' +
-    icon('chevron-down', 14) +
-    '</label>';
+    (byPark && tab === 'all'
+      ? '</strong><span class="parkTotal">' +
+        parkRows().length +
+        ' ' +
+        t('polígonos', 'industrialde') +
+        '</span>'
+      : '</strong><label class="sort">' +
+        icon('arrow-up-down', 15) +
+        '<select id="sort" aria-label="' +
+        t('Ordenar', 'Ordenatu') +
+        '">' +
+        options(opts, order) +
+        '</select>' +
+        icon('chevron-down', 14) +
+        '</label>');
 }
 const labelType = (a) =>
   '<span class="tag type' + a.type + '">' + types()[a.type] + '</span>';
@@ -289,19 +320,22 @@ function card(a) {
 const areaPlus = (n) => fmt(n) + ' m²';
 function list(keep = false) {
   visible = ranked();
+  updateLegendCounts();
   limit = keep ? limit : 20;
   sortbar();
   foot();
   const el = $('#results'),
     scroll = keep ? el.scrollTop : 0;
   el.innerHTML = visible.length
-    ? visible.slice(0, limit).map(card).join('') +
-      (visible.length > limit
-        ? '<button data-act="more" class="more">' +
-          t('Ver más resultados', 'Ikusi emaitza gehiago') +
-          icon('chevron-down', 16) +
-          '</button>'
-        : '')
+    ? byPark && tab === 'all'
+      ? parkCards()
+      : visible.slice(0, limit).map(card).join('') +
+        (visible.length > limit
+          ? '<button data-act="more" class="more">' +
+            t('Ver más resultados', 'Ikusi emaitza gehiago') +
+            icon('chevron-down', 16) +
+            '</button>'
+          : '')
     : '<div class="empty">' +
       icon(tab === 'saved' ? 'bookmark' : 'search', 30) +
       '<h3>' +
@@ -341,6 +375,7 @@ function mobileButton() {
 }
 function render(fit = true, keep = false) {
   document.body.classList.toggle('gridMode', redIndustrial.active());
+  document.body.classList.toggle('matching', siteFit.active());
   header();
   controls();
   $('#panel').classList.toggle('detail', !!selected);
@@ -348,7 +383,9 @@ function render(fit = true, keep = false) {
     redIndustrial.render(fit);
     return;
   }
+  $('#results').setAttribute('aria-label', t('Resultados', 'Emaitzak'));
   if (selected) detail();
+  else if (siteFit.active()) siteFit.paint();
   else if (tab === 'study') studyMapPanel();
   else {
     searchbar();
@@ -365,6 +402,7 @@ function render(fit = true, keep = false) {
 function resetAll() {
   resetSpot();
   f = reset();
+  byPark = false;
   order = 'mix';
   viewport = null;
   tab = 'all';
@@ -709,9 +747,17 @@ function detail() {
     icon('map-pin', 15) +
     esc(town(a.city)) +
     '</p>' +
+    '<div class="plotFacts"><b>' +
+    area(a.area) +
+    '</b><span>' +
+    t('Comercializa', 'Merkaturatzailea') +
+    ' · ' +
+    esc(a.seller) +
+    '</span></div>' +
     visitActions(a) +
     studyEntry(a) +
     (a.type === 0 ? energyDesk.launch(a.code) : '') +
+    demandContext.panel(a) +
     redIndustrial.near(a) +
     (!a.center
       ? '<p class="warn">' +
@@ -722,8 +768,10 @@ function detail() {
         '</p>'
       : '') +
     dl([
-      [t('Superficie', 'Azalera'), area(a.area)],
-      [t('Comercializa', 'Merkaturatzailea'), a.seller],
+      [
+        t('Pendiente del plano', 'Planoaren malda'),
+        topo(a) ? pct(topo(a).grade) : demandContext.none(),
+      ],
       [t('Actividad', 'Jarduera'), prior(a)],
       [t('Zona', 'Eremua'), zones()[a.zone]],
     ]) +
@@ -886,6 +934,15 @@ function compare() {
     [t('Municipio', 'Udalerria'), (a) => town(a.city)],
     [t('Comercializa', 'Merkaturatzailea'), (a) => a.seller],
     [t('Uso previo', 'Erabilera'), prior],
+    [
+      t('Pendiente del plano', 'Planoaren malda'),
+      (a) => (topo(a) ? pct(topo(a).grade) : demandContext.none()),
+    ],
+    [t('CNMC cercana · demanda', 'Gertuko CNMC · eskaria'), demandContext.line],
+    [
+      t('Alguna marca 0*', '0* markaren bat'),
+      (a) => demandContext.flagText(demandContext.at(a)?.zero),
+    ],
     ...nodes()
       .slice(0, 3)
       .map((v, i) => [v, (a) => km(a.dists[i])]),
@@ -914,6 +971,10 @@ function compare() {
         icon('chevron-right') +
         '</button>'
       : '') +
+    '<div class="shareComparison"><button data-act="compareLink">' +
+    icon('share-2', 15) +
+    t('Copiar enlace de la selección', 'Kopiatu hautaketaren esteka') +
+    '</button><input id="comparisonLink" readonly hidden aria-label="URL"></div>' +
     '<table><thead><tr><th>ArabaLur</th>' +
     rows
       .map(
@@ -954,6 +1015,8 @@ function compare() {
       'Distancias en línea recta. Los cruces son orientativos y requieren verificación. El inventario de suelos no confirma contaminación.',
       'Distantziak lerro zuzenean. Gainjartzeak orientagarriak dira eta egiaztatu egin behar dira. Lurzoruen inbentarioak ez du kutsadura baieztatzen.',
     ) +
+    ' ' +
+    demandContext.caution() +
     ' GeoAraba · geoEuskadi · IGN/PNOA · ' +
     sourceDate +
     '</p>';
@@ -1294,6 +1357,7 @@ function exportCsv() {
       'Lon',
       'GeoAraba ID',
       t('Consulta', 'Kontsulta'),
+      ...demandContext.headings,
     ],
     ...visible.map((a) => [
       a.ref,
@@ -1308,6 +1372,7 @@ function exportCsv() {
       a.center?.lng,
       rowsByCode(a),
       sourceDate,
+      ...demandContext.cells(a),
     ]),
   ];
   let csv = lines
@@ -1353,6 +1418,11 @@ function toggleCompare(code) {
 function updateActions(code) {
   let a = get(code);
   if (!a) return;
+  if (siteFit.active()) {
+    const check = $('#r' + assets.indexOf(a) + ' .check');
+    if (check) check.outerHTML = comp(a);
+    return;
+  }
   const wrap = selected ? $('#panel') : $('#r' + assets.indexOf(a));
   if (
     !wrap ||
@@ -1394,6 +1464,26 @@ async function action(op) {
   )
     resetSpot(true);
   switch (a) {
+    case 'sites':
+      siteFit.action(v);
+      break;
+    case 'group':
+      byPark = !byPark;
+      if (byPark && f.park) f.park = '';
+      render();
+      $('[data-act="group"]').focus();
+      break;
+    case 'park7':
+      if (get(v)) {
+        f.park = get(v).park;
+        byPark = false;
+        render();
+        $('#query').focus();
+      }
+      break;
+    case 'compareLink':
+      selectionLink();
+      break;
     case 'lab':
       await industrialLab.start(v);
       break;
@@ -1571,6 +1661,7 @@ async function action(op) {
       else {
         for (const [key, val] of Object.entries(f))
           if (val !== '' && val !== false) u.searchParams.set(key, String(val));
+        if (byPark) u.searchParams.set('vista', 'parques');
         u.searchParams.set('order', order);
         if (viewport) u.searchParams.set('bbox', viewport.toBBoxString());
       }
@@ -1641,7 +1732,13 @@ async function action(op) {
         break;
       }
       if (selected?.center) flyRows([selected], 19);
-      else if (tab === 'saved' || tab === 'study' || f.q || activeFilters())
+      else if (
+        tab === 'saved' ||
+        tab === 'study' ||
+        siteFit.active() ||
+        f.q ||
+        activeFilters()
+      )
         flyRows(visible);
       else fitRegion();
       break;
@@ -1690,13 +1787,37 @@ function initEvents() {
     }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (!document.querySelector('dialog[open]')) {
+      if (
+        e.key === '/' &&
+        $('#query') &&
+        !e.target.closest('input,textarea,select,[contenteditable]')
+      ) {
+        e.preventDefault();
+        mapMode(false);
+        $('#query').focus();
+        return;
+      }
+      if (
+        e.key === 'Enter' &&
+        e.target.id === 'query' &&
+        visible.length === 1
+      ) {
+        e.preventDefault();
+        openDetail(visible[0].code);
+        return;
+      }
+    }
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (e.target.id === 'query' && e.target.value) return;
       if (layerMenu) closePop();
       else if (picking || spot || paired) resetSpot(true);
       else if (ruler) action('measure');
       else if (document.body.classList.contains('full')) action('full');
       else if (redIndustrial.active()) redIndustrial.action('back');
       else if (selected) backToList();
+      else if (siteFit.active()) siteFit.action('back');
     }
   });
   document.addEventListener('submit', (e) => {
@@ -1705,10 +1826,28 @@ function initEvents() {
       formState(true);
     }
   });
-  let timer;
+  let timer, redraw;
   document.addEventListener('input', (e) => {
     if (e.target.id === 'query') {
       f.q = e.target.value;
+      const hints = $('#typedArea');
+      if (hints) {
+        hints.textContent = parseInventory(f.q)
+          .constraints.map(
+            ([op, n]) =>
+              (op === '<'
+                ? '<'
+                : op === '>'
+                  ? '>'
+                  : ['≤', '<=', 'hasta', 'gehienez'].includes(op)
+                    ? '≤'
+                    : '≥') +
+              ' ' +
+              fmt(n) +
+              ' m²',
+          )
+          .join(' · ');
+      }
       if (viewport) {
         viewport = null;
         const was = e.target.selectionStart;
@@ -1718,7 +1857,10 @@ function initEvents() {
         search.setSelectionRange(was, was);
       }
       list();
-      drawMap();
+      cancelAnimationFrame(redraw);
+      redraw = requestAnimationFrame(() => {
+        if (!selected && tab === 'all') drawMap();
+      });
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (!selected && tab === 'all' && !viewport) {
@@ -1745,14 +1887,20 @@ function initEvents() {
     });
 }
 async function boot() {
+  const extras = Promise.all([
+    loadStudy(),
+    redIndustrial.loadNear(),
+    demandContext.load(),
+    loadJSON(geo('visits')).catch(() => null),
+  ]);
   const [raw, ch, th, po, pk, na, rd] = await Promise.all(
     ['listings', 'checks', 'thumb', 'poi', 'parks']
       .map((k) => loadJSON(geo(k)))
       .concat(loadJSON('base/names.json'), loadJSON('base/roads.json')),
   );
-  try {
-    visitData = await loadJSON(geo('visits'));
-  } catch {
+  const extra = await extras;
+  if (extra[3]) visitData = extra[3];
+  else {
     notice(
       t(
         'Puntos de calle no disponibles. Se usarán los centros de los inmuebles.',
@@ -1760,7 +1908,7 @@ async function boot() {
       ),
     );
   }
-  await Promise.all([loadStudy(), redIndustrial.loadNear(raw)]);
+  redIndustrial.setListings(raw);
   checks = ch;
   thumbs = th;
   pois = po
@@ -1785,7 +1933,9 @@ async function boot() {
     f.node = params.get('node');
     order = 'near';
   } else f.dist = '';
-  if (params.has('q') && !params.has('red')) f.q = params.get('q').slice(0, 100);
+  byPark = params.get('vista') === 'parques' && !params.has('red');
+  if (params.has('q') && !params.has('red'))
+    f.q = params.get('q').slice(0, 100);
   for (let key of ['only', 'documents']) f[key] = params.get(key) === 'true';
   for (let key of ['city', 'seller', 'park', 'zone', 'prev'])
     if (params.has(key) && assets.some((a) => a[key] === params.get(key)))
@@ -1821,12 +1971,40 @@ async function boot() {
     }
   }
   initEvents();
-  if (params.get('red') === '1' && !params.has('industria') && !params.has('energia')) {
+  if (
+    params.get('red') === '1' &&
+    !params.has('industria') &&
+    !params.has('energia')
+  ) {
     await redIndustrial.start(params);
     sync();
     return;
   }
   render();
+  if (params.get('encaje') === '1') {
+    siteFit.open(params);
+    sync();
+    return;
+  }
+  if (params.has('compare')) {
+    const ids = [...new Set(params.getAll('compare'))]
+      .filter((id) => get(id))
+      .slice(0, 4);
+    if (ids.length) {
+      cmp = ids;
+      header();
+      list();
+      compare();
+    } else
+      notice(
+        t(
+          'Las referencias compartidas no figuran en este inventario.',
+          'Partekatutako erreferentziak ez daude inbentarioan.',
+        ),
+      );
+    sync();
+    return;
+  }
   if (params.has('industria')) {
     await industrialLab.open(params.get('industria'), params);
     sync();

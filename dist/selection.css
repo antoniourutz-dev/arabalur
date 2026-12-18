@@ -1,0 +1,729 @@
+/* Inventory, grouping and rapid layout study */
+@media screen {
+  :root {
+    --ink: #142f30;
+    --green: #007353;
+    --pale: #e5f6ef;
+    --dark: #064e41;
+  }
+  #top {
+    box-shadow: 0 2px 9px #0e312c08;
+  }
+  #panel:not(.detail):has(#query) #searchbar,
+  .matching #searchbar {
+    padding-top: 18px;
+    padding-bottom: 16px;
+    background: linear-gradient(137deg, #082f32, #075344 96%);
+    color: white;
+    border: 0;
+  }
+  #panel:not(.detail):has(#query) #searchbar h1,
+  .matching h1 {
+    color: white;
+    font-size: 1.28rem;
+    letter-spacing: -0.04em;
+  }
+  .qTitle,
+  .qSum,
+  .qSort,
+  .qBtns,
+  .qGrow,
+  .plotFacts,
+  .park7 > span,
+  .shareComparison {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .qTitle button,
+  .qHead .row button {
+    color: #bdf6dd;
+    font-size: 0.78rem;
+    gap: 5px;
+    min-height: 30px;
+  }
+  .qTitle button[aria-pressed='true'],
+  .qTitle button:hover,
+  .qHead button:hover {
+    color: #fff;
+  }
+  #panel:has(#query) .search {
+    margin-top: 12px;
+    border-color: transparent;
+    height: 44px;
+  }
+  #panel:has(#query) #filters {
+    margin-top: 10px;
+  }
+  #panel:has(#query) #filters button {
+    background: #ffffff0d;
+    color: white;
+    border: 1px solid #ffffff47;
+    min-height: 38px;
+  }
+  #panel:has(#query) #filters button:is(.used, :hover) {
+    background: #dff7ef;
+    color: #064538;
+  }
+  #panel:has(#query) #clear,
+  #panel:has(#query) #clear button {
+    color: white;
+  }
+  .lHome .home3,
+  .lHome .home3:last-child {
+    color: white;
+    background: #ffffff14;
+    border: 1px solid #ffffff4d;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    flex: 1;
+  }
+  .lHome .home3:first-child {
+    background: #9df0c0;
+    color: #073d33;
+    border-color: transparent;
+  }
+  .lHome .home3:first-child:hover {
+    background: #c9ffdf;
+  }
+  .lHome .home3:last-child:hover {
+    background: #ffffff2e;
+  }
+  #panel:has(#query) #sortbar,
+  #panel:has(#query) #results,
+  .matching #results {
+    background: #f5f8f7;
+  }
+  #panel:has(#query) #sortbar {
+    padding-block: 14px;
+  }
+  .legend button b {
+    font-weight: 680;
+    font-size: 0.76rem;
+  }
+  .legend button[aria-pressed='true'] {
+    color: var(--green);
+  }
+  .legend button.off {
+    opacity: 0.67;
+  }
+  .park7 {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    padding: 15px 16px;
+    margin-bottom: 10px;
+    border: 1px solid #d8e4de;
+    border-radius: 14px;
+    text-align: left;
+    background: #fff;
+    justify-content: stretch;
+    grid-template-columns: 1fr;
+  }
+  .park7:hover {
+    border-color: #168262;
+  }
+  .park7 strong {
+    font:
+      780 1rem Manrope,
+      sans-serif;
+  }
+  .park7 b {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .park7 small,
+  .parkTotal {
+    font-size: 0.77rem;
+    color: #48635e;
+  }
+  .park7 .parkBar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    gap: 0;
+    justify-content: flex-start;
+    background: #edf2f0;
+    margin-top: 3px;
+  }
+  .parkBar i {
+    height: 100%;
+    background: var(--c);
+  }
+  .park7 .parkTypes {
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .parkTypes small:before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 10px;
+    background: var(--c);
+    margin-right: 5px;
+  }
+  .plotFacts {
+    margin: 8px 0 14px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .plotFacts b {
+    color: #095640;
+    font-size: 1.25rem;
+  }
+  .plotFacts span {
+    color: var(--sub);
+    font-size: 0.8rem;
+  }
+  .shareComparison {
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .shareComparison button,
+  .dcBox a {
+    color: var(--green);
+    font-size: 0.8rem;
+  }
+  .shareComparison input {
+    padding: 8px;
+  }
+  .loadHint {
+    margin-top: 40px;
+    text-align: center;
+    color: #47665c;
+    font-size: 0.86rem;
+  }
+  .loadHint:after {
+    content: '';
+    display: block;
+    width: 90%;
+    margin: 16px auto;
+    height: 280px;
+    background: repeating-linear-gradient(#edf3ef 0 125px, white 125px 140px);
+    border-radius: 15px;
+  }
+  .dcBox {
+    background: #f1f7f7;
+    padding: 12px;
+    border: 1px solid #dae7e6;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    margin: 10px 0;
+    color: #264648;
+  }
+  .dcBox summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 3px 8px;
+    cursor: pointer;
+    text-align: left;
+    list-style: none;
+  }
+  .dcBox summary span {
+    grid-column: 1/3;
+    color: #52686a;
+    font-size: 0.73rem;
+  }
+  .dcBox summary b {
+    color: #734810;
+  }
+  .dcBox summary b:after {
+    content: ' +';
+    margin-left: 4px;
+  }
+  .dcBox[open] summary b:after {
+    content: ' −';
+  }
+  .dcBox p {
+    font-size: 0.79rem;
+    line-height: 1.5;
+    margin: 10px 0;
+  }
+  .dcEmpty {
+    color: var(--sub);
+    font-size: 0.78rem;
+  }
+  .matching #searchbar {
+    max-height: 53%;
+    overflow: auto;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+  }
+  .qHead h1 {
+    margin: 5px 0 10px;
+  }
+  .qHead p {
+    font-size: 0.82rem;
+    color: #c3efde;
+    margin: 0;
+  }
+  #qForm {
+    display: grid;
+    gap: 12px;
+    font-size: 0.78rem;
+  }
+  .qInputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .qInputs label {
+    color: #e2f5ee;
+    font-size: 0.76rem;
+    font-weight: 550;
+    min-width: 0;
+  }
+  .qInputs span {
+    display: flex;
+    align-items: center;
+    margin-top: 4px;
+    border-radius: 8px;
+    background: white;
+    color: #133b35;
+  }
+  .qInputs input {
+    border: none;
+    background: transparent;
+    font:
+      650 16px Inter,
+      sans-serif;
+    color: inherit;
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    padding: 7px;
+  }
+  .qInputs i {
+    font-size: 0.74rem;
+    white-space: nowrap;
+    margin-right: 8px;
+    color: #516960;
+    font-style: normal;
+  }
+  .qGrow {
+    gap: 5px;
+  }
+  .qGrow > span {
+    flex: 1;
+  }
+  .qGrow label {
+    position: relative;
+    cursor: pointer;
+  }
+  .qGrow input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .qGrow label span {
+    display: block;
+    border: 1px solid #ffffff4d;
+    border-radius: 8px;
+    padding: 7px;
+    font-size: 0.74rem;
+  }
+  .qGrow input:focus-visible + span {
+    outline: 2px solid white;
+  }
+  .qGrow input:checked + span {
+    background: #c6fce0;
+    color: #073630;
+    font-weight: 700;
+  }
+  #qForm summary {
+    cursor: pointer;
+    color: #ccf7e5;
+  }
+  #qForm details .qInputs {
+    margin: 10px 0;
+  }
+  #qForm details small {
+    display: block;
+    margin: 7px 0;
+  }
+  #qForm input[type='checkbox'] {
+    vertical-align: middle;
+    accent-color: #04815d;
+  }
+  #qForm .qRun {
+    background: #a7f2c9;
+    color: #07372d;
+    min-height: 40px;
+    font-weight: 680;
+    border-radius: 9px;
+  }
+  #qForm.qChanged .qRun {
+    background: white;
+  }
+  .matching #sortbar {
+    padding: 10px var(--pad);
+  }
+  .qSum {
+    width: 100%;
+  }
+  .qSum button {
+    color: var(--green);
+    min-height: 32px;
+    font-size: 0.79rem;
+  }
+  .qSort {
+    margin: 11px 0 5px;
+  }
+  .qSort select {
+    font-size: 0.8rem;
+    color: var(--ink);
+    border: 1px solid #cddcd6;
+    background: white;
+    padding: 7px;
+    border-radius: 7px;
+    max-width: 65%;
+  }
+  .qNote {
+    font-size: 0.78rem;
+    color: #49635b;
+    margin: 8px 0 12px;
+  }
+  .qOpen {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 29% 1fr auto;
+    text-align: left;
+    align-items: center;
+    padding: 11px;
+    gap: 10px;
+  }
+  .qImg {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #dbeae7;
+  }
+  .qImg i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    background: #083e36;
+    color: white;
+    border: 1px solid white;
+    border-radius: 50%;
+    font:
+      650 0.78rem Inter,
+      sans-serif;
+  }
+  .qImg svg {
+    width: 100%;
+    display: block;
+  }
+  .qOpen b,
+  .qOpen strong,
+  .qOpen small {
+    display: block;
+  }
+  .qOpen b {
+    font-size: 0.93rem;
+    line-height: 1.3;
+  }
+  .qOpen strong {
+    font-size: 1rem;
+    margin-top: 4px;
+    color: #08624c;
+  }
+  .qOpen small,
+  .qReject small {
+    font-size: 0.76rem;
+    color: var(--sub);
+    line-height: 1.42;
+    margin-top: 3px;
+  }
+  .qCard.qFocus,
+  .card:has(.checked) {
+    border-color: #068562;
+    box-shadow: 0 0 0 1px #068562 inset;
+  }
+  .qRisk {
+    color: #8e4a06;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    padding: 0 12px 8px;
+  }
+  .qCard > details {
+    padding: 5px 12px 9px;
+    font-size: 0.77rem;
+  }
+  .qCard summary {
+    color: #146550;
+    cursor: pointer;
+  }
+  .qCard dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    font-size: 0.79rem;
+  }
+  .qCard dd {
+    text-align: right;
+    margin: 0;
+  }
+  .qBtns {
+    padding: 5px 12px;
+    border-top: 1px solid #e1ece7;
+  }
+  .qBtns button,
+  .qCard .qBtns .check {
+    font-size: 0.77rem;
+    min-height: 34px;
+    gap: 5px;
+    position: static;
+    margin: 0;
+  }
+  .qReject {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border-radius: 11px;
+    padding: 12px;
+    border: 1px solid #e3ebe5;
+    margin: 9px 0;
+  }
+  .qReject small {
+    display: block;
+  }
+  #panel:has(#query) #searchbar :focus-visible,
+  .matching #searchbar :focus-visible {
+    outline-color: #80eece;
+  }
+}
+@media screen and (max-width: 970px) {
+  .qTitle button svg {
+    display: none;
+  }
+  .qTitle {
+    gap: 3px;
+  }
+  #panel:not(.detail):has(#query) #searchbar h1 {
+    font-size: 1.11rem;
+  }
+  .lHome .home3,
+  .lHome .home3:last-child {
+    font-size: 0.76rem;
+    padding: 7px 4px;
+    gap: 4px;
+  }
+  .qInputs label {
+    font-size: 0.7rem;
+  }
+}
+@media screen and (max-width: 760px) {
+  #panel:not(.detail):has(#query) #searchbar,
+  .matching #searchbar {
+    padding-block: 12px;
+  }
+  .qTitle button {
+    font-size: 0.74rem;
+  }
+  .matching #searchbar {
+    max-height: 50%;
+  }
+  .qGrow label span {
+    padding: 7px 5px;
+  }
+  #panel:has(#query) #bottom,
+  .matching #bottom {
+    padding-right: var(--pad);
+  }
+  body:not(.onmap, .full, .gridMode):has(#query) #mobile,
+  body.matching:not(.onmap, .full) #mobile {
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    padding: 9px 15px;
+    box-shadow: none;
+    font-size: 0.78rem;
+  }
+  body:has(#query) #results,
+  .matching #results {
+    padding-bottom: 15px;
+  }
+  #panel:has(#query) .search {
+    margin-top: 7px;
+  }
+  #panel:has(#query) .lHome .home3 {
+    min-height: 39px;
+  }
+  #panel:has(#query) #sortbar {
+    padding-block: 10px;
+  }
+  #panel:has(#query) #bottom .muted {
+    font-size: 0;
+    width: 36px;
+  }
+  #panel:has(#query) #bottom .muted svg {
+    width: 20px;
+    height: 20px;
+  }
+  #panel:has(#query) #bottom {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  #panel:has(#query) #bottom [data-act='export'] {
+    margin-left: auto;
+  }
+  #panel:has(#query) #bottom .shareSearch {
+    width: 34px;
+  }
+}
+@media screen and (max-width: 380px) {
+  #panel:not(.detail):has(#query) #searchbar h1 {
+    font-size: 1rem;
+  }
+  .lHome .home3 svg {
+    display: none;
+  }
+  .qOpen {
+    gap: 7px;
+    padding: 8px;
+  }
+  .qBtns {
+    padding: 5px 8px;
+  }
+  .qGrow {
+    font-size: 0.72rem;
+  }
+}
+@media screen and (max-height: 650px) {
+  #panel:has(#query) #searchbar {
+    max-height: 49%;
+    overflow: auto;
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.stress7 p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #425b56;
+}
+.stressCase {
+  display: grid;
+  grid-template-columns: 55px 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  border-top: 1px solid #e3ebe6;
+  padding: 11px 0;
+  font-size: 0.86rem;
+}
+.stressCase small {
+  grid-column: 2/-1;
+  color: #4f625c;
+  font-size: 0.76rem;
+}
+.stressMeter {
+  background: #e5efeb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.stressMeter i {
+  height: 10px;
+  display: block;
+  background: #159375;
+}
+.stressCase:nth-of-type(2) i {
+  background: #07553f;
+}
+#map .localCoverage {
+  opacity: 0.94;
+  pointer-events: none;
+}
+#controls .localNote {
+  position: absolute;
+  left: 15px;
+  bottom: 94px;
+  max-width: 235px;
+  pointer-events: none;
+  background: #fff;
+  color: #2d514d;
+  font-size: 0.73rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 7px 10px;
+}
+.qHead #editNotice {
+  display: none;
+  color: #fce2ac;
+  font-size: 0.75rem;
+}
+.qChanged #editNotice {
+  display: block;
+}
+.qCard .qExpand {
+  display: block;
+  margin: 0 12px 6px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #0b644d;
+}
+.qCard .qExpand.limited {
+  color: #75500d;
+}
+#panel:has(.qChanged) .qSum strong {
+  opacity: 0.65;
+}
+@media (max-width: 760px) {
+  #controls .localNote {
+    bottom: 83px;
+    max-width: 195px;
+  }
+}
+@media (max-height: 520px) {
+  #controls .localNote {
+    bottom: 23px;
+    max-width: 145px;
+  }
+}
+@media print {
+  .shareComparison {
+    display: none !important;
+  }
+}
+
+#typedArea:not(:empty) {
+  font-size: 0.77rem;
+  color: #c1fada;
+  margin: 7px 0 0;
+  font-weight: 600;
+}
+#panel:has(#query) .qTitle button:focus-visible {
+  outline-color: #a2e3ca;
+}
+body:has(.localCoverage) #toast:not(:hover) {
+  pointer-events: none;
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .legend:has([data-act^='kind:']) {
+    gap: 8px;
+  }
+  .legend button b {
+    font-size: 0.68rem;
+  }
+}

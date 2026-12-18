@@ -326,12 +326,58 @@ function normalize(data) {
   }
   return [...rows.values()];
 }
+// Parse area only with an explicit unit. Bare numbers can be cadastral references.
+let lastQuery, parsedQuery;
+function parseInventory(q) {
+  if (q === lastQuery && parsedQuery) return parsedQuery;
+  lastQuery = q;
+  const constraints = [];
+  const raw = q.replace(
+    /(?<![a-z0-9.,])(<=|>=|≥|≤|<|>|hasta\b|desde\b|gutxienez\b|gehienez\b)?\s*(\d{1,3}(?:[. ]\d{3})+|\d+)([,.]\d+)?\s*(?:m²|m2|ha)(?![a-z0-9])/gi,
+    (match, op, n, decimal) => {
+      const value =
+        Number(n.replace(/[. ]/g, '') + (decimal || '').replace(',', '.')) *
+        (/ha$/i.test(match) ? 10000 : 1);
+      constraints.push([op?.toLowerCase(), value]);
+      return ' ';
+    },
+  );
+  const aliases = {
+    parcelas: 'parcela',
+    lursailak: 'lursaila',
+    pabellones: 'pabellon',
+    naves: 'nave',
+    pabiloiak: 'pabiloia',
+    bulegoak: 'bulegoa',
+    oficinas: 'oficina',
+    terrenos: 'terreno',
+  };
+  const terms = norm(raw)
+    .split(' ')
+    .filter((v) => v && !['de', 'en'].includes(v))
+    .map((v) => (Object.hasOwn(aliases, v) ? aliases[v] : v));
+  return (parsedQuery = { terms, constraints });
+}
+function queryFits(a, q) {
+  const { terms, constraints } = parseInventory(q);
+  return (
+    terms.every((v) => a.search.includes(v)) &&
+    constraints.every(
+      ([op, n]) =>
+        a.area > 0 &&
+        (op === '>'
+          ? a.area > n
+          : op === '<'
+            ? a.area < n
+            : ['≤', '<=', 'hasta', 'gehienez'].includes(op)
+              ? a.area <= n
+              : a.area >= n),
+    )
+  );
+}
 function matches(a, k = f) {
   return (
-    (!k.q ||
-      norm(k.q)
-        .split(' ')
-        .every((v) => a.search.includes(v))) &&
+    (!k.q || queryFits(a, k.q)) &&
     (k.type === '' || a.type == k.type) &&
     (!k.min || (a.area >= +k.min && a.area > 0)) &&
     (!k.max || (a.area > 0 && a.area <= +k.max)) &&
@@ -369,6 +415,12 @@ function ranked() {
       'ARAMASLocal 5',
     ],
     rank = (a) => {
+      if (
+        f.q &&
+        tab === 'all' &&
+        [norm(a.ref), norm(a.code)].includes(norm(f.q))
+      )
+        return -1;
       let i = a.geom ? priority.indexOf(a.code) : -1;
       return i >= 0 ? i : 1000 + a.ids[0];
     };
@@ -414,7 +466,7 @@ function thumbnail(a) {
     )
     .join('');
   return (
-    '<div class="thumb"><img loading="lazy" src="thumb/' +
+    '<div class="thumb"><img decoding="async" loading="lazy" src="thumb/' +
     id +
     '.webp" alt="' +
     t('Ortofoto del entorno', 'Inguruko ortoargazkia') +

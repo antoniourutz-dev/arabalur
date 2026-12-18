@@ -73,7 +73,10 @@ for (const d of eq) {
     .filter((r) => r.cost && !r.reasons.length)
     .map((r) => {
       const a = r.a,
-        [id, m] = [...(nearby[a.code].i || []), ...(nearby[a.code].s || [])].find(([id]) => grid.s.some(s => s.id === id));
+        [id, m] = [
+          ...(nearby[a.code].i || []),
+          ...(nearby[a.code].s || []),
+        ].find(([id]) => grid.s.some((s) => s.id === id));
       return {
         code: a.code,
         r,
@@ -101,6 +104,40 @@ assert(urban.best.length > out.best.length);
 assert(urban.rows.some((x) => x.siteWork === x.candidate.r.a.area * 50));
 const winner = out.best[0];
 assert(out.rows.every((x) => x.present >= winner.present));
+const cases = C.sensitivity(out.rows, winner, p);
+near(cases[1].cost, winner.present);
+near(cases[1].difference, 0);
+for (const result of cases) {
+  const v = result.best;
+  const direct = C.dispatch(
+    {
+      ...p,
+      peak: p.peak * result.multiplier,
+      valley: p.valley * result.multiplier,
+    },
+    v.d,
+    sun[v.candidate.park].solar,
+    v.a.pv,
+    v.a.cap,
+    v.a.policy,
+  );
+  near(
+    C.lifetime(v.initial, v.d.staff + direct.fee, v.a.rep, p),
+    result.minimum,
+    0.01,
+  );
+  assert(result.difference >= 0);
+}
+const verified = {
+  ...winner,
+  candidate: { ...winner.candidate, confirmed: true },
+  initial: winner.initial + 1000,
+};
+assert(
+  C.sensitivity([winner, verified], verified, p).every(
+    (s) => s.best === verified,
+  ),
+);
 const { initial, total, present, d, a, candidate, powerTotal } = winner;
 near(total, candidate.civil + p.machine + d.staff * 20 + powerTotal);
 near(

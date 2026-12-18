@@ -46,7 +46,7 @@ function metricPlan(a) {
       h: side * sy,
     };
   }
-  return { polys, size, photo };
+  return { polys, size, photo, projection: { sx, sy, ox, oy } };
 }
 function rotatePoint([x, y], deg) {
   const t = deg * rad,

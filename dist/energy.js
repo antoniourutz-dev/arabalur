@@ -76,7 +76,7 @@ const energyDesk = (() => {
           : scope === 'out'
             ? x.excluded || x.missing
             : scope === 'star'
-              ? x.station?.star && !x.excluded && !x.missing
+              ? demandContext.at(x.a)?.zero === 1 && !x.excluded && !x.missing
               : scope === 'verified'
                 ? x.status === 'enough' && !x.excluded && !x.missing
                 : true,
@@ -92,6 +92,7 @@ const energyDesk = (() => {
               x.a.title,
               x.a.city,
               x.station?.name,
+              demandContext.at(x.a)?.name,
             ].join(' '),
           ).includes(norm(needle)),
       )
@@ -209,6 +210,7 @@ const energyDesk = (() => {
               if (!r.ok) throw Error('solar');
               return r.arrayBuffer();
             }),
+        demandContext.load(),
       ]);
       if (
         token !== renderKey ||
@@ -470,13 +472,13 @@ const energyDesk = (() => {
  <div>${icon('warehouse', 19)}<span>${t('Preselección', 'Aurrez hautatuta')}</span><b>${eligible.length}<small> / ${result.rows.length}</small></b></div>
  <div>${icon('plug-zap', 19)}<span>${t('Respuesta ≥ ', 'Erantzuna ≥ ') + num(p.mw, 'MW') + '¹'}</span><b>${enough}<small>${t('parcelas', 'lursail')}</small></b></div>
  <div>${icon('utility-pole', 19)}<span>${t('Datos del gestor', 'Kudeatzailearen datuak')}</span><b>${t('Consultar', 'Kontsultatu')}</b></div></div>
- ${info('circle-alert', t('¹ Solo cuentan las respuestas suficientes que registras. La edición pública no aloja los datos de capacidad. Consulta el enlace oficial.', '¹ Erregistratu dituzun erantzun nahikoak soilik. Edizio publikoak ez ditu sarbide-ahalmenaren datuak gordetzen. Kontsultatu esteka ofiziala.') + ' · ' + esc(deskData.demand.date))}`;
+ ${info('circle-alert', t('¹ Solo cuentan las respuestas suficientes que registras. La ficha y el CSV distinguen el margen CNMC cercano de la capacidad de la referencia cartográfica. 0* indica que se deben consultar posibles refuerzos.', '¹ Erregistratu dituzun erantzun nahikoak soilik. Fitxak eta CSVak gertuko CNMC marjina eta mapako erreferentziaren ahalmena bereizten dituzte. 0* markarekin galdetu indartzeko aukerei.') + ' · ' + esc(deskData.demand.date))}`;
   }
   function listing() {
     const count = good().length;
     return `${smartSummary()}<div class="eFilters">
  <label>${icon('search', 16)}<input type="search" value="${esc(needle)}" aria-label="${t('Buscar parcelas', 'Bilatu lursailak')}" placeholder="${t('Parcela, municipio o subestación', 'Lursaila, udalerria edo azpiestazioa')}"></label>
- ${select('scope', { good: t('Candidatas', 'Hautagaiak') + ' · ' + count, verified: t('Dato suficiente', 'Datu nahikoa'), out: t('Excluidas', 'Baztertuak') + ' · ' + (result.rows.length - count), all: t('Todas', 'Guztiak') }, scope, t('Filtrar parcelas', 'Iragazi lursailak'))}
+ ${select('scope', { good: t('Candidatas', 'Hautagaiak') + ' · ' + count, star: t('CNMC cercana · marca 0*', 'Gertuko CNMC · 0* marka'), verified: t('Dato suficiente', 'Datu nahikoa'), out: t('Excluidas', 'Baztertuak') + ' · ' + (result.rows.length - count), all: t('Todas', 'Guztiak') }, scope, t('Filtrar parcelas', 'Iragazi lursailak'))}
  ${select('order', { cost: t('Prioridad de estudio', 'Azterketa-ordena'), solar: t('Más autoconsumo', 'Autokontsumo handiena'), line: t('Menor coste de línea', 'Linearen kostu txikiena'), capex: t('Menor inversión', 'Inbertsio txikiena') }, order, t('Ordenar por', 'Ordenatu'))}
  </div><div id="eList">${entries()}</div>`;
   }
@@ -548,11 +550,12 @@ const energyDesk = (() => {
  <div class="eStationList">${x.stations.map((s) => `<button data-e="station:${s.id}" type="button" aria-pressed="${s.id === x.station.id}"><span>${esc(s.name)}${s.star ? '<i class="eStar">0*</i>' : ''}<small>${s.kv.length ? s.kv.map((k) => fmt(k)).join(' / ') + ' kV' : t('Tensión sin confirmar', 'Tentsioa egiaztatu gabe')}</small></span><b>${distance(s.distance)}</b></button>`).join('')}</div>
  ${
    x.station
-     ? `<dl>${pair(t('Máximo firme publicado', 'Argitaratutako maximo irmoa'), num(x.station.firm, 'MW'))}${pair(t('Déficit frente al máximo publicado', 'Gabezia argitaratutako maximoarekiko'), num(x.station.firm == null ? null : Math.max(0, p.mw - x.station.firm), 'MW'))}
+     ? `<dl>${pair(t('Máximo firme publicado', 'Argitaratutako maximo irmoa'), demandContext.margin(x.station.firm))}${pair(t('Déficit frente al máximo publicado', 'Gabezia argitaratutako maximoarekiko'), num(x.station.firm == null ? null : Math.max(0, p.mw - x.station.firm), 'MW'))}
  ${pair(t('Línea AT más próxima', 'Hurbileneko GT linea'), esc(x.wire?.line?.name || x.wire?.line?.id || '—') + ' · ' + distance(x.wire?.distance))}</dl>
  <details><summary>${t('Consultar capacidad en origen', 'Ahalmena jatorrian kontsultatu')}</summary>${x.station.points.map((q) => `<p><b>${esc(q.name)}</b> · ${q.id}<br>${num(q.availableMW, 'MW')} ${q.zeroStar ? '0*' : ''} · ${t('Ocupada', 'Okupatuta')} ${num(q.occupiedMW, 'MW')} · ${t('Pendiente', 'Zain')} ${num(q.pendingMW, 'MW')}</p>`).join('')}${dsrc(deskData.demand.url, 'i-DE · ' + deskData.demand.date)}</details>`
      : ''
  }
+ ${demandContext.panel(x.a)}
  ${x.n?.fact ? `<p>${esc(evidenceTxt(x.n.fact))} ${dsrc(x.n.fact.url, t('Fuente', 'Iturria'))}</p>` : ''}
  ${x.record ? `<p><strong>${num(x.record.qty / 1000, 'MW')} · ${esc(x.record.date)}</strong> · ${esc(x.record.source)}</p>` : ''}
  <details id="eRecord"><summary>${t('Registrar respuesta del gestor', 'Erregistratu kudeatzailearen erantzuna')}</summary>
@@ -684,7 +687,8 @@ const energyDesk = (() => {
  ${row(t('Potencia registrada', 'Erregistratutako potentzia'), (x) => (x.record ? num(x.record.qty / 1000, 'MW') : t('Sin respuesta', 'Erantzunik gabe')))}
  ${row(t('Referencia cartográfica', 'Mapako erreferentzia'), (x) => esc(x.station?.name || '—') + ' ' + star(x))}
  ${row(t('Distancia directa', 'Distantzia zuzena'), (x) => distance(x.station?.distance))}
- ${row(t('Capacidad firme máx.', 'Gehieneko ahalmen irmoa'), (x) => num(x.station?.firm, 'MW'))}
+ ${row(t('Capacidad firme máx.', 'Gehieneko ahalmen irmoa'), (x) => demandContext.margin(x.station?.firm))}
+ ${row(t('CNMC cercana · demanda', 'Gertuko CNMC · eskaria'), (x) => esc(demandContext.line(x.a)))}
  ${row(t('Longitud estimada', 'Luzera zenbatetsia'), (x) => num(x.length, 'km'))}
  ${row(t('Obra de línea', 'Linearen obra'), (x) => money(x.line))}
  ${row(t('Refuerzo', 'Indartzea'), (x) => (x.reinforce == null ? missing() : money(x.reinforce)))}
@@ -774,7 +778,9 @@ const energyDesk = (() => {
       'Código cartográfico',
       'Distancia m',
       'Máximo firme MW',
-      '0*',
+      'Estado máximo firme de la referencia cartográfica',
+      'Marca 0* de la referencia cartográfica',
+      ...demandContext.headings,
       'Recorrido km',
       'EUR/km',
       'Línea EUR',
@@ -797,7 +803,7 @@ const energyDesk = (() => {
       'Años',
       'Coste con equipos y refuerzo EUR',
       'Excluido de coste comparable',
-      'Fecha i-DE',
+      'Consulta i-DE',
       'PVGIS',
       'i-DE',
     ];
@@ -816,7 +822,13 @@ const energyDesk = (() => {
       x.station?.id,
       x.station?.distance,
       x.station?.firm,
-      x.station ? Number(x.station.star) : null,
+      Number.isFinite(x.station?.firm)
+        ? t('Publicado', 'Argitaratua')
+        : demandContext.none(),
+      x.station?.points?.length
+        ? demandContext.flagText(Number(x.station.star))
+        : demandContext.none(),
+      ...demandContext.cells(x.a),
       x.length,
       p.lineRate,
       x.line,
