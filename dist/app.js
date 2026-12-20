@@ -47,6 +47,7 @@ function header() {
   $('#top').innerHTML =
     '<button data-act="home" class="brand"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></button><nav>' +
     nav('all', 'map', t('Explorar', 'Arakatu')) +
+    nav('atlas', 'chart-column-big', t('Panel', 'Panela')) +
     nav('grid', 'utility-pole', t('Red eléctrica', 'Sare elektrikoa')) +
     nav('energy', 'zap', t('Energía', 'Energia')) +
     nav('saved', 'bookmark', t('Guardados', 'Gordeak'), countSaved()) +
@@ -1071,6 +1072,11 @@ function parkDetail(id) {
         'GeoArabako geruza osagarria. Datuen indarraldia ez dago baieztatuta.',
       ) +
       '</p>' +
+      (Number(id) <= 99
+        ? '<p><a class="txt" href="atlas.html?view=parks&amp;park=' + Number(id) +
+          '&amp;lang=' + (eu ? 'eu' : 'es') + '">' + icon('chart-column-big') +
+          t('Ver establecimientos y datos de la zona', 'Ikusi establezimenduak eta eremuko datuak') + '</a></p>'
+        : '') +
       parkInfo(p.POLIGONOS),
     '',
     '<button class="secondary" data-act="locatePark:' +
@@ -1464,6 +1470,9 @@ async function action(op) {
   )
     resetSpot(true);
   switch (a) {
+    case 'atlas':
+      location.assign('atlas.html?lang=' + (eu ? 'eu' : 'es'));
+      break;
     case 'sites':
       siteFit.action(v);
       break;

@@ -99,6 +99,17 @@ def main(cache,out):
     add('hydro','Antoñana','Campezo / Kanpezu',['ANTOÑANA 1','ANTOÑANA 2'],ref='https://www.chebro.es/documents/20121/1383867/ALT_RH_DHE_2022_Ap09-EGA%26Anx01_Ed02_.pdf/5d943e0e-38ae-39ab-5a5a-728fa8a8b0e6?t=1700737576606#page=14')
     add('hydro','Berganzo','Zambrana',['R.E. 01/70'],ref='https://www.chebro.es/documents/20121/3890110/16%2BRi%CC%81o%2BInglares.pdf/473f524b-4da5-d786-6d56-c8f28008ce91?t=1783415936781#page=4')
     add('hydro','Molino de Suso','Labastida / Bastida',['REPE 01/23'],ref=suso,first=2002)
+    # Registry date is used for an undated commissioning, not as evidence of output.
+    boe='https://www.boe.es/eli/es/res/2004/09/07/%281%29/dof/spa/pdf#page=5'
+    add('chp','Energyworks · Michelin','Vitoria-Gasteiz',['RE-PE-01/25'],first=2002,
+        ref='https://prtr-es.miteco.gob.es/informes/fichacomplejo.aspx?Id_Complejo=5465')
+    add('chp','Gequisa','Lantarón',['RE-PE.01/04'],ref=boe)
+    add('chp','Coalsema','Berantevilla',['RE-PE.01/12'],ref=boe)
+    add('chp','Salinera Añana','Añana',['RE 01/21'],ref='https://www.irekia.euskadi.eus/api/politicians/854/cv?locale=es')
+    add('chp','Biogardelegui','Vitoria-Gasteiz',['REPE 01/22'],first=2002,
+        ref='https://www.vitoria-gasteiz.org/http/wb021/contenidosEstaticos/adjuntos/es/59/29/55929.pdf#page=8')
+    add('chp','Cogener Álava · BAKH','Vitoria-Gasteiz',['RE 01/84'])
+    add('solar','FV Billares SAM','Álava',['01/97'])
     cut=max(date(r[7]) for r in rows)
     result=dict(source='MITECO · ELECTRA',url=src,download=url,date=cut,
                 sha256=hashlib.sha256(xlsx.read_bytes()).hexdigest(),plants=plants)

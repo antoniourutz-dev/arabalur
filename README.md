@@ -2,6 +2,35 @@
 
 Visor independiente de localización industrial en Álava. Interfaz en castellano y euskera. Publicación estática desde `dist`. No requiere instalación para servir el sitio.
 
+## Panel territorial · edición del 20 de diciembre de 2026
+
+El acceso **Panel** abre [Álava industrial](https://arabalur.vercel.app/atlas.html) en castellano o en euskera. El enlace de cada vista conserva zona, indicador, año, comparación, capa y filtros. La página inicial conserva la búsqueda de inmuebles y sus enlaces directos. El panel usa los datos estáticos del corte. La oferta actualizada durante una sesión del visor puede diferir.
+
+- [Territorio](https://arabalur.vercel.app/atlas.html?view=overview) muestra los 51 municipios de geoEuskadi agrupados por las siete cuadrillas del [BOTHA 125](https://www.araba.eus/BOTHA/Boletines/2025/125/2025_125_03138_C.pdf#page=2). Los terrenos comunales independientes no tienen indicador. La capa de valores ajusta la escala al ámbito mostrado. Los 16 indicadores conservan sus propios períodos. Las tarjetas muestran el último dato y su variación relativa frente al anterior. Se agregan población y energía por cuadrilla, sin promediar tasas municipales. Los GWh proceden de kWh/hab. por población divididos por un millón. Se utiliza Udalmap 161 en todo ArabaLur. Las sumas de municipios pueden diferir de la estimación provincial, hasta un 0,22 % en la serie industrial 2008–2024.
+- [Polígonos](https://arabalur.vercel.app/atlas.html?view=parks) muestra 99 recintos de GeoAraba. Se excluye Las Cañas en Logroño y la envolvente del aeropuerto de Foronda que incluye el recinto logístico con los mismos datos de actividad. Júndiz tiene varios sectores. Los contornos se miden en EPSG 25830. La oferta se vincula por nombre exacto de recinto y código único del inmueble. Ocupación, empresas y plantilla son campos auxiliares sin año confirmado.
+- [Establecimientos](https://arabalur.vercel.app/atlas.html?view=firms) usa una extracción separada de [OpenStreetMap](https://www.openstreetmap.org/copyright) bajo ODbL 1.0, disponible en [osm.json](https://arabalur.vercel.app/atlas/osm.json). Incluye nodos y puntos interiores de vías cerradas con nombre y etiqueta de actividad o edificio, dentro de un único polígono. Se deduplica por recinto y nombre normalizado y se omiten rótulos genéricos. Son referencias cartográficas y pueden incluir comercios, servicios o varias marcas del mismo grupo. El directorio es parcial. El inventario PRTR-España del MITECO conserva los códigos de complejos históricos y tres contaminantes al aire, en kg/año, de 2022 a 2024. Un dato ausente se deja vacío. No sumar puntos OSM y fichas PRTR.
+- [Ramas](https://arabalur.vercel.app/atlas.html?view=firms&sub=sectors) recoge las tablas DIRAE de Eustat [5835](https://es.eustat.eus/elementos/tbl0005835_c.html) y [5834](https://es.eustat.eus/elementos/tbl0005834_c.html). El corte de enero de 2026 incluye industria, energía y saneamiento. Las 23 ramas suman 1.844 establecimientos y 40.012 empleos. Se descartó la tabla 5854 por discordancias con 5834 en los datos asociados a Barakaldo y Basauri, también presentes bajo Baños de Ebro y Barrundia. No se reasignan cifras por conjetura. El top 10 de ventas de 2025 es una selección de hechos de consulta pública de INFORMA y elEconomista. Se excluye de las descargas abiertas.
+- [Generación](https://arabalur.vercel.app/atlas.html?view=power) diferencia 23 centrales seleccionadas, 729 fases y la producción provincial de MITECO. El filtro reproducible usa Euskadi y referencias 01/ de ELECTRA con alta y sin baja. Incluye fases compartidas y omite registros sin código provincial. El nombre del titular se omite de la tabla de fases. La potencia es neta registral. No se suma a la de la selección. Los años sin fecha de puesta en servicio se refieren al alta o al primer dato documentado. Solo se posicionan los puntos verificados.
+- [Precios](https://arabalur.vercel.app/atlas.html?view=prices) toma el cierre interanual del cuarto trimestre de ECVI T3.1–3 del Gobierno Vasco para naves 2007–2025. El territorio incluye la capital. El dato de GILSA para suelo de Júndiz se ofrece por separado. [Horizonte](https://arabalur.vercel.app/atlas.html?view=future) distingue proyecciones demográficas de Eustat, escenarios hipotéticos del usuario, propuestas presupuestarias y actuaciones documentadas.
+
+### Revisión del panel
+
+Ejecutar en la raíz con Python 3.11+, curl, Shapely 2.1, pyproj, osmium, openpyxl, beautifulsoup4, lxml, pdftotext, Playwright, Chromium y Node 20+. El script de OSM lee el archivo de [Geofabrik](https://download.geofabrik.de/europe/spain/pais-vasco.html). La extracción utilizada corresponde al 19/12/2026 a las 21.20 UTC.
+
+```sh
+sh scripts/build-static.sh
+cache=$(mktemp -d)
+python scripts/balance.py "$cache" dist/geo/balance.json
+python scripts/plants.py "$cache" dist/geo/plants.json
+python scripts/atlas.py "$cache" "$(date -u +%F)"
+curl -fsSL https://download.geofabrik.de/europe/spain/pais-vasco-latest.osm.pbf -o "$cache/basque.osm.pbf"
+python scripts/atlas-osm.py "$cache/basque.osm.pbf" dist/atlas/osm.json
+node scripts/test-atlas.mjs
+python scripts/test-atlas-ui.py
+```
+
+Para el navegador de sistema usar la variable CHROMIUM. La publicación no descarga datos durante la compilación. Al cambiar de edición revisar los años y fechas fijos, los controles de cobertura y códigos de los scripts, la selección de centrales, la exclusión de rótulos OSM y las referencias editoriales de dist/atlas/context.mjs. Conservar las atribuciones. El manifiesto de dist/atlas/data.json guarda URL y SHA-256 de las entradas descargadas por el importador. El proceso de refresco es manual, independiente de las capturas mensuales de red.
+
 ## Qué resuelve
 
 La entrada original de AAD integra el visor en un marco de altura fija junto a una introducción y separa la conectividad y la información de los parques en páginas independientes. El filtro configurado en la capa de oferta trabaja con tipo y superficie. En ArabaLur la unidad de trabajo es una decisión de implantación. El usuario puede delimitar la superficie y el radio, consultar la geometría, verificar las referencias con el comercializador y comparar cuatro ubicaciones.
@@ -98,7 +127,7 @@ Se prioriza una respuesta suficiente registrada por el usuario y se minimiza el 
 
 ### Procedencia y reproducción de datos
 
-La serie de Udalmap corresponde a electricidad facturada por Iberdrola, estimada multiplicando los datos por habitante por la población. Se omite el consumo industrial derivado cuando la diferencia es negativa. Las cifras provinciales de generación proceden del MITECO. Las curvas provinciales son aproximaciones que conservan las magnitudes anuales y usan las distribuciones mensuales de Euskadi de REData. El reparto intramensual de eólica, solar, hidráulica y demanda usa perfiles de España de [Energy-Charts.info, Fraunhofer ISE](https://api.energy-charts.info/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han completado huecos puntuales con la semana contigua, agregado intervalos de 15 minutos y normalizado los pesos. La cogeneración se reparte de forma uniforme dentro de cada mes y los combustibles por año. La curva de consumo solo se ofrece en 2023 y 2024. Estas series no miden flujos de un nudo concreto.
+La serie de Udalmap corresponde a electricidad facturada por Iberdrola, estimada multiplicando los datos por habitante por la población. La facturación industrial utiliza directamente Udalmap 161. Las series 160 y 161 pueden no sumar la 159. Las cifras provinciales de generación proceden del MITECO. Las curvas provinciales son aproximaciones que conservan las magnitudes anuales y usan las distribuciones mensuales de Euskadi de REData. El reparto intramensual de eólica, solar, hidráulica y demanda usa perfiles de España de [Energy-Charts.info, Fraunhofer ISE](https://api.energy-charts.info/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han completado huecos puntuales con la semana contigua, agregado intervalos de 15 minutos y normalizado los pesos. La cogeneración se reparte de forma uniforme dentro de cada mes y los combustibles por año. La curva de consumo solo se ofrece en 2023 y 2024. Estas series no miden flujos de un nudo concreto.
 
 Los archivos de las centrales enlazan las fuentes del registro y los datos históricos disponibles. Se conserva la capa geográfica aproximada por separado con sus identificadores y la atribución © OpenStreetMap contributors, ODbL 1.0. El modelo horario de Ekian está ajustado a las cifras de EVE para 2021–23. Los expedientes de red se mantienen mediante revisión documental.
 

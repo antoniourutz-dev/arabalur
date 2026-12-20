@@ -218,7 +218,8 @@ for (const y of Object.values(ek.years)) {
 }
 const plants = geo('plants').plants,
   loc = geo('generation-locations');
-assert.equal(plants.length, 16);
+assert.equal(plants.length, 23);
+assert.equal(plants.filter(p=>p.tech==='chp').length, 6);
 assert.equal(Object.keys(loc.points).length, 9);
 assert.equal(plants.flatMap((x) => x.annual).length, 62);
 for (const k of Object.keys(loc.points))
@@ -232,10 +233,9 @@ for (const o of plans)
 const bal = geo('balance');
 assert.equal(bal.areas.length, 52);
 assert.equal(bal.regions.length, 6);
-assert.equal(
-  bal.areas.flatMap((x) => x.industryGWh).filter((x) => x == null).length,
-  3,
-);
+assert.equal(bal.areas[0].industry.at(-1),4071.22);
+assert.equal(bal.areas[0].industryGWh.at(-1),1364.4531);
+assert(bal.areas.every(a => a.industryGWh.every(Number.isFinite)));
 console.log(
   'PASS production invariance, access, contracts, hourly storage and generation balance, discounted cost, scope and catalogs.',
 );

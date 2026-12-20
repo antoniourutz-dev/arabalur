@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Álava industrial · ArabaLur</title>
+    <meta
+      name="description"
+      content="Atlas de las siete cuadrillas de Álava. Explora la industria, la energía, los precios de naves y los proyectos de cada zona."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="vendor/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="atlas/style.css" />
+    <script defer src="vendor/leaflet.js"></script>
+    <script defer src="icons.js"></script>
+    <script type="module" src="atlas/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap" id="nav">
+        <a href="./" class="brand"
+          ><img src="mark.svg" alt="" />Araba<span>Lur</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="title"></div>
+      <nav id="tabs"></nav>
+      <section id="content">
+        <p role="status">Cargando datos de Álava · Arabako datuak kargatzen</p>
+      </section>
+      <footer></footer>
+    </main>
+    <dialog id="detail"></dialog>
+  </body>
+</html>
