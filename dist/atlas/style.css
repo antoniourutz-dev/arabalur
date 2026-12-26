@@ -1253,3 +1253,30 @@ dialog > .bar {
     justify-self: start;
   }
 }
+
+@media (max-width: 1200px) {
+  #nav { gap: 16px; }
+  .navlinks { gap: 14px; }
+  .navlinks svg { display: none; }
+  .navlinks a { font-size: 13px; }
+}
+@media (max-width: 990px) {
+  #nav { gap: 0; flex-wrap: wrap; padding-top: 10px; }
+  .navlinks {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    height: 43px;
+    gap: 12px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 535px) {
+  .navlinks { gap: 8px; }
+  .navlinks a { font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .navlinks a { font-size: 11px; }
+}

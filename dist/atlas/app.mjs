@@ -217,6 +217,7 @@ function header() {
   $('#nav').innerHTML =
     `<a href="./?lang=${lang}" class="brand"><img src="mark.svg" alt="">Araba<span>Lur</span></a>
  <div class="navlinks"><a href="./?lang=${lang}">${ic('map')}${t('Explorar', 'Arakatu')}</a>
+ <a href="implantacion.html?lang=${lang}">${ic('compass')}${t('Implantación', 'Kokapena')}</a>
  <a href="atlas.html?lang=${lang}" aria-current="page">${ic('chart-column-big')}${t('Panel', 'Panela')}</a>
  <a href="./?red=1&lang=${lang}">${ic('utility-pole')}${t('Red eléctrica', 'Sare elektrikoa')}</a><a href="./?energia=1&lang=${lang}">${ic('zap')}${t('Energía', 'Energia')}</a></div>
  <div class="right">${'<button class="sources" data-do="sources" aria-label="' + dataLabel + '">' + ic('book-open') + '<span>' + t('Fuentes', 'Iturriak') + '</span></button>'}<div class="langs">${['es', 'eu'].map((c) => button('lang:' + c, c.toUpperCase(), lang === c ? 'on' : '')).join('')}</div>

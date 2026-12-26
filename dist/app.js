@@ -47,6 +47,7 @@ function header() {
   $('#top').innerHTML =
     '<button data-act="home" class="brand"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></button><nav>' +
     nav('all', 'map', t('Explorar', 'Arakatu')) +
+    nav('locationStudy', 'compass', t('Implantación', 'Kokapena')) +
     nav('atlas', 'chart-column-big', t('Panel', 'Panela')) +
     nav('grid', 'utility-pole', t('Red eléctrica', 'Sare elektrikoa')) +
     nav('energy', 'zap', t('Energía', 'Energia')) +
@@ -656,6 +657,29 @@ const dl = (arr) =>
     )
     .join('') +
   '</dl>';
+// These examples use a fixed set of parcels from the December 2026 snapshot.
+function locationExamples(code) {
+  const cases = [
+    [0, ['GILJ21M18', 'GILJ21M19', 'GILJ21M20', 'GILJ21M21', 'GILJ21M22']],
+    [1, ['GILJ21M19', 'GILJ21M20', 'GILJ21M21']],
+    [2, ['GILJ21G18']],
+    [6, ['AADCA242', 'AADCA243']],
+    [7, ['AADCA244']],
+    [8, ['AADCA242']],
+  ];
+  const lang = eu ? 'eu' : 'es';
+  const labels = [
+    t('Logística', 'Logistika'),
+    t('Industria electrointensiva', 'Industria elektrointentsiboa'),
+    t('Agroalimentación', 'Elikagaien industria'),
+  ];
+  return cases.filter(([, codes]) => codes.includes(code)).map(([id]) =>
+    '<a class="doc" href="implantacion.html?lang=' + lang + '#f' + id + '-' + lang + '">' +
+    icon('compass') + '<span>' + t('Caso de implantación', 'Kokapen-adibidea') +
+    ' · ' + labels[id % 3] + '</span>' + icon('chevron-right', 16) + '</a>'
+  ).join('');
+}
+
 function parkInfo(park) {
   const p = parksInfo[park];
   if (!p) return '';
@@ -755,6 +779,7 @@ function detail() {
     ' · ' +
     esc(a.seller) +
     '</span></div>' +
+    locationExamples(a.code) +
     visitActions(a) +
     studyEntry(a) +
     (a.type === 0 ? energyDesk.launch(a.code) : '') +
@@ -1470,6 +1495,9 @@ async function action(op) {
   )
     resetSpot(true);
   switch (a) {
+    case 'locationStudy':
+      location.assign('implantacion.html?lang=' + (eu ? 'eu' : 'es'));
+      break;
     case 'atlas':
       location.assign('atlas.html?lang=' + (eu ? 'eu' : 'es'));
       break;
