@@ -1280,3 +1280,5 @@ dialog > .bar {
 @media (max-width: 390px) {
   .navlinks a { font-size: 11px; }
 }
+@media(max-width:425px){#nav .right{gap:6px}#nav .right .sources{padding:0}#nav .brand{font-size:18px}#nav .brand img{width:24px;margin-right:4px}}
+@media(max-width:360px){#nav .right .action{display:none}}

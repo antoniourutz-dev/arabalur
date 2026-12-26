@@ -207,3 +207,5 @@ thead th:first-child{background:#154c40}
 @media print{.sheet .where .links,.answer+.links{display:none}
 }
 
+@media(max-width:1080px){header .edition{display:none}}
+@media(max-width:390px){header .wrap:first-child{gap:6px}header .brand{font-size:18px}header .brand svg{width:22px;margin-right:4px}header .lang{font-size:12px;padding:7px}}

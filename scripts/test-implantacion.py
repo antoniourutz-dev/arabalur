@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.set_default_timeout(8000)
-        page.goto(base + '?lang=' + lang)
+        page.goto(base + 'mapa.html?lang=' + lang)
         page.locator('#query').wait_for()
         page.locator('[data-act=locationStudy]').click()
         page.wait_for_url('**/implantacion.html?lang=' + lang)

@@ -1,10 +1,38 @@
 # ArabaLur
 
-Visor independiente de localización industrial en Álava. Interfaz en castellano y euskera. Publicación estática desde `dist`. No requiere instalación para servir el sitio.
+Portal independiente de implantación empresarial en Álava, en castellano y euskera. Publicación estática desde `dist`.
+
+## Portal guiado y financiación · propuesta de 26 de diciembre de 2026
+
+La portada organiza el proyecto, la búsqueda y la evaluación antes de abrir las herramientas profesionales. `mapa.html` conserva el visor completo. Los enlaces compartidos anteriormente con parámetros de búsqueda, energía, comparación y referencia siguen entrando al visor. El menú común permite volver al presupuesto y al proyecto desde el mapa, el atlas y los casos. Los ejemplos de `implantacion.html` tienen bases fijas y no cambian al editar el proyecto.
+
+- El borrador ocupa la clave `arlr-plan` de la sesión de la pestaña. Las copias manuales se guardan en `arlr-myProjects` en el navegador. No se piden datos bancarios, identificación ni credenciales. Los enlaces de comparación contienen únicamente referencias. La ficha utiliza las respuestas de potencia registradas en el estudio técnico y comparte con el mapa las listas de guardados y de comparación.
+- En `#espacios` se separan primero las incompatibilidades y los cuatro avisos de adjudicación. El tipo publicado en la captura comercial resulta en 99 parcelas, 12 pabellones y 36 oficinas tras deduplicar GILJ21M18. El reparto 99/46/2 de la planificación inicial queda como discrepancia sin resolver. El precio y la disponibilidad requieren consulta. Los cruces son orientativos. No hay conversión de agua anual a caudal máximo ni de distancias rectas a minutos de viaje.
+- La vista `#fuentes` enlaza los archivos, muestra fechas de revisión y compara las capturas disponibles. Las pruebas simulan un documento nuevo de REE sin tocar la serie. La tarea existente de GitHub propone revisiones del observatorio desde la rama principal. El resto de fuentes se actualiza manualmente. No se ha habilitado un backend, pago, alertas por correo o importación automática de convocatorias u ordenanzas.
+- Las simulaciones de `#costes`, `#bancos` y `#ayudas` se ejecutan localmente. La necesidad inicial suma inversión, impuestos iniciales, retraso y circulante. El préstamo automático cubre la diferencia con los fondos propios antes de comisiones. El saldo inicial incorpora los gastos de firma. La carencia de capital consume parte del plazo total con intereses mensuales. El coste económico excluye circulante y reembolso de principal. El importe ponderado se limita al gasto declarado admisible y presupuestado. Los escenarios no representan ofertas, TAE ni resoluciones administrativas.
+- El informe imprimible y el CSV mensual se generan en el navegador. La imagen de portada es una ilustración generada para la interfaz. Las ortofotos de los espacios proceden del inventario documentado más abajo.
+
+### Verificación de la propuesta
+
+Ejecutar después de instalar Python con Playwright, Chromium y Node 20 o posterior. Si es necesario, establecer CHROMIUM con la ruta del ejecutable. El programa de pruebas no contacta a vendedores, bancos ni solicitantes.
+
+```sh
+sh scripts/build-static.sh
+python scripts/check.py
+node scripts/test-portal.mjs
+python scripts/test-portal-ui.py
+python scripts/test-selection.py
+python scripts/test-implantacion.py
+node scripts/test-atlas.mjs
+python scripts/test-atlas-ui.py
+python scripts/test-observatorio-ui.py
+```
+
+Antes de aprobar la publicación conviene que una persona ajena complete la prueba de lectura y contraste una oferta bancaria real. La versión de referencia previa es el commit f24a73a24b9c7431ad8c466a41e0b6d3af5a959d. Para revertir el portal hay que seleccionar en Vercel el despliegue de producción anterior comprobando el SHA y revertir en Git la integración correspondiente. No se modifica la base de datos.
 
 ## Panel territorial · edición del 20 de diciembre de 2026
 
-El acceso **Panel** abre [Álava industrial](https://arabalur.vercel.app/atlas.html) en castellano o en euskera. El enlace de cada vista conserva zona, indicador, año, comparación, capa y filtros. La página inicial conserva la búsqueda de inmuebles y sus enlaces directos. El panel usa los datos estáticos del corte. La oferta actualizada durante una sesión del visor puede diferir.
+El acceso **Atlas** abre [Álava industrial](https://arabalur.vercel.app/atlas.html) en castellano o en euskera. El enlace de cada vista conserva zona, indicador, año, comparación, capa y filtros. La página inicial conserva la búsqueda de inmuebles y sus enlaces directos. El panel usa los datos estáticos del corte. La oferta actualizada durante una sesión del visor puede diferir.
 
 - [Territorio](https://arabalur.vercel.app/atlas.html?view=overview) muestra los 51 municipios de geoEuskadi agrupados por las siete cuadrillas del [BOTHA 125](https://www.araba.eus/BOTHA/Boletines/2025/125/2025_125_03138_C.pdf#page=2). Los terrenos comunales independientes no tienen indicador. La capa de valores ajusta la escala al ámbito mostrado. Los 16 indicadores conservan sus propios períodos. Las tarjetas muestran el último dato y su variación relativa frente al anterior. Se agregan población y energía por cuadrilla, sin promediar tasas municipales. Los GWh proceden de kWh/hab. por población divididos por un millón. Se utiliza Udalmap 161 en todo ArabaLur. Las sumas de municipios pueden diferir de la estimación provincial, hasta un 0,22 % en la serie industrial 2008–2024.
 - [Polígonos](https://arabalur.vercel.app/atlas.html?view=parks) muestra 99 recintos de GeoAraba. Se excluye Las Cañas en Logroño y la envolvente del aeropuerto de Foronda que incluye el recinto logístico con los mismos datos de actividad. Júndiz tiene varios sectores. Los contornos se miden en EPSG 25830. La oferta se vincula por nombre exacto de recinto y código único del inmueble. Ocupación, empresas y plantilla son campos auxiliares sin año confirmado.

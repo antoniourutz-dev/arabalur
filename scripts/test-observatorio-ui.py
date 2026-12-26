@@ -165,7 +165,7 @@ p.goto(url + "?ref=GILJ21M12")
 p.locator(".gridObservatory").first.click()
 assert p.locator("#modalName").inner_text() == "GILJ21M12"
 assert "ST JUNDIZ" in p.locator("#obsDetail").inner_text()
-p.goto(url + "?lang=eu")
+p.goto(url + "mapa.html?lang=eu")
 p.wait_for_selector("#map.leaflet-container")
 p.evaluate("window.initialMap=map")
 p.locator("[data-act=grid]").click()

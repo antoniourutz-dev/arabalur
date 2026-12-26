@@ -1,87 +1,33 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>ArabaLur · Espacios industriales de Álava</title>
-    <meta
-      name="description"
-      content="Localiza y compara parcelas, pabellones y oficinas en Álava. Arabako industria-lursailak, pabiloiak eta bulegoak."
-    />
-    <link rel="icon" href="mark.svg" />
-    <link
-      rel="preload"
-      href="vendor/inter-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="vendor/leaflet.css" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="vendor/leaflet.js"></script>
-    <script defer src="icons.js"></script>
-    <script defer src="model.js"></script>
-    <script defer src="map.js"></script>
-    <link rel="stylesheet" href="visit.css" />
-    <script defer src="visit.js"></script>
-    <script defer src="fit.js"></script>
-    <link rel="stylesheet" href="study.css" />
-    <script defer src="decision.js"></script>
-    <script defer src="turn.js"></script>
-    <script defer src="report.js"></script>
-    <script defer src="study.js"></script>
-    <link rel="stylesheet" href="grid.css" />
-    <script defer src="grid-relief.js"></script>
-    <script defer src="grid.js"></script>
-    <link rel="stylesheet" href="energy.css" />
-    <script defer src="energy-model.js"></script>
-    <script defer src="energy.js"></script>
-    <script defer src="energy-report.js"></script>
-    <link rel="stylesheet" href="factory.css" />
-    <script defer src="factory-core.js"></script>
-    <script defer src="grid-context.js"></script>
-    <script defer src="factory.js"></script>
-    <link rel="stylesheet" href="observatorio/style.css" />
-    <link rel="stylesheet" href="selection.css" />
-    <script defer src="selection.js"></script>
-    <script defer src="app.js"></script>
-  </head>
-  <body>
-    <header id="top">
-      <div class="brand">
-        <img src="mark.svg" alt="" /><b>Araba<span>Lur</span></b>
-      </div>
-    </header>
-    <main>
-      <aside id="panel">
-        <div id="searchbar"></div>
-        <div id="sortbar"></div>
-        <section id="results" aria-label="Resultados">
-          <div class="loadHint" role="status">
-            Cargando inventario · Inbentarioa kargatzen
-          </div>
-        </section>
-        <div id="bottom"></div>
-      </aside>
-      <div id="geoview">
-        <div id="map" aria-label="Mapa"></div>
-        <div id="controls"></div>
-        <div id="pop"></div>
-        <div id="visit" aria-live="polite"></div>
-        <div id="mapfooter"></div>
-      </div>
-    </main>
-    <button id="mobile" data-act="mobile"></button>
-    <dialog id="modal"></dialog>
-    <dialog id="obsDetail" aria-labelledby="modalName"></dialog>
-    <div role="status" id="toast"></div>
-    <div id="print"></div>
-    <noscript
-      >Activa JavaScript para consultar el mapa. Gaitu JavaScript mapa
-      ikusteko.</noscript
-    >
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArabaLur · Instala tu empresa en Álava</title>
+  <meta name="description" content="Explora parcelas, pabellones y oficinas de Álava. Compara los municipios, calcula costes y financiación bancaria y prepara la apertura de tu empresa.">
+  <link rel="icon" href="mark.svg">
+  <script>
+    // Keep previously shared bookmarks for the advanced viewer and its calculators.
+    if ([...new URLSearchParams(location.search).keys()].some(key =>
+      /^(red|type|ref|q|min|max|energy|energia|industria|compare|bbox|only|documents|zone|city|park|seller|prev|node|dist|order|vista|op|encaje|fit|study)$/.test(key))) {
+      location.replace('mapa.html' + location.search + location.hash);
+    }
+  </script>
+  <link rel="preload" href="vendor/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="portal/site.css">
+  <script defer src="icons.js"></script>
+  <script type="module" src="portal/site.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Saltar al contenido · Joan edukira</a>
+  <header id="banner"></header>
+  <main id="content" tabindex="-1">
+    <div class="wrap"><h1>ArabaLur</h1>
+    <p role="status">Abriendo el portal · Ataria irekitzen</p>
+    <a href="mapa.html">Mapa</a> · <a href="implantacion.html">Casos · Kasuak</a> · <a href="atlas.html">Álava · Araba</a></div>
+  </main>
+  <footer id="footer"></footer>
+  <dialog id="prompt"></dialog>
+  <div id="toast" role="status"></div>
+</body>
 </html>

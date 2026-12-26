@@ -37,7 +37,7 @@ def click(q):
 def shot(name):
     if os.getenv('SHOT'): p.screenshot(path='/tmp/'+name+'.png')
 def arrive(s=''):
-    p.goto(url+s)
+    p.goto(url+'mapa.html'+s)
     p.wait_for_selector('#query')
 def check():
     assert not errors,errors

@@ -788,3 +788,9 @@ body:has(.localCoverage) #toast:not(:hover) {
 @media (max-width: 359px) {
   #top nav button { font-size: .74rem; }
 }
+#top a.brand { text-decoration:none; color:inherit }
+@media (min-width:761px) and (max-width:1375px){#top nav button svg{display:none}}
+@media (min-width:761px) and (max-width:860px){#top .rightTop {gap:6px}#top nav{gap:7px}#top nav button{font-size:.76rem}}
+@media(max-width:390px){#top .rightTop{gap:6px}#top .brand{gap:4px;font-size:1.16rem}#top .brand img{width:28px;height:28px}}
+@media(max-width:345px){#top .rightTop .guide{display:none}}
+@media(min-width:1541px) and (max-width:1640px){#top{gap:34px}#top nav{gap:24px}}

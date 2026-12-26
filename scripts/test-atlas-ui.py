@@ -39,7 +39,7 @@ def test(p, width, language):
     if url.startswith("http://127."):
         p.route("https://**", lambda route: route.abort())
     p.set_default_timeout(12000)
-    p.goto(url + "?lang=" + language)
+    p.goto(url + "mapa.html?lang=" + language)
     p.click("[data-act=atlas]")
     p.wait_for_selector("#atlasMap")
 

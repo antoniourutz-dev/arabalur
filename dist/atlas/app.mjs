@@ -216,12 +216,12 @@ function openTab(next, mode = '') {
 function header() {
   $('#nav').innerHTML =
     `<a href="./?lang=${lang}" class="brand"><img src="mark.svg" alt="">Araba<span>Lur</span></a>
- <div class="navlinks"><a href="./?lang=${lang}">${ic('map')}${t('Explorar', 'Arakatu')}</a>
+ <div class="navlinks"><a href="mapa.html?lang=${lang}">${ic('map')}${t('Explorar', 'Arakatu')}</a>
  <a href="implantacion.html?lang=${lang}">${ic('compass')}${t('Implantación', 'Kokapena')}</a>
  <a href="atlas.html?lang=${lang}" aria-current="page">${ic('chart-column-big')}${t('Panel', 'Panela')}</a>
  <a href="./?red=1&lang=${lang}">${ic('utility-pole')}${t('Red eléctrica', 'Sare elektrikoa')}</a><a href="./?energia=1&lang=${lang}">${ic('zap')}${t('Energía', 'Energia')}</a></div>
  <div class="right">${'<button class="sources" data-do="sources" aria-label="' + dataLabel + '">' + ic('book-open') + '<span>' + t('Fuentes', 'Iturriak') + '</span></button>'}<div class="langs">${['es', 'eu'].map((c) => button('lang:' + c, c.toUpperCase(), lang === c ? 'on' : '')).join('')}</div>
- ${go({ study: 1 }, t('Mi proyecto', 'Nire proiektua'), 'target')}</div>`;
+ <a class="action" href="./?lang=${lang}#proyecto">${ic('briefcase-business')}${t('Mi proyecto','Nire proiektua')}</a><portal-menu></portal-menu></div>`;
   $('footer').innerHTML =
     `<span>ArabaLur · ${t('Visor independiente', 'Bisore independentea')} · ${t('Corte', 'Data')} ${data.date}</span>${button('sources', ic('info') + dataLabel)}`;
 }

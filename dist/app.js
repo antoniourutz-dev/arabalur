@@ -45,10 +45,10 @@ function header() {
     (n !== '' ? '<small>' + n + '</small>' : '') +
     '</button>';
   $('#top').innerHTML =
-    '<button data-act="home" class="brand"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></button><nav>' +
+    '<a class="brand" href="./?lang=' + (eu ? 'eu' : 'es') + '"><img src="mark.svg" alt=""><b>Araba<span>Lur</span></b></a><nav>' +
     nav('all', 'map', t('Explorar', 'Arakatu')) +
-    nav('locationStudy', 'compass', t('Implantación', 'Kokapena')) +
-    nav('atlas', 'chart-column-big', t('Panel', 'Panela')) +
+    nav('locationStudy', 'compass', t('Ejemplos', 'Adibideak')) +
+    nav('atlas', 'chart-column-big', t('Atlas', 'Atlasa')) +
     nav('grid', 'utility-pole', t('Red eléctrica', 'Sare elektrikoa')) +
     nav('energy', 'zap', t('Energía', 'Energia')) +
     nav('saved', 'bookmark', t('Guardados', 'Gordeak'), countSaved()) +
@@ -66,12 +66,12 @@ function header() {
     '">ES</button><button data-act="lang:eu" class="' +
     (eu ? 'current' : '') +
     '">EU</button></div><button class="primary project" data-act="project" aria-label="' +
-    t('Mi proyecto', 'Nire proiektua') +
+    t('Estudio técnico', 'Azterketa teknikoa') +
     '">' +
     icon('target', 19) +
     '<span>' +
-    t('Mi proyecto', 'Nire proiektua') +
-    '</span></button></div>';
+    t('Estudio técnico', 'Azterketa teknikoa') +
+    '</span></button><portal-menu></portal-menu></div>';
 }
 const activeFilters = () =>
   Object.entries(f).filter(([k, v]) => v !== '' && v !== false && k !== 'q')
@@ -562,7 +562,7 @@ function filter(mode) {
   body += '<p id="validation" role="alert"></p></form>';
   modal(
     project
-      ? t('Mi proyecto', 'Nire proiektua')
+      ? t('Estudio técnico', 'Azterketa teknikoa')
       : mode === 'type'
         ? t('Tipo de espacio', 'Espazio mota')
         : mode === 'size'
@@ -779,6 +779,9 @@ function detail() {
     ' · ' +
     esc(a.seller) +
     '</span></div>' +
+    '<a class="doc" href="./?lang=' + (eu ? 'eu' : 'es') + '#ficha/' + encodeURIComponent(a.code) + '">' +
+    icon('briefcase-business') + '<span>' + t('Evaluar y financiar este espacio', 'Espazioa ebaluatu eta finantzatu') +
+    '</span>' + icon('chevron-right', 16) + '</a>' +
     locationExamples(a.code) +
     visitActions(a) +
     studyEntry(a) +
@@ -1989,6 +1992,22 @@ async function boot() {
     ].includes(params.get('order'))
   )
     order = params.get('order');
+  if (params.get('portal') === '1') {
+    // Only copy matching units. Annual water consumption is not a peak flow.
+    try {
+      const plan = JSON.parse(sessionStorage.getItem('arlr-plan'));
+      if (plan) {
+        project = {...project};
+        if (plan.demand !== '' && +plan.demand >= 0 && +plan.demand <= 1e9) project.power = +plan.demand;
+        if (+plan.min > 0) project.min = +plan.min;
+        if (f.city) project.city = f.city;
+        if (/^[0-4]$/.test(plan.node)) {
+          project.node = +plan.node;
+          project.dist = +plan.maxKm <= 500 ? +plan.maxKm : 0;
+        }
+      }
+    } catch { /* The full study remains usable with storage blocked. */ }
+  }
   startMap();
   if (params.has('bbox')) {
     const parts = params.get('bbox').split(',').map(Number);
