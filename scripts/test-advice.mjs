@@ -187,3 +187,36 @@ assert.equal(
 );
 assert.equal(fundingOptions(t).length, 12);
 console.log('PASS · Fiscalidad, BDNS, EVE, ISV y capacidad de financiación');
+import handler from '../api/convocatorias.mjs';
+
+const originalFetch = globalThis.fetch;
+try {
+  for (const limit of [5000, 500, 0]) {
+    const res = {
+      status(n) {
+        this.code = n;
+        return this;
+      },
+      setHeader(k, v) {
+        this.cache = v;
+      },
+      json(v) {
+        this.value = v;
+      },
+    };
+    globalThis.fetch = async (url) => {
+      if (!url.includes('infosubvenciones')) return { ok: true, json: async () => [call] };
+      if (+new URL(url).searchParams.get('pageSize') > limit) throw Error('temporary outage');
+      return { ok: true, json: async () => ({ content: [entry] }) };
+    };
+    await handler({ method: 'GET' }, res);
+    assert.equal(res.code, 200);
+    assert.equal(res.value.partial, limit < 5000);
+    assert.equal(res.value.sources.bdns, limit);
+    assert.equal(res.value.items.length, limit ? 2 : 1);
+    assert.equal(res.cache.includes('s-maxage=60,'), limit < 5000);
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+}
+console.log('PASS · Reintento BDNS, actualización parcial y recuperación de fuentes');

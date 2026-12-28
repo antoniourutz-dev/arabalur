@@ -4741,6 +4741,25 @@ function searchTopics() {
 }
 async function catalogView(el) {
   let snapshot = await getData('portal/catalog');
+  const backupDate = day(snapshot.date);
+  const sourceState = () => {
+    const status = snapshot.sources;
+    if (!status) return t('Actualización parcial', 'Eguneratze partziala');
+    return [
+      status.euskadi === 0
+        ? t('Euskadi sin conexión', 'Euskadi konexiorik gabe')
+        : status.euskadi === 1
+          ? t('Euskadi parcial', 'Euskadi partziala')
+          : 'Euskadi',
+      status.bdns === 0
+        ? t('BDNS sin conexión', 'BDNS konexiorik gabe')
+        : status.bdns === 500
+          ? t('BDNS reducida a 500 altas', 'BDNS azken 500 sarreretara mugatuta')
+          : 'BDNS',
+      t('Copia de respaldo', 'Babeskopia') + ' ' + backupDate,
+      t('Reintenta en un minuto', 'Saiatu berriro minutu batean'),
+    ].join(' · ');
+  };
   if (!el.isConnected) return;
   el.innerHTML = `<div class="fields"><label>${t('Programa, sector o palabra clave', 'Programa, sektorea edo gako-hitza')}<input id="grantQuery" type="search" placeholder="${t('Industria, contratación…', 'Industria, kontratazioa…')}"></label>${select('grantScope', t('Convocatorias', 'Deialdiak'), { live: t('En plazo según la fuente', 'Iturriaren arabera epean'), related: t('Afines a tu perfil', 'Zure profilari lotuak'), bdns: t('BDNS · registro reciente por verificar', 'BDNS · azken erregistroak egiaztatzeko'), all: t('Todas, incluido el histórico', 'Guztiak, historikoa barne') }, 'live', true)}</div><div class="actions"><button id="refreshCatalog" class="btn">${ic('refresh-cw')}${t('Actualizar datos', 'Datuak eguneratu')}</button><small id="asof"></small></div><p class="fine">${t('Primero se muestran coincidencias por palabras del perfil y luego por fecha. Una coincidencia no acredita que seas beneficiario. Añade las que quieras al proyecto para preparar un borrador y anotar sus fechas en tu calendario.', 'Lehenik profileko hitzekin bat datozenak eta gero dataren arabera. Bat etortzeak ez du onuradun zarenik ziurtatzen. Gehitu nahi dituzunak zirriborroa prestatu eta datak egutegian jasotzeko.')}</p><div id="grantNews" aria-live="polite"></div><div id="tracked"></div><div class="trim" id="grantHits"></div>`;
   const hits = $('#grantHits');
@@ -4776,7 +4795,7 @@ async function catalogView(el) {
       (failed
         ? t('Sin actualización. Se mantiene la copia', 'Eguneratu gabe. Kopia mantendu da')
         : snapshot.partial
-          ? t('Actualización parcial', 'Eguneratze partziala')
+          ? sourceState()
           : snapshot.items.some((x) => x.reported)
             ? 'Open Data Euskadi + BDNS'
             : 'Open Data Euskadi') +
@@ -4849,7 +4868,7 @@ async function catalogView(el) {
     const b = el.querySelector('#refreshCatalog');
     b.disabled = true;
     try {
-      const r = await fetch('/api/convocatorias', { signal: AbortSignal.timeout(10500) });
+      const r = await fetch('/api/convocatorias', { signal: AbortSignal.timeout(12700) });
       if (!r.ok) throw Error();
       const value = await r.json();
       if (!Array.isArray(value.items) || !value.items.length) throw Error();

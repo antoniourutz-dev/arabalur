@@ -64,12 +64,22 @@ function fromRegistry(raw) {
   return [...index.values()];
 }
 async function registry() {
-  const r = await fetch(
-    'https://www.infosubvenciones.es/bdnstrans/api/convocatorias/busqueda?page=0&pageSize=5000&order=fechaRecepcion&direccion=desc',
-    { signal: AbortSignal.timeout(8500) },
-  );
-  if (!r.ok) throw Error('BDNS status');
-  return fromRegistry(await r.json());
+  async function request(size, ms) {
+    const response = await fetch(
+      'https://www.infosubvenciones.es/bdnstrans/api/convocatorias/busqueda?page=0&pageSize=' +
+        size +
+        '&order=fechaRecepcion&direccion=desc',
+      { signal: AbortSignal.timeout(ms) },
+    );
+    if (!response.ok) throw Error('BDNS status');
+    return fromRegistry(await response.json());
+  }
+  // Retry with a smaller window on slow connections.
+  try {
+    return { rows: await request(5000, 6900), limit: 5000 };
+  } catch {
+    return { rows: await request(500, 2100), limit: 500 };
+  }
 }
 
 export { fromRegistry };
@@ -126,15 +136,28 @@ export default async function handler(req, res) {
     ),
   ]);
   const index = new Map();
-  for (const chunk of lists) for (const obj of chunk.value || []) index.set(obj.url, obj);
+  const bdns = lists[0].value;
+  const euskadi = lists.slice(1);
+  for (const chunk of [bdns?.rows, ...euskadi.map((x) => x.value)])
+    for (const item of chunk || []) index.set(item.url, item);
   if (!index.size) return res.status(503).json({ unavailable: true });
+  const sources = {
+    bdns: bdns?.limit || 0,
+    euskadi: euskadi.filter((x) => x.value?.length).length,
+  };
+  const partial = sources.bdns < 5000 || sources.euskadi < 2;
   res.setHeader(
     'Cache-Control',
-    'public, max-age=900, s-maxage=21600, stale-while-revalidate=86400',
+    partial
+      ? 'public, max-age=0, s-maxage=60, must-revalidate'
+      : 'public, max-age=900, s-maxage=21600, stale-while-revalidate=86400',
   );
-  res.status(200).json({
-    date: new Date().toISOString().slice(0, 10),
-    partial: lists.some((r) => !r.value?.length),
-    items: [...index.values()],
-  });
+  res
+    .status(200)
+    .json({
+      date: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date()),
+      partial,
+      sources,
+      items: [...index.values()],
+    });
 }
