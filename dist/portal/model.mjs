@@ -1,5 +1,19 @@
 const empty = {
   activity: 'any',
+  purpose: 'new',
+  homeRef: '',
+  funds: '',
+  existingService: '',
+  shortAssets: '',
+  shortLiabilities: '',
+  netAssets: '',
+  assets: '',
+  debt: '',
+  ebitda: '',
+  modelCode: '',
+  modelValues: '',
+  buildPrice: '',
+  yardPrice: '',
   kind: 'all',
   min: '',
   jobs: '',
@@ -84,7 +98,8 @@ function clean(raw = {}) {
         );
     } else if (typeof empty[key] === 'boolean') valid[key] = value === true;
     else if (typeof value === 'string' || Number.isFinite(value))
-      valid[key] = typeof value === 'string' ? value.slice(0, 120) : value;
+      valid[key] =
+        typeof value === 'string' ? value.slice(0, key === 'modelValues' ? 320 : 120) : value;
   }
   return valid;
 }

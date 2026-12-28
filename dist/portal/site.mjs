@@ -10,6 +10,7 @@ import {
 } from './model.mjs';
 import { seriesInfo, csv } from '../atlas/core.mjs';
 
+import { health, healthKeys, testFit, dimensions, propose, approach } from './planning.mjs';
 const $ = (q) => document.querySelector(q);
 const read = (k, fallback, local = false) => {
   try {
@@ -77,6 +78,9 @@ const mainLinks = {
 };
 const titles = {
   ...mainLinks,
+  entorno: t('Entorno y Catastro', 'Ingurunea eta katastroa'),
+  estudio: t('Implantación 3D', '3D kokapena'),
+  solvencia: t('Evaluar solvencia', 'Kaudimena aztertu'),
   proyecto: t('Mi proyecto', 'Nire proiektua'),
   ficha: t('Ficha del espacio', 'Espazioaren fitxa'),
   comparar: t('Comparar', 'Konparatu'),
@@ -180,6 +184,9 @@ const tick = (key, label) =>
 const fields = (...s) => `<div class="fields">${s.join('')}</div>`;
 const guide = t('Ejemplos de implantación', 'Kokapen-adibideak');
 const tools = () => [
+  ['#entorno', titles.entorno, 'map-pinned'],
+  ['#estudio', titles.estudio, 'box'],
+  ['#solvencia', titles.solvencia, 'scale'],
   [map(), t('Mapa de espacios', 'Espazioen mapa'), 'map'],
   [cases, guide, 'compass'],
   [atlas(), t('Atlas municipal', 'Udal-atlasa'), 'layers'],
@@ -204,6 +211,9 @@ const tools = () => [
 function header() {
   const active =
     {
+      estudio: 'espacios',
+      entorno: 'territorio',
+      solvencia: 'costes',
       ficha: 'espacios',
       comparar: 'espacios',
       guardados: 'espacios',
@@ -219,7 +229,12 @@ function header() {
   <div class="actions"><a href="#guardados" class="bookmark" aria-label="${titles.guardados} · ${marks.length}" title="${titles.guardados}">${ic('bookmark', 21)}${marks.length ? `<b>${marks.length}</b>` : ''}</a>
   <button class="language" data-action="lang" aria-label="${t('Euskara', 'Castellano')}">${lang.toUpperCase()} ${ic('chevron-down', 14)}</button>
   ${link('#proyecto', titles.proyecto, 'briefcase-business', 'btn dark')}<button id="toggle" aria-expanded="false" aria-controls="mobile" data-action="menu" aria-label="${t('Menú', 'Menua')}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div>
-  <div id="mobile" hidden>${Object.keys(mainLinks).map(item).join('')}${link('#bancos', titles.bancos, 'badge-euro', '')}${link('#guardados', titles.guardados + ' · ' + marks.length, 'bookmark', '')}${link(map(), t('Mapa', 'Mapa'), 'map', '')}</div>
+  <div id="mobile" hidden>${Object.keys(mainLinks).map(item).join('')}${tools()
+    .slice(0, 3)
+    .map(([h, l, i]) => link(h, l, i, ''))
+    .join(
+      '',
+    )}${link('#bancos', titles.bancos, 'badge-euro', '')}${link('#guardados', titles.guardados + ' · ' + marks.length, 'bookmark', '')}${link(map(), t('Mapa', 'Mapa'), 'map', '')}</div>
   <div id="language" hidden><a data-lang="es" href="?lang=es${esc(location.hash)}">Castellano</a><a data-lang="eu" href="?lang=eu${esc(location.hash)}">Euskara</a></div>`;
 }
 function footer() {
@@ -243,19 +258,22 @@ function home() {
   );
   return `<section class="hero"><div class="wrap"><div class="eyebrow">${t('Álava · País Vasco', 'Araba · Euskadi')}</div>
   <h1>${t('Instala tu empresa<br>en Álava', 'Kokatu zure enpresa<br>Araban')}</h1>
-  <p>${t('Encuentra el espacio adecuado, calcula la inversión y descubre cómo financiar tu proyecto.', 'Aurkitu espazio egokia, kalkulatu inbertsioa eta ikusi nola finantzatu zure proiektua.')}</p>
+  <p>${t('Para instalarte o ampliar, explora cada polígono, diseña tu nave en 3D y calcula cómo financiarla.', 'Ezartzeko edo handitzeko, arakatu industrialdeak, diseinatu pabiloia 3Dn eta kalkulatu nola finantzatu.')}</p>
   <div class="actions">${link('#proyecto', (brief ? t('Continuar mi proyecto', 'Nire proiektuarekin jarraitu') : t('Empezar mi proyecto', 'Nire proiektua hasi')) + arrow, '', 'btn bright')}${link(map(), t('Explorar el mapa', 'Mapa arakatu'), 'map', 'btn glass')}</div></div></section>
   <div class="wrap home"><h2>${t('¿Qué necesitas resolver?', 'Zer argitu nahi duzu?')}</h2>
-  <div class="grid4">
+  <div class="homeSteps">
   ${tile('#espacios', 'map-pin', t('Buscar un espacio', 'Espazio bat bilatu'), t('Compara parcelas, pabellones y oficinas.', 'Konparatu lursailak, pabiloiak eta bulegoak.'))}
-  ${tile('#territorio', 'building-2', t('Conocer la zona', 'Ingurunea ezagutu'), t('Población, empleo, empresas y accesos.', 'Biztanleak, enplegua, enpresak eta sarbideak.'), 'blue')}
+${tile('#entorno', 'map-pinned', titles.entorno, t('Consulta parcelas, empresas, autobuses y bidegorris.', 'Ikusi lursailak, enpresak, autobusak eta bidegorriak.'), 'blue')}
+${tile('#estudio', 'box', titles.estudio, t('Sitúa tu nave, el patio y las plazas de aparcamiento.', 'Kokatu pabiloia, patioa eta aparkalekuak.'), 'violet')}
   ${tile('#costes', 'calculator', t('Calcular costes', 'Kostuak kalkulatu'), t('Estima la inversión y los gastos a 10 años.', 'Kalkulatu 10 urteko inbertsioa eta gastuak.'), 'amber')}
-  ${tile('#bancos', 'badge-euro', t('Financiar mi proyecto', 'Proiektua finantzatu'), t('Compara préstamos, cuotas y ayudas.', 'Konparatu maileguak, kuotak eta laguntzak.'), 'violet')}</div>
+  ${tile('#bancos', 'badge-euro', t('Financiar mi proyecto', 'Proiektua finantzatu'), t('Compara préstamos, cuotas y ayudas.', 'Konparatu maileguak, kuotak eta laguntzak.'), 'violet')}
+${tile('#solvencia', 'scale', t('Antes de pedir crédito', 'Kreditua eskatu aurretik'), t('Evalúa tu solvencia y solicita tu calificación al banco.', 'Aztertu kaudimena eta eskatu kalifikazioa bankuari.'), 'blue')}</div>
   <div class="homeMore">
   <section><h2>${t('Encuentra un espacio en Álava', 'Aurkitu espazio bat Araban')}</h2>
   <form id="quick"><input id="quickQuery" aria-label="${t('Buscar', 'Bilatu')}" placeholder="${t('Municipio, polígono o referencia', 'Udalerria, industrialdea edo erreferentzia')}"><button class="btn dark">${ic('search')}${t('Buscar', 'Bilatu')}</button></form>
   <div class="numbers">${[0, 1, 2].map((k, i) => `<a href="#espacios" data-kind="${k}"><b>${rows.filter((a) => a.kind === k).length}</b>${[t('parcelas', 'lursail'), t('pabellones', 'pabiloi'), t('oficinas', 'bulego')][i]}</a>`).join('')}</div></section>
   <section class="check"><h2>${t('Antes de abrir', 'Ireki aurretik')}</h2>${[
+    ['#territorio', t('Población, empleo y futuro', 'Biztanleak, enplegua eta etorkizuna')],
     ['#tramites', t('Preparar los trámites y los plazos', 'Izapideak eta epeak prestatu')],
     ['#energia', t('Comprobar la conexión eléctrica', 'Konexio elektrikoa aztertu')],
     ['#ayudas', titles.ayudas],
@@ -295,12 +313,12 @@ function project() {
   return (
     info(t('Cuéntanos qué necesitas', 'Zer behar duzu?'), guideText, projectLink()) +
     `<div class="layout"><div>
-  ${panel(t('Tu actividad y el espacio', 'Jarduera eta espazioa'), fields(txt('title', t('Nombre del proyecto', 'Proiektuaren izena'), t('Opcional', 'Aukerakoa')), select('activity', t('Actividad', 'Jarduera'), projectTypes), typeField(), surface(), locationField(), field('jobs', t('Puestos de trabajo', 'Lanpostuak'), '', 1000000, 1)) + `<div class="actions cta">${link('#espacios', t('Ver espacios', 'Espazioak ikusi') + arrow, '', 'btn dark')}${link('#costes', t('Calcular inversión', 'Inbertsioa kalkulatu'), 'calculator')}</div>`, 'briefcase-business')}
-  ${foldout(t('Transporte, energía y agua', 'Garraioa, energia eta ura'), fields(select('node', t('Destino prioritario', 'Lehentasunezko helmuga'), nodes), field('maxKm', t('Radio máximo en línea recta', 'Gehieneko erradioa lerro zuzenean'), 'km'), field('demand', t('Potencia necesaria', 'Behar den potentzia'), 'kW'), field('usage', t('Electricidad anual', 'Urteko elektrizitatea'), 'kWh'), field('water', t('Agua anual', 'Urteko ura'), 'm³'), select('shifts', t('Turnos diarios', 'Eguneko txandak'), { 1: '1', 2: '2', 3: '3' })) + `<p>${t('Un radio de 0 km deja la búsqueda sin límite. La potencia es la máxima que necesitas a la vez.', '0 km-ko erradioak ez du mugarik ezartzen. Potentzia aldi berean behar duzun gehienekoa da.')}</p>`)}
+  ${panel(t('Tu actividad y el espacio', 'Jarduera eta espazioa'), fields(txt('title', t('Nombre del proyecto', 'Proiektuaren izena'), t('Opcional', 'Aukerakoa')), select('activity', t('Actividad', 'Jarduera'), projectTypes), select('purpose', t('Objetivo', 'Helburua'), { new: t('Nueva implantación', 'Kokapen berria'), expand: t('Ampliación de actividad', 'Jarduera handitzea') }), typeField(), surface(), locationField(), field('jobs', t('Puestos de trabajo', 'Lanpostuak'), '', 1000000, 1)) + `<div class="actions cta">${link('#espacios', t('Ver espacios', 'Espazioak ikusi') + arrow, '', 'btn dark')}${link('#costes', t('Calcular inversión', 'Inbertsioa kalkulatu'), 'calculator')}</div>`, 'briefcase-business')}
+  ${expansion()}${foldout(t('Transporte, energía y agua', 'Garraioa, energia eta ura'), fields(select('node', t('Destino prioritario', 'Lehentasunezko helmuga'), nodes), field('maxKm', t('Radio máximo en línea recta', 'Gehieneko erradioa lerro zuzenean'), 'km'), field('demand', t('Potencia necesaria', 'Behar den potentzia'), 'kW'), field('usage', t('Electricidad anual', 'Urteko elektrizitatea'), 'kWh'), field('water', t('Agua anual', 'Urteko ura'), 'm³'), select('shifts', t('Turnos diarios', 'Eguneko txandak'), { 1: '1', 2: '2', 3: '3' })) + `<p>${t('Un radio de 0 km deja la búsqueda sin límite. La potencia es la máxima que necesitas a la vez.', '0 km-ko erradioak ez du mugarik ezartzen. Potentzia aldi berean behar duzun gehienekoa da.')}</p>`)}
   ${foldout(t('Proceso, plantilla y apertura', 'Prozesua, langileak eta irekiera'), fields(txt('cnae', t('Código de actividad (CNAE)', 'Jarduera-kodea (EJSN)')), txt('target', t('Fecha de apertura deseada', 'Irekitzeko helburua'), '', 'date'), txt('process', t('Qué vas a fabricar o hacer', 'Zer ekoitzi edo egingo duzu')), txt('people', t('Perfiles profesionales', 'Lanbide-profilak'))) + processChoices())}
   ${foldout(t('Probar un ejemplo', 'Adibide bat probatu'), `<p>${t('Sustituye los datos de esta sesión tras pedirte confirmación. Las cifras económicas son ficticias.', 'Berretsi ondoren saio honetako datuak ordezten ditu. Zenbateko ekonomikoak asmatuak dira.')}</p><div class="actions">${['log', 'industry', 'food'].map((k) => btn('example:' + k, projectTypes[k])).join('')}</div>`)}
   </div><aside>
-  ${panel(t('Tu plan', 'Zure plana'), selectSite() + `<div id="briefSummary">${progress()}</div><div class="stack">${link('#bancos', titles.bancos, 'badge-euro')}${link('#tramites', titles.tramites, 'clipboard-check')}${projectLink()}</div>`, 'target')}
+  ${panel(t('Tu plan', 'Zure plana'), selectSite() + nearbyButtons(find(p.location)) + `<div id="briefSummary">${progress()}</div><div class="stack">${link('#bancos', titles.bancos, 'badge-euro')}${link('#tramites', titles.tramites, 'clipboard-check')}${projectLink()}</div>`, 'target')}
   ${panel(t('Guardar y recuperar', 'Gorde eta berreskuratu'), `<p>${t('El borrador dura lo que esta pestaña. Guarda una copia solo en un dispositivo privado. Quien use este navegador podrá verla.', 'Zirriborroa fitxa honetan mantentzen da. Gailu pribatu batean soilik gorde. Nabigatzaile hau erabiltzen duen edonork ikus dezake.')}</p><div class="actions">${btn('saveplan', t('Guardar copia', 'Kopia gorde'), 'save')}${btn('reset', t('Nuevo', 'Berria'), 'plus')}</div>${Array.isArray(local) ? local.map((entry, i) => `<div class="strip">${btn('load:' + i, esc(entry.label), '', 'quiet')}${btn('delete:' + i, t('Borrar', 'Ezabatu'), 'trash-2', 'quiet')}</div>`).join('') : ''}`, 'save')}
   </aside></div>`
   );
@@ -599,7 +617,13 @@ function matrix(a) {
     selectedQuote(a) ? date : ask,
     '#costes',
   );
-  add(t('Registro catastral', 'Katastroa'), a.checks?.cad?.map(([c]) => c).join(', '), 'C');
+  add(
+    t('Registro catastral', 'Katastroa'),
+    a.checks?.cad?.map(([c]) => c).join(', '),
+    'C',
+    'INSPIRE CP · 01/11/26',
+    nearLink(a.code),
+  );
   add(t('Código de planeamiento', 'Plangintza kodea'), land, 'C');
   add(
     t('Compatibilidad del uso', 'Erabileraren bateragarritasuna'),
@@ -758,7 +782,7 @@ function detail(a) {
       row(t('Cobertura de la ficha', 'Fitxaren estaldura'), coverage(m)) +
       `<div class="actions cta">${btn('choose:' + a.code, t('Usar en mi proyecto', 'Nire proiektuan erabili'), 'briefcase-business', 'btn dark')}${saveButton(a)}${compareButton(a)}</div>`,
   )}
-  ${panel(t('Accesos y rutas', 'Sarbideak eta ibilbideak'), `<p>${t('Distancia en línea recta. Abre la ruta para calcular el recorrido por carretera y comprueba restricciones de camiones.', 'Distantzia lerro zuzenean. Ireki ibilbidea errepideko distantzia kalkulatzeko eta egiaztatu kamioien mugak.')}</p>` + [2, 1, 0, 3, 4].map((n) => row(nodes[n], km(a.km[n]) + ' ' + (a.xy ? ext(way(a, n), t('Ruta', 'Ibilbidea')) : ''))).join(''), 'route')}
+  ${surroundings(a)}${panel(t('Accesos y rutas', 'Sarbideak eta ibilbideak'), `<p>${t('Distancia en línea recta. Abre la ruta para calcular el recorrido por carretera y comprueba restricciones de camiones.', 'Distantzia lerro zuzenean. Ireki ibilbidea errepideko distantzia kalkulatzeko eta egiaztatu kamioien mugak.')}</p>` + [2, 1, 0, 3, 4].map((n) => row(nodes[n], km(a.km[n]) + ' ' + (a.xy ? ext(way(a, n), t('Ruta', 'Ibilbidea')) : ''))).join(''), 'route')}
   </div><aside>${panel(t('Ubicación y contacto', 'Kokapena eta kontaktua'), `<div class="ortho big">${photo(a)}</div><p>${esc(a.seller)} · ${esc(a.code)}</p><div class="stack">${link(map({ ref: a.code }), t('Abrir ficha técnica y mapa', 'Fitxa teknikoa eta mapa ireki'), 'map')}${a.file ? ext(a.file, t('Documento comercial', 'Merkataritza-agiria')) : ''}${ext(a.source || src.geo, 'AAD · GeoAraba')}${link('#territorio/' + a.town, t('Conocer el municipio', 'Udalerria ezagutu'), 'building-2')}${link('#energia', titles.energia, 'zap')}</div>`)}
   ${panel(t('Presupuesto para esta opción', 'Aukera honen aurrekontua'), quote(a) + `<p>${t('Solo para tu simulación. Se suma al resto de partidas del proyecto en lugar del precio general.', 'Zure simulaziorako bakarrik. Proiektuaren gainerako partidei gehitzen zaie prezio orokorraren ordez.')}</p>` + btn('costsite:' + a.code, t('Calcular financiación', 'Finantzaketa kalkulatu'), 'calculator'))}</aside></div>` +
     panel(
@@ -789,7 +813,7 @@ function compare() {
       : '') +
     `<div class="grid4">${arr.map((a) => `<div class="panel">${link(slug(a), refName(a), '', 'out')}<p>${state(a)}</p><p>${reasonText(a)}</p>${quote(a)}<div class="stack">${compareButton(a)}</div></div>`).join('')}</div>` +
     (arr.length > 1
-      ? `<div id="comparecost">${compareCost(arr)}</div>${panel(t('Comparación detallada', 'Konparazio xehatua'), `<div id="matrices">${matrixTable(arr)}</div>`)}${link('mapa.html?lang=' + lang + arr.map((a) => '&compare=' + encodeURIComponent(a.code)).join(''), t('Comparador técnico', 'Konparatzaile teknikoa'), 'columns-2')}`
+      ? `<div id="commute"></div><div id="comparecost">${compareCost(arr)}</div>${panel(t('Comparación detallada', 'Konparazio xehatua'), `<div id="matrices">${matrixTable(arr)}</div>`)}${link('mapa.html?lang=' + lang + arr.map((a) => '&compare=' + encodeURIComponent(a.code)).join(''), t('Comparador técnico', 'Konparatzaile teknikoa'), 'columns-2')}`
       : '')
   );
 }
@@ -832,7 +856,7 @@ const errorLoan = () =>
 function financeTop(h, s) {
   return (
     info(h, s, projectLink()) +
-    `<nav class="tabs">${['costes', 'bancos', 'ayudas'].map((k) => link('#' + k, k === 'costes' ? t('Presupuesto', 'Aurrekontua') : titles[k], '', k === route ? 'on' : '')).join('')}</nav>` +
+    `<nav class="tabs">${['costes', 'bancos', 'solvencia', 'ayudas'].map((k) => link('#' + k, k === 'costes' ? t('Presupuesto', 'Aurrekontua') : titles[k], '', k === route ? 'on' : '')).join('')}</nav>` +
     briefNotice() +
     selectSite()
   );
@@ -965,6 +989,14 @@ function banks() {
       ),
     ) +
     note(bankCaution) +
+    '<div class="actions launch">' +
+    link(
+      '#solvencia',
+      t('Analizar mi capacidad de pago', 'Ordaintzeko gaitasuna aztertu'),
+      'scale',
+      'btn dark',
+    ) +
+    '</div>' +
     `<div class="mobileQuote" aria-live="polite">${instant()}</div><div class="layout"><div>` +
     panel(
       t('Dinero que necesitas', 'Behar duzun dirua'),
@@ -1586,6 +1618,7 @@ function sources() {
       link(cases, guide, 'compass'),
     ) +
     freshness() +
+    sourceBlock() +
     panel(
       t('Inventario industrial', 'Industria-inbentarioa'),
       `<p>${levels}</p>` +
@@ -1673,7 +1706,13 @@ function report() {
     briefNotice() +
     `<div class="layout equal"><div>${panel(
       t('Proyecto', 'Proiektua'),
-      row(t('Actividad', 'Jarduera'), projectTypes[p.activity] + ' · ' + esc(p.cnae)) +
+      row(
+        t('Objetivo', 'Helburua'),
+        p.purpose === 'expand'
+          ? t('Ampliación', 'Handitzea')
+          : t('Nueva implantación', 'Kokapen berria'),
+      ) +
+        row(t('Actividad', 'Jarduera'), projectTypes[p.activity] + ' · ' + esc(p.cnae)) +
         row(t('Proceso', 'Prozesua'), esc(p.process) || '—') +
         row(
           t('Espacio mínimo', 'Gutxieneko espazioa'),
@@ -1693,6 +1732,7 @@ function report() {
           : link('#espacios', t('Seleccionar ubicación', 'Aukeratu kokapena'), 'map-pin')) +
         progress(),
     )}
+ ${p.purpose === 'expand' && p.homeRef ? row(t('Sede de origen', 'Jatorrizko egoitza'), esc(p.homeRef)) : ''}
   ${panel(
     t('Partidas iniciales', 'Hasierako partidak'),
     Object.entries(costNames)
@@ -1706,11 +1746,13 @@ function report() {
       row(t('Ayuda', 'Laguntza'), esc(p.aidName) || '—') +
       row(expectedAid, money(b.expected) + ' · ' + t('año ', 'urtea ') + esc(p.receive)),
   )}</div><div>
-  ${costSummary()}${bankSummary()}</div></div>${horizons()}${bankCompare()}${panel(t('Plazos estimados', 'Aurreikusitako epeak'), eta())}${checklist()}${a ? panel(t('Ficha y fuentes', 'Fitxa eta iturriak'), matrixTable([a])) : ''}<p>${bankCaution}</p>` +
+  ${costSummary()}${bankSummary()}</div></div><div class="layout equal"><div>${surroundings(a)}${modelReport(a)}</div><div>${healthKeys.some((k) => p[k] !== '') ? diagnosis(true) : link('#solvencia', titles.solvencia, 'scale')}</div></div>${horizons()}${bankCompare()}${panel(t('Plazos estimados', 'Aurreikusitako epeak'), eta())}${checklist()}${a ? panel(t('Ficha y fuentes', 'Fitxa eta iturriak'), matrixTable([a])) : ''}<p>${bankCaution}</p>` +
     link('#fuentes', titles.fuentes, 'history')
   );
 }
 function routeChange(top = true) {
+  teardown();
+  teardown = () => {};
   const [key, encoding = ''] = location.hash.slice(1).split('/');
   if (key === 'espacios' && route === 'proyecto') {
     q = '';
@@ -1734,6 +1776,9 @@ function routeChange(top = true) {
   }
   const pages = {
     inicio: home,
+    entorno: around,
+    estudio: studio,
+    solvencia: solvency,
     proyecto: project,
     espacios: inventory,
     guardados: inventory,
@@ -1755,7 +1800,34 @@ function routeChange(top = true) {
   header();
   footer();
   $('#content').innerHTML =
-    route === 'inicio' ? home() : `<div class="wrap page">${pages[route]()}</div>`;
+    route === 'inicio'
+      ? home()
+      : `<div class="wrap page view-${route}">${trail()}${pages[route]()}</div>`;
+  const mount = (selector, fn) => {
+    const el = $(selector);
+    if (el)
+      fn(el).catch((e) => {
+        console.error(e);
+        if (el.isConnected) el.innerHTML = problem();
+      });
+  };
+  updateExpansion();
+  mount('#plant', mountStudio);
+  mount('#near', mountArea);
+  mount('#commute', transportComparison);
+  mount('#quickData', (box) => quickData(box, find(route === 'ficha' ? id : p.location)));
+  mount('#sketch', async (box) => {
+    const site = await geoLoad('plant/' + encodeURIComponent(p.modelCode));
+    const v = modelRead();
+    if (box.isConnected && v)
+      box.innerHTML = planSVG(
+        { ...site, lots: d.land[p.modelCode].lots },
+        v,
+        testFit(site, v),
+        { after: true, neighbours: true, cad: true },
+      );
+  });
+  $('.trail [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if ($('#list')) results();
   if (top) {
     $('#content').focus({ preventScroll: true });
@@ -1763,6 +1835,8 @@ function routeChange(top = true) {
   }
 }
 function redraw() {
+  updateExpansion();
+  if ($('#health')) $('#health').innerHTML = diagnosis();
   if ($('#list')) {
     page = 1;
     results();
@@ -1901,6 +1975,7 @@ function downloadSchedule() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function changePlan(next) {
+  store('draft3d', {});
   p = clean(next);
   q = '';
   page = 1;
@@ -1949,6 +2024,27 @@ async function actions(e) {
   }
   if (!key) return;
   switch (key) {
+    case 'copyrequest':
+      try {
+        await navigator.clipboard.writeText(bankRequest);
+        message(t('Solicitud copiada', 'Eskaera kopiatu da'));
+      } catch {
+        window.prompt(t('Copia este texto', 'Kopiatu testu hau'), bankRequest);
+      }
+      break;
+    case 'wipehealth':
+      verify(
+        t(
+          'Vaciar los datos de solvencia del borrador',
+          'Zirriborroko kaudimen-datuak garbitu',
+        ),
+        () => {
+          for (const k of healthKeys) p[k] = '';
+          persist();
+          routeChange(false);
+        },
+      );
+      break;
     case 'filters': {
       const open = $('.searchPanel').classList.toggle('expanded');
       el.setAttribute('aria-expanded', String(open));
@@ -2070,9 +2166,1028 @@ async function actions(e) {
       break;
   }
 }
+
+const healthLabels = {
+  funds: t(
+    'Caja anual disponible antes de pagar deudas',
+    'Zorrak ordaindu aurreko urteko kutxa erabilgarria',
+  ),
+  existingService: t('Cuotas anuales de deudas actuales', 'Egungo zorren urteko kuotak'),
+  shortAssets: t('Activo corriente', 'Aktibo korrontea'),
+  shortLiabilities: t('Pasivo corriente', 'Pasibo korrontea'),
+  netAssets: t('Patrimonio neto', 'Ondare garbia'),
+  assets: t('Activo total', 'Aktiboa guztira'),
+  debt: t('Deuda financiera pendiente', 'Ordaintzeko finantza-zorra'),
+  ebitda: t('EBITDA anual previsto', 'Aurreikusitako urteko EBITDA'),
+};
+const bankRequest = t(
+  'Solicito el documento Información Financiera-Pyme de mi empresa, incluida la calificación del riesgo y su explicación. Les ruego que me comuniquen previamente la documentación necesaria, el plazo y el coste, si procede.',
+  'Nire enpresaren ETEentzako Finantza Informazioa dokumentua eskatu nahi dut, arriskuaren kalifikazioa eta azalpena barne. Jakinaraz iezadazue aldez aurretik zer agiri behar diren, epea eta, halakorik bada, kostua.',
+);
+function solvency() {
+  const inp = (k) =>
+    field(
+      k,
+      healthLabels[k],
+      '€',
+      1e12,
+      'any',
+      ['funds', 'netAssets', 'ebitda'].includes(k) ? -1e12 : 0,
+    );
+  return (
+    financeTop(
+      t('Antes de pedir crédito', 'Kreditua eskatu aurretik'),
+      t(
+        'Comprueba si la empresa puede atender la nueva cuota y cómo solicitar la calificación de tu banco.',
+        'Egiaztatu enpresak kuota berria ordain dezakeen eta nola eskatu bankuaren kalifikazioa.',
+      ),
+    ) +
+    `<div class="layout"><div>${panel(t('Cómo conocer tu calificación bancaria', 'Nola jakin zure banku-kalifikazioa'), `<p>${t('Si eres pyme o autónomo, pide a tu entidad el documento Información Financiera-Pyme. Incluye la calificación de riesgo que te asigna y el historial de financiación. Revisa también en CIRBE los préstamos y avales declarados a tu nombre.', 'ETEa edo autonomoa bazara, eskatu bankuari Información Financiera-Pyme dokumentua. Erakundeak emandako arrisku-kalifikazioa eta finantzaketa-historia jasotzen ditu. Begiratu CIRBEn zure izenean aitortutako maileguak eta abalak ere.')}</p><div class="actions">${ext('https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/pymesautonomos/guia_textual/financiacion-a-pymes/', 'Información Financiera-Pyme')}${ext('https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/cirbe/', t('Pedir informe CIRBE', 'CIRBE txostena eskatu'))}</div>` + foldout(t('Texto para solicitarlo al banco', 'Bankuari eskatzeko testua'), `<p>${bankRequest}</p>` + btn('copyrequest', t('Copiar solicitud', 'Eskaera kopiatu'), 'copy')), 'badge-check')}
+    ${panel(t('1 · Préstamo del proyecto', '1 · Proiektuaren mailegua'), fields(field('ownLoan', t('Importe solicitado', 'Eskatutako kopurua'), '€'), select('plan', t('Oferta a analizar', 'Aztertzeko eskaintza'), { A: 'A', B: 'B' })) + `<p>${t('Si dejas el importe vacío, se calcula desde tu presupuesto. Ajusta el tipo, plazo y comisiones en', 'Zenbatekoa hutsik uzten baduzu, aurrekontutik kalkulatuko da. Doitu tasa, epea eta komisioak hemen')} ${link('#bancos', titles.bancos, '', 'out')}.</p>`)}
+    ${panel(t('2 · Un año normal de actividad', '2 · Jardueraren ohiko urte bat'), `<p>${t('Incluye el nuevo proyecto y el resto de la empresa. Descuenta de la caja impuestos, circulante e inversión de mantenimiento. Incluye capital e intereses en las cuotas actuales. Introduce 0 si no existen.', 'Sartu proiektu berria eta gainerako jarduera. Kendu kutxatik zergak, zirkulatzailea eta mantentze-inbertsioa. Sartu kapitala eta interesak egungo kuotetan. Idatzi 0 halakorik ez badago.')}</p>` + fields(inp('funds'), inp('existingService'), inp('ebitda'), inp('debt')) + `<p class="fine">${t('EBITDA es el resultado antes de intereses, impuestos y amortizaciones. La deuda pendiente debe excluir el préstamo solicitado.', 'EBITDA interesak, zergak eta amortizazioak kendu aurreko emaitza da. Ez sartu eskatutako mailegua ordaintzeko zorrean.')}</p>`)}
+    ${panel(t('3 · Último balance cerrado', '3 · Itxitako azken balantzea'), fields(...healthKeys.slice(2, 6).map(inp)) + `<p class="fine">${t('El cálculo se realiza en esta pestaña. Si guardas el proyecto, los importes se conservarán en este navegador.', 'Kalkulua fitxa honetan egiten da. Proiektua gordez gero, zenbatekoak nabigatzailean gordeko dira.')}</p>` + btn('wipehealth', t('Vaciar datos de empresa', 'Enpresaren datuak garbitu'), 'trash-2'))}
+    </div><aside><div id="health" aria-live="polite">${diagnosis()}</div></aside></div>`
+  );
+}
+function diagnosis(print = false) {
+  const r = health(p),
+    b = r.b,
+    ratio = (n) => (n == null ? '—' : fmt(n, 2) + ' ×');
+  const guidance = {
+    cash: t(
+      'Revisa el plazo o aporta más capital para reducir las cuotas.',
+      'Berrikusi epea edo handitu kapitala kuotak murrizteko.',
+    ),
+    current: t(
+      'Prepara una previsión mensual de cobros y pagos.',
+      'Prestatu hileko kobrantzen eta ordainketen aurreikuspena.',
+    ),
+    capital: t(
+      'Revisa los fondos propios con tu asesoría.',
+      'Aztertu funts propioak aholkularitzarekin.',
+    ),
+    debt: t(
+      'Justifica el resultado operativo y presenta un calendario de deuda.',
+      'Justifikatu ustiapen-emaitza eta aurkeztu zorraren egutegia.',
+    ),
+    gap:
+      t(
+        'Falta cubrir la inversión y los gastos de apertura.',
+        'Inbertsioa eta irekiera-gastuak estali behar dira.',
+      ) +
+      ' ' +
+      money(-b.balance),
+  };
+  const label = [
+    t('Margen favorable', 'Marjina ona'),
+    t('Revisar antes de solicitar', 'Berrikusi eskatu aurretik'),
+    t('Déficit o desequilibrio', 'Defizita edo desoreka'),
+  ][r.level];
+  return panel(
+    t('Evaluación orientativa', 'Gutxi gorabeherako ebaluazioa'),
+    row(bankLabel + ' ' + esc(p.plan), money(b.principal)) +
+      row(t('Nuevo pago anual', 'Urteko ordainketa berria'), money(b.service)) +
+      (!label
+        ? note(
+            !b.bank
+              ? t('Revisa las condiciones del préstamo.', 'Berrikusi maileguaren baldintzak.')
+              : !b.principal
+                ? t('Indica el préstamo que necesitas.', 'Adierazi behar duzun mailegua.')
+                : r.incomplete.length
+                  ? t('Faltan datos', 'Datuak falta dira') +
+                    ' · ' +
+                    r.incomplete.length +
+                    ' / 8'
+                  : t(
+                      'Comprueba que el activo sea positivo, el balance sea coherente y la deuda tenga cuotas.',
+                      'Egiaztatu aktiboa positiboa dela, balantzea koherentea dela eta zorrak kuotak dituela.',
+                    ),
+            !r.incomplete.length,
+          )
+        : `<div class="verdict v${r.level}"><strong>${label}</strong><small>${t('Tras pagar todas las cuotas quedarían', 'Kuota guztiak ordaindu ondoren geratuko lirateke')}</small><b>${money(+p.funds - r.service)} / ${t('año', 'urte')}</b></div>` +
+          row(t('Servicio total de deuda', 'Zorraren zerbitzu osoa'), money(r.service)) +
+          row(t('Cobertura de pagos', 'Ordainketen estaldura'), ratio(r.cover)) +
+          row(t('En escenario adverso', 'Egoera okerragoan'), ratio(r.stress)) +
+          row(
+            t('Liquidez corriente', 'Likidezia korrontea'),
+            r.liquid === null
+              ? t('Sin pasivo corriente', 'Pasibo korronterik gabe')
+              : ratio(r.liquid),
+          ) +
+          row(t('Patrimonio / activo', 'Ondarea / aktiboa'), fmt(100 * r.net, 1) + ' %') +
+          row(t('Deuda futura / EBITDA', 'Etorkizuneko zorra / EBITDA'), ratio(r.leverage)) +
+          (r.reasons.length
+            ? `<ul>${r.reasons.map((k) => `<li>${guidance[k]}</li>`).join('')}</ul>`
+            : `<p>${t('Prepara cuentas anuales, previsión de tesorería, presupuestos y garantías para la reunión.', 'Prestatu urteko kontuak, diruzaintzaren aurreikuspena, aurrekontuak eta bermeak bilerarako.')}</p>`)) +
+      `<p class="fine">${t('Simulación interna de ArabaLur. El banco valora también el historial, el sector y las garantías. Solo la entidad emite su calificación y decide la concesión.', 'ArabaLurren barne-simulazioa. Bankuak historia, sektorea eta bermeak ere aztertzen ditu. Erakundeak bakarrik ematen du bere kalifikazioa eta erabakitzen du mailegua onartzea.')}</p>` +
+      (print
+        ? link('#solvencia', titles.solvencia)
+        : foldout(
+            t('Qué se calcula', 'Zer kalkulatzen da'),
+            `<p>${t('Caja anual dividida entre cuotas actuales, doce cuotas ordinarias nuevas y gastos anuales. La prueba adversa resta el 20 % del valor absoluto de la caja y suma un punto al tipo nuevo.', 'Urteko kutxa zati egungo kuotak, hamabi kuota arrunt berri eta urteko gastuak. Proba kaltegarriak kutxaren balio absolutuaren % 20 kentzen du eta puntu bat gehitzen dio tasa berriari.')}</p><p>${t('Criterios propios, ilustrativos. Déficit si la cobertura es inferior a 1, el patrimonio no es positivo o falta financiación inicial. Revisar si la cobertura es inferior a 1,25 o cae por debajo de 1 en la prueba, el activo corriente no cubre el pasivo corriente, el patrimonio es inferior al 20 % del activo, el EBITDA no es positivo o la deuda supera 4 veces el EBITDA. Favorable si se superan todas las comprobaciones.', 'Adibideko irizpide propioak. Defizita, estaldura 1etik beherakoa bada, ondarea positiboa ez bada edo hasierako finantzaketa falta bada. Berrikusi estaldura 1,25etik edo proban 1etik beherakoa bada, aktibo korronteak pasibo korrontea estaltzen ez badu, ondarea aktiboaren % 20tik beherakoa bada, EBITDA positiboa ez bada edo zorra EBITDA halako 4 baino handiagoa bada. Gainerakoetan, marjina ona.')}</p>` +
+              ext(
+                'https://boe.es/buscar/act.php?id=BOE-A-2016-6606',
+                'Banco de España · Circular 6/2016',
+              ),
+          ) +
+          `<div class="actions">${link('#bancos', titles.bancos, 'badge-euro')}${projectLink()}</div>`),
+    'scale',
+  );
+}
+
+let teardown = () => {},
+  leafPromise;
+const files = new Map();
+function getData(key) {
+  if (!files.has(key))
+    files.set(
+      key,
+      fetch(key + '.json')
+        .then((r) => {
+          if (!r.ok) throw Error(key);
+          return r.json();
+        })
+        .catch((e) => {
+          files.delete(key);
+          throw e;
+        }),
+    );
+  return files.get(key);
+}
+const geoLoad = (key) => getData('portal/industrial/' + key);
+const nearLink = (k) => '#entorno/' + encodeURIComponent(k);
+const planLink = (k) => '#estudio/' + encodeURIComponent(k);
+const plots = () => rows.filter((r) => r.kind === 0 && r.thumb);
+const standard = () => plots().find((a) => a.code === 'GILJ21G18') || plots()[0];
+const shortRef = (k) => (k.length === 11 ? k.slice(1, 3) + k.slice(5) : k);
+const titleOf = (a) => a.title + ' · ' + a.ref;
+const met = (m) => (Number.isFinite(m) ? (m < 1000 ? fmt(m) + ' m' : km(m / 1000)) : missing);
+function trail() {
+  const a =
+    route === 'ficha'
+      ? find(id)
+      : ['estudio', 'entorno'].includes(route)
+        ? find(id) || find(p.location)
+        : find(p.location);
+  const near = a?.xy ? nearLink(a.code) : '#entorno';
+  const plant = a?.kind === 0 && a.thumb ? planLink(a.code) : '#estudio';
+  const links = [
+    ['proyecto', titles.proyecto],
+    ['espacios', titles.espacios],
+    ['entorno', t('Entorno', 'Ingurunea'), near],
+    ['estudio', t('Implantación 3D', '3D kokapena'), plant],
+    ['costes', t('Presupuesto', 'Aurrekontua')],
+    ['solvencia', t('Crédito', 'Kreditua')],
+    ['informe', titles.informe],
+  ];
+  const current =
+    {
+      ficha: 'espacios',
+      guardados: 'espacios',
+      comparar: 'espacios',
+      territorio: 'entorno',
+      bancos: 'solvencia',
+      ayudas: 'costes',
+    }[route] || route;
+  return `<nav class="trail" aria-label="${t('Pasos del proyecto', 'Proiektuaren urratsak')}">${links.map(([k, label, h], i) => `<a ${k === current ? 'aria-current="step"' : ''} href="${esc(h || '#' + k)}"><i>${i + 1}</i>${label}</a>`).join('')}</nav>`;
+}
+function nearbyButtons(a) {
+  if (!a?.xy) return '';
+  return `<div class="actions launch">${link(nearLink(a.code), t('Catastro, empresas y transporte', 'Katastroa, enpresak eta garraioa'), 'map-pinned')}${a.kind === 0 && a.thumb ? link(planLink(a.code), titles.estudio, 'box', 'btn dark') : ''}</div>`;
+}
+function around() {
+  return (
+    info(
+      t('¿Qué hay alrededor?', 'Zer dago inguruan?'),
+      t(
+        'Elige un polígono o un espacio para ver empresas, transporte y parcelas. También puedes buscar por referencia catastral.',
+        'Aukeratu industrialdea edo espazioa enpresak, garraioa eta lursailak ikusteko. Katastro-erreferentziaren bidez ere bila dezakezu.',
+      ),
+      projectLink(),
+    ) + `<div id="near" aria-busy="true">${waiting()}</div>`
+  );
+}
+const waiting = () =>
+  `<p role="status">${t('Cargando datos locales…', 'Tokiko datuak kargatzen…')}</p>`;
+const problem = () =>
+  note(
+    t(
+      'No se han podido leer los datos. Recarga la página para volver a intentarlo.',
+      'Ezin izan dira datuak irakurri. Kargatu berriro orria.',
+    ),
+    true,
+  );
+const cadPortal = 'https://web.araba.eus/es/hacienda/catastro';
+function renderParcel(r, rec) {
+  if (!rec)
+    return note(
+      esc(r) +
+        ' · ' +
+        t(
+          'No aparece en este corte. Verifica si ha cambiado la referencia.',
+          'Ez da ageri bertsio honetan. Egiaztatu erreferentzia aldatu den.',
+        ),
+      true,
+    );
+  const [sqm, x, y, buildings = []] = rec;
+  const types = {
+    industrial: t('Industrial', 'Industria'),
+    trade: t('Comercio', 'Merkataritza'),
+    office: t('Oficina', 'Bulegoa'),
+    residential: t('Vivienda', 'Etxebizitza'),
+    publicServices: t('Servicios públicos', 'Zerbitzu publikoak'),
+    ancillary: t('Auxiliar', 'Osagarria'),
+    agriculture: t('Agrícola', 'Nekazaritza'),
+  };
+  const muni = +r.slice(0, 2),
+    zone = +r.slice(2, 4),
+    parcel = +r.slice(4);
+  return (
+    `<div class="cadresult"><h3>${esc(r)} · ${fmt(sqm, 2)} m²</h3><p>${t('Municipio', 'Udalerria')} ${esc(places['010' + r.slice(0, 2)] || muni)} · ${t('Polígono', 'Poligonoa')} ${zone} · ${t('Parcela', 'Lursaila')} ${parcel}</p><small>ETRS89 / UTM 30N · ${x}, ${y}</small>` +
+    (buildings.length
+      ? foldout(
+          fmt(buildings.length) + ' · ' + t('Edificios vinculados', 'Lotutako eraikinak'),
+          buildings
+            .map(([suffix, year, height, floors, use, units, dwellings]) => {
+              const sub = suffix[1] || '',
+                n = Number(suffix.slice(2));
+              const url =
+                'https://catastroalava.tracasa.es/ref_catastral/unidades.aspx?C=' +
+                muni +
+                '&PO=' +
+                zone +
+                '&PA=' +
+                parcel +
+                (sub === '0' ? '' : '&S=' + encodeURIComponent(sub)) +
+                '&E=' +
+                n;
+              return `<div class="parcel-line">${ext(url, r + suffix)} · ${esc(types[use] || missing)} · ${esc(year || pending)}<br>${height ? fmt(height, 1) + ' m ' + t('estimados', 'gutxi gorabehera') : missing} · ${floors || '—'} ${t('plantas', 'solairu')} · ${units} ${t('unidades', 'unitate')} · ${dwellings} ${t('viviendas', 'etxebizitza')}</div>`;
+            })
+            .join(''),
+          buildings.length < 3,
+        )
+      : `<p>${t('Sin edificio vinculado en la descarga. Confirma la situación física.', 'Deskargan ez dago eraikin loturik. Egiaztatu egoera fisikoa.')}</p>`) +
+    `</div>`
+  );
+}
+function sourceBlock() {
+  return foldout(
+    t('Fuentes, fechas y límites', 'Iturriak, datak eta mugak'),
+    `<p>${ext('https://geo.araba.eus/es/servicios-web', 'GeoAraba · INSPIRE CP / BU')} · 01/11/2026 · ${t('Parcelas y edificios sin titularidad ni valor protegido. Las referencias se cruzan geométricamente con el inventario y pueden haber cambiado.', 'Lursailak eta eraikinak, titulartasunik eta balio babesturik gabe. Erreferentziak geometrikoki gurutzatu dira inbentarioarekin eta aldatu ahal izan dira.')}</p><p>${ext('https://opendata.euskadi.eus/transport/moveuskadi/data-index-gtfs.json', 'Moveuskadi · GTFS')} · 28/12/2026 · TUVISA, ÁlavaBus, La Unión, Bizkaibus, Euskotren, Renfe. ${ext('https://www.vitoria-gasteiz.org/arcgis/rest/services/internet/10_u15grupo06/MapServer/11', 'Vitoria-Gasteiz · Bidegorriak')} · 28/12/2026 · APTO.</p><p>${ext('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors · ODbL 1.0')} · ${t('Empresas', 'Enpresak')} 19/12/2026 · ${t('Vías y bicicleta', 'Bideak eta bizikleta')} 27/12/2026. ${ext('https://download.geofabrik.de/europe/spain/pais-vasco.html', 'Geofabrik')} · ${link('atlas/osm.json', 'OSM · JSON', '', 'out')} · ${link('portal/industrial/access.json', 'GTFS + OSM · JSON', '', 'out')} · IGN / PNOA.</p>`,
+  );
+}
+async function mountArea(root) {
+  const [data, osm, times] = await Promise.all([
+    geoLoad('access'),
+    getData('atlas/osm'),
+    getData('portal/shifts'),
+  ]);
+  if (!root.isConnected) return;
+  const parks = d.data.parks;
+  const key = Object.hasOwn(data.sites, id)
+    ? id
+    : Object.hasOwn(data.sites, p.location)
+      ? p.location
+      : standard().code;
+  const site = data.sites[key],
+    park = parks.find((o) => o.id === site.park),
+    a = find(key),
+    spot = site.xy;
+  const same = rows.filter((b) => data.sites[b.code]?.park === park.id);
+  const firms = osm.sites
+    .filter((o) => o.park === park.id)
+    .sort((a, b) => distance(spot, [a.x, a.y]) - distance(spot, [b.x, b.y]));
+  const [dist, name, src, bx, by] = site.bike;
+  const source =
+    src === 'VG' ? 'Vitoria-Gasteiz' : ext('https://www.openstreetmap.org/way/' + src, 'OSM');
+  const stops = site.bus.map(([k, m]) => [k, m, ...data.stops[k]]);
+  const routeTo = (x, y, bike = false) =>
+    ext(
+      `https://www.google.com/maps/dir/?api=1&origin=${y},${x}&destination=${spot[1]},${spot[0]}&travelmode=${bike ? 'bicycling' : 'walking'}`,
+      bike ? t('Ruta en bici', 'Bizikletaz') : t('A pie', 'Oinez'),
+    );
+  const pretty = (m) =>
+    String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const showStops = () =>
+    stops
+      .map(([k, m, label, agency, mode, lines, x, y], i) => {
+        const service = lines
+          .map((l) => {
+            const ts = times[k]?.[l] || [];
+            return `<div class="parcel-line"><b>${esc(l)}</b><br>${ts.length ? `${pretty(ts[0])} – ${pretty(ts.at(-1))} · ${ts.length} ${t('pasos', 'igarotze')}` : t('Sin pasos registrados ese día', 'Egun horretan igarotzerik ez')}</div>`;
+          })
+          .join('');
+        return foldout(
+          `${met(m)} · ${esc(agency)} · ${esc(label)}`,
+          service +
+            `<div class="actions">${routeTo(x, y)}<button class="quiet" data-go="${x},${y}">${t('Ver parada', 'Geltokia ikusi')}</button></div>`,
+          i === 0,
+        );
+      })
+      .join('') || missing;
+  const refs = a?.checks?.cad || [];
+  const parkChoices = Object.fromEntries(
+    [...parks]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((p) => ['p' + p.id, p.name + ' · ' + (places[p.code] || p.code)]),
+  );
+  const siteChoices = Object.fromEntries([
+    ['p' + park.id, t('Todo el polígono', 'Industrialde osoa')],
+    ...same.map((o) => [o.code, types[o.kind] + ' · ' + o.ref]),
+  ]);
+  const role = a ? refName(a) : esc(park.name);
+  root.innerHTML =
+    `<div class="pickers">${select('parkChoice', t('Polígono industrial', 'Industrialdea'), parkChoices, 'p' + park.id, true)}${select('unitChoice', t('Ubicación', 'Kokapena'), siteChoices, key, true)}<div class="actions">${a ? link(slug(a), titles.ficha, 'land-plot') : link('#territorio/' + park.code, titles.territorio, 'building-2')}${a?.kind === 0 ? link(planLink(a.code), titles.estudio, 'box', 'btn dark') : ''}</div></div>
+    ${!id && p.location !== key ? note(t('Ejemplo en Júndiz. Cambia la ubicación arriba para explorar otra zona.', 'Jundizko adibidea. Aldatu goiko kokapena beste eremu bat aztertzeko.')) : ''}
+    <div class="nearStats"><div><small>${a ? t('Espacio', 'Espazioa') : t('Polígono', 'Industrialdea')}</small><strong>${role}</strong></div><div><small>${t('Autobús más próximo', 'Autobusik hurbilena')}</small><strong>${met(stops.find((s) => s[4] === '3')?.[1])}</strong></div><div><small>${t('Vía ciclista', 'Bizikleta-bidea')}</small><strong>${met(dist)}</strong></div><div><small>${park.companies != null ? t('Empresas · GeoAraba', 'Enpresak · GeoAraba') : t('Puntos de actividad · OSM', 'Jarduera-puntuak · OSM')}</small><strong>${park.companies ?? (firms.length || '—')}</strong></div></div>
+    <div class="layout district"><div><div id="industryMap" aria-label="${t('Mapa del entorno', 'Ingurunearen mapa')}"></div><div class="legend"><span>● ${t('Ubicación', 'Kokapena')}</span><span>● ${t('Transporte', 'Garraioa')}</span><span>━ ${t('Bidegorri o vía ciclista', 'Bidegorria edo bizikleta-bidea')}</span><span>● ${t('Actividad', 'Jarduera')}</span></div>
+    ${panel(t('Empresas y servicios', 'Enpresak eta zerbitzuak'), `<p>${esc(park.name)} · ${park.jobs ?? '—'} ${t('empleos', 'lanpostu')} · ${park.occupancy != null ? park.occupancy + ' % ' + t('ocupación', 'okupazioa') : pending}</p><p class="fine">${t('Los puntos de OpenStreetMap incluyen servicios y establecimientos. Son una muestra, pueden faltar empresas o haber cambiado. El total de GeoAraba procede de otra fuente.', 'OpenStreetMapeko puntuek zerbitzuak eta saltokiak ere jasotzen dituzte. Lagina da eta enpresak falta edo aldatu ahal izan dira. GeoArabaren kopuruak beste iturri bat du.')}</p><label>${t('Buscar en los 99 polígonos', 'Bilatu 99 industrialdeetan')}<input type="search" id="companyQuery" placeholder="${t('Nombre de empresa', 'Enpresaren izena')}"></label><div id="companyList" class="trim"></div>`, 'factory')}
+    ${panel(t('Catastro de Álava', 'Arabako Katastroa'), `<p>${fmt(data.parcels)} ${t('parcelas', 'lursail')} · ${fmt(data.buildings)} ${t('edificios enlazados', 'eraikin lotuta')} · 01/11/2026</p>${refs.length ? `<p class="fine">${t('El porcentaje indica qué parte del espacio anunciado se superpone con cada parcela. Las áreas de Catastro corresponden a fincas completas.', 'Ehunekoak iragarritako espazioaren zer zati dagoen lursail bakoitzean adierazten du. Katastroko azalerak finka osoenak dira.')}</p><div id="linkedRefs">${waiting()}</div>` : ''}<form id="lookup"><label>${t('Referencia de parcela de 8 u 11 cifras', '8 edo 11 zifrako lursailaren erreferentzia')}<input id="refSearch" placeholder="59070135" inputmode="numeric" maxlength="18" required></label><button class="btn dark">${t('Consultar', 'Kontsultatu')}</button></form><div id="refResult" aria-live="polite"></div>${ext(cadPortal, t('Sede del Catastro foral', 'Foru Katastroaren egoitza'))}`, 'land-plot')}
+    </div><aside>${panel(t('Llegar en bicicleta', 'Bizikletaz iritsi'), `<b>${met(dist)} · ${esc(name) || t('Tramo más cercano', 'Tarterik hurbilena')}</b><p>${source} · ${routeTo(bx, by, true)}</p><p class="fine">${t('Tramo más cercano en línea recta. Puede haber cruces o interrupciones. El mapa muestra vías en un radio de 1,6 km.', 'Hurbileneko tartea lerro zuzenean. Bidegurutzeak edo etenak egon daitezke. Mapak 1,6 km-ko erradioko bideak erakusten ditu.')}</p>`, 'route')}
+    ${panel(t('Autobús, tranvía y tren', 'Autobusa, tranbia eta trena'), `<p class="fine">${t('Distancia en línea recta desde el punto marcado. Hasta ocho paradas de bus y tres por modo ferroviario. Primer y último paso programado el lunes 28/12/2026, agrupados por línea sin distinguir sentidos. Comprueba el horario de tu turno y el recorrido real.', 'Distantzia lerro zuzenean markatutako puntutik. Gehienez zortzi autobus-geltoki eta hiru trenbide mota bakoitzeko. 2026/12/28 asteleheneko lehen eta azken igarotzeak, lineaka, noranzkoak bereizi gabe. Egiaztatu txandako ordutegia eta benetako bidea.')}</p>${ext('https://www.moveuskadi.euskadi.eus/', t('Comprobar viaje y horarios', 'Bidaia eta ordutegiak egiaztatu'))}<div class="stops">${showStops()}</div>`, 'train-front')}
+    ${panel(t('Más sobre esta zona', 'Zonari buruz gehiago'), `<div class="stack">${link('#territorio/' + park.code, t('Municipio y empleo', 'Udalerria eta enplegua'), 'building-2')}${link(atlas('firms', park.code), t('Sectores económicos', 'Sektore ekonomikoak'), 'factory')}${link(map({ park: park.name }), t('Mapa técnico', 'Mapa teknikoa'), 'map')}${a ? btn('choose:' + key, t('Usar en mi proyecto', 'Nire proiektuan erabili'), 'briefcase-business') : ''}</div>`)}
+    </aside></div>` + sourceBlock();
+  root.removeAttribute('aria-busy');
+  for (const sel of ['#parkChoice', '#unitChoice'])
+    $(sel).onchange = (e) => (location.hash = nearLink(e.target.value));
+  const showCompanies = () => {
+    const q = fold($('#companyQuery').value);
+    const list = q ? osm.sites.filter((o) => fold(o.name).includes(q)) : firms;
+    $('#companyList').innerHTML =
+      `<p class="fine">${list.length} · ${q ? t('En toda Álava', 'Araba osoan') : esc(park.name)}</p>` +
+      (list
+        .map(
+          (o) =>
+            `<div class="firm">${ext('https://www.openstreetmap.org/' + o.osm, o.name)}${o.park === park.id ? `<button class="quiet" data-go="${o.x},${o.y}">${ic('map-pin', 15)} ${met(1000 * distance(spot, [o.x, o.y]))}</button>` : link(nearLink('p' + o.park), esc(parks.find((p) => p.id === o.park)?.name), 'map-pin', 'out')}</div>`,
+        )
+        .join('') ||
+        `<p>${t('Sin nombres verificados en esta muestra.', 'Lagin honetan ez dago egiaztatutako izenik.')}</p>`);
+  };
+  $('#companyQuery').oninput = showCompanies;
+  showCompanies();
+  async function lookup(ref) {
+    const k = shortRef(ref);
+    if (
+      !/^\d{8}$/.test(k) ||
+      (ref.length === 11 && !/^0\d{2}00\d{6}$/.test(ref)) ||
+      !validDistricts.includes(k.slice(0, 2))
+    )
+      return note(
+        t(
+          'Comprueba la referencia o consulta la sede foral.',
+          'Egiaztatu erreferentzia edo kontsultatu foru egoitza.',
+        ),
+        true,
+      );
+    const db = await geoLoad('cad/' + k.slice(0, 2));
+    return renderParcel(k, db[k]);
+  }
+  $('#lookup').onsubmit = async (e) => {
+    e.preventDefault();
+    const out = $('#refResult');
+    out.innerHTML = await lookup($('#refSearch').value.replace(/[-\s/]/g, '')).catch(problem);
+  };
+  const target = $('#linkedRefs');
+  if (target)
+    Promise.all(
+      refs.map(async ([r, pct]) => `<b>${fmt(pct, 1)} % · ${esc(r)}</b>` + (await lookup(r))),
+    )
+      .then((values) => (target.innerHTML = values.join('')))
+      .catch(() => (target.innerHTML = problem()));
+  const container = $('#industryMap');
+  try {
+    await localMap(container, site, stops, firms, data, a);
+  } catch {
+    container.innerHTML = problem();
+  }
+}
+
+const validDistricts = [
+  '01',
+  '02',
+  '03',
+  '04',
+  '06',
+  '08',
+  '09',
+  '10',
+  '11',
+  '13',
+  '14',
+  '16',
+  '17',
+  '18',
+  '19',
+  '20',
+  '21',
+  '22',
+  '23',
+  '26',
+  '27',
+  '28',
+  '30',
+  '31',
+  '32',
+  '33',
+  '34',
+  '35',
+  '36',
+  '37',
+  '39',
+  '41',
+  '42',
+  '43',
+  '44',
+  '46',
+  '47',
+  '49',
+  '51',
+  '52',
+  '53',
+  '54',
+  '55',
+  '56',
+  '57',
+  '58',
+  '59',
+  '60',
+  '61',
+  '62',
+  '63',
+  '64',
+  '65',
+];
+
+async function localMap(container, site, stops, firms, data, a) {
+  if (!leafPromise)
+    leafPromise = new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/leaflet.js';
+      s.onload = ok;
+      s.onerror = fail;
+      document.head.append(s);
+    });
+  const [, areas, cad] = await Promise.all([
+    leafPromise,
+    getData('geo/parks'),
+    getData('geo/cad'),
+  ]);
+  if (!container.isConnected) return;
+  const L = window.L,
+    latlon = ([x, y]) => [y, x],
+    here = latlon(site.xy);
+  const m = L.map(container, {
+    preferCanvas: true,
+    zoomAnimation: false,
+    fadeAnimation: false,
+    scrollWheelZoom: false,
+    minZoom: 11,
+    maxZoom: 19,
+  }).setView(here, 15);
+  teardown = () => m.remove();
+  m.attributionControl.setPrefix(false);
+  m.attributionControl.addAttribution('IGN · GeoAraba · Moveuskadi · © OpenStreetMap');
+  const layers = [L.layerGroup(), L.layerGroup(), L.layerGroup(), L.layerGroup()];
+  const [parcel, bike, stop, firm] = layers;
+  for (const f of cad.features) {
+    const xy = f.geometry.coordinates.flat(Infinity).slice(0, 2);
+    if (distance(xy, site.xy) > 2.8) continue;
+    const ref = f.properties.ref;
+    if (['05900070117', '05900070118'].includes(ref)) continue;
+    L.geoJSON(f, { style: { weight: 0.9, color: '#718a88', fillOpacity: 0.05 } })
+      .bindTooltip(esc(ref))
+      .on('click', () => {
+        $('#refSearch').value = ref;
+        $('#lookup').requestSubmit();
+        $('#lookup').scrollIntoView({ block: 'center' });
+      })
+      .addTo(parcel);
+  }
+  if (a) {
+    const [thumbId, cx, cy] = d.thumb[a.code];
+    const back = (x, y) => [
+      (180 / Math.PI) * Math.atan(Math.sinh(y / 6378137)),
+      ((x / 6378137) * 180) / Math.PI,
+    ];
+    const factor = Math.cos((back(cx, cy)[0] * Math.PI) / 180);
+    for (const [ref, rings] of d.land[a.code].lots)
+      L.polygon(
+        rings.map((r) => r.map(([x, y]) => back(cx + x / factor, cy - y / factor))),
+        { weight: 2, color: '#bd7a02', fillOpacity: 0.08 },
+      )
+        .bindTooltip(ref)
+        .on('click', () => {
+          $('#refSearch').value = ref;
+          $('#lookup').requestSubmit();
+          $('#lookup').scrollIntoView({ block: 'center' });
+        })
+        .addTo(parcel);
+  }
+  const bg = L.tileLayer(
+    'https://www.ign.es/wmts/ign-base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNBaseTodo&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&FORMAT=image/png&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}',
+    { opacity: 0.79, maxZoom: 19 },
+  );
+  bg.addTo(m);
+  L.geoJSON(
+    areas.features.find((x) => x.properties.OBJECTID === site.park),
+    {
+      style: { weight: 2, color: '#237365', fillOpacity: 0.07, dashArray: '6,4' },
+      interactive: false,
+    },
+  ).addTo(m);
+  if (a)
+    L.geoJSON(
+      d.listings.mapped.find((f) => f.properties.CODIGO_INTERNO === a.code),
+      { style: { color: '#005545', weight: 2, fillOpacity: 0.4 }, interactive: false },
+    ).addTo(m);
+  for (const ix of site.lines) {
+    const [source, line] = data.paths[ix];
+    L.polyline(line.map(latlon), { color: '#129348', opacity: 0.86, weight: 4 })
+      .bindTooltip(
+        source === 'VG'
+          ? 'Vitoria-Gasteiz · Bidegorriak'
+          : 'OSM · ' + t('Vía ciclista', 'Bizikleta-bidea'),
+      )
+      .addTo(bike);
+  }
+  function marker(xy, label, group, color, rad = 6) {
+    return L.circleMarker(latlon(xy), {
+      fillColor: color,
+      radius: rad,
+      fillOpacity: 1,
+      weight: 2,
+      color: '#fff',
+    })
+      .bindTooltip(esc(label))
+      .bindPopup(esc(label))
+      .addTo(group);
+  }
+  const pins = new Map();
+  for (const [, dist, name, agency, mode, lines, x, y] of stops)
+    pins.set(
+      x + ',' + y,
+      marker(
+        [x, y],
+        name + ' · ' + agency + ' · ' + lines.join(' / ') + ' · ' + met(dist),
+        stop,
+        '#1365be',
+      ),
+    );
+  for (const o of firms)
+    pins.set(o.x + ',' + o.y, marker([o.x, o.y], o.name, firm, '#a24e0b'));
+  layers.forEach((l) => l.addTo(m));
+  L.control
+    .layers(
+      {},
+      {
+        [t('Catastro local', 'Tokiko katastroa')]: parcel,
+        [t('Vías ciclistas', 'Bizikleta-bideak')]: bike,
+        [t('Transporte', 'Garraioa')]: stop,
+        [t('Empresas', 'Enpresak')]: firm,
+      },
+    )
+    .addTo(m);
+  marker(
+    site.xy,
+    a ? titleOf(a) : t('Referencia del polígono', 'Industrialdearen erreferentzia'),
+    m,
+    '#072e26',
+    9,
+  );
+  const first = stops.find((s) => s[4] === '3');
+  if (first && first[1] < 1900)
+    m.fitBounds([here, [first[7], first[6]]], {
+      padding: [52, 52],
+      animate: false,
+      maxZoom: 16,
+    });
+  $('#near').addEventListener('click', (e) => {
+    const key = e.target.closest('[data-go]')?.dataset.go;
+    if (!key) return;
+    const pin = pins.get(key);
+    if (pin) {
+      if (!m.hasLayer(pin)) pin.addTo(m);
+      m.setView(pin.getLatLng(), 17, { animate: false });
+      pin.openPopup();
+    }
+    container.scrollIntoView({ block: 'center' });
+  });
+}
+async function quickData(box, a) {
+  if (!a?.xy) return;
+  const [data, osm] = await Promise.all([geoLoad('access'), getData('atlas/osm')]);
+  if (!box.isConnected) return;
+  const site = data.sites[a.code],
+    near = site.bus.find(([k]) => data.stops[k][2] === '3'),
+    bus = near && data.stops[near[0]];
+  const names = osm.sites
+    .filter((o) => o.park === site.park)
+    .sort((a, b) => distance(site.xy, [a.x, a.y]) - distance(site.xy, [b.x, b.y]))
+    .slice(0, 4);
+  box.innerHTML =
+    row(
+      t('Ref. catastral', 'Katastro-erref.'),
+      a.checks?.cad?.map(([r]) => shortRef(r)).join(' · ') || missing,
+    ) +
+    row(
+      t('Bus más próximo', 'Autobusik hurbilena'),
+      near ? esc(bus[0]) + ' · ' + met(near[1]) : missing,
+    ) +
+    (near ? row(esc(bus[1]), esc(bus[3].join(' · '))) : '') +
+    row(t('Vía ciclista', 'Bizikleta-bidea'), esc(site.bike[1]) + ' ' + met(site.bike[0])) +
+    (names.length
+      ? row(
+          t('Muestra del polígono', 'Industrialdeko lagina'),
+          names.map((o) => esc(o.name)).join(' · '),
+        )
+      : '') +
+    `<p class="fine">${t('En línea recta', 'Lerro zuzenean')} · GeoAraba · Moveuskadi 28/12/2026 · VG · © OpenStreetMap</p>`;
+}
+function surroundings(a) {
+  return a?.xy
+    ? panel(
+        t('Entorno del espacio', 'Espazioaren ingurunea'),
+        `<div id="quickData">${waiting()}</div>` + nearbyButtons(a),
+        'map-pinned',
+      )
+    : '';
+}
+
+function studio() {
+  const a =
+    plots().find((a) => a.code === (id || p.location || read('draft3d', {})?.id)) ||
+    plots().find((a) => a.code === p.modelCode) ||
+    standard();
+  return (
+    info(
+      t('Diseña tu implantación', 'Diseinatu zure kokapena'),
+      t(
+        'Ajusta la nave y los exteriores sobre la parcela. Gira la escena con el ratón o con un dedo.',
+        'Doitu pabiloia eta kanpoaldea lursailaren gainean. Biratu eszena saguarekin edo hatz batekin.',
+      ),
+      projectLink(),
+    ) +
+    `<div class="pickers studioPicker">${select(
+      'plotChoice',
+      t('Parcela de trabajo', 'Laneko lursaila'),
+      Object.fromEntries(
+        plots()
+          .sort((a, b) => a.title.localeCompare(b.title))
+          .map((a) => [a.code, titleOf(a) + ' · ' + size(a)]),
+      ),
+      a.code,
+      true,
+    )}<div class="actions">${link(slug(a), titles.ficha, 'land-plot')}${link(nearLink(a.code), titles.entorno, 'map-pinned')}</div></div>` +
+    (p.location && p.location !== a.code
+      ? note(
+          t(
+            'Estás probando otra ubicación. Tu proyecto conserva la anterior hasta que guardes esta propuesta.',
+            'Beste kokapen bat probatzen ari zara. Aurrekoak bere horretan dirau proposamen hau gorde arte.',
+          ),
+        )
+      : '') +
+    (reasonText(a) ? note(reasonText(a), true) : '') +
+    `<div id="plant" data-code="${esc(a.code)}">${waiting()}</div>`
+  );
+}
+const fitText = (state) =>
+  ({
+    ok: t('Dentro del perímetro anunciado', 'Iragarritako perimetroaren barruan'),
+    outside: t('La propuesta rebasa el límite', 'Proposamenak muga gainditzen du'),
+    collision: t(
+      'Solape con un edificio catastral',
+      'Katastroko eraikin batekin gainjartzen da',
+    ),
+  })[state];
+const sliders = {
+  w: [t('Ancho', 'Zabalera'), 5, 1],
+  d: [t('Fondo', 'Sakonera'), 5, 1],
+  h: [t('Altura', 'Altuera'), 4, 1, 45],
+  yard: [t('Patio frontal', 'Aurreko patioa'), 3, 1, 100],
+  margin: [t('Franja libre', 'Eremu librea'), 0, 0.5, 40],
+  angle: [t('Giro', 'Biraketa'), 0, 1, 359],
+  x: [t('Este / oeste', 'Ekialdea / mendebaldea'), null, 0.1],
+  y: [t('Sur / norte', 'Hegoa / iparra'), null, 0.1],
+};
+function modelRead() {
+  try {
+    const data = JSON.parse(p.modelValues);
+    return data &&
+      Object.keys(sliders).every((k) => Number.isFinite(data[k]) && Math.abs(data[k]) < 5000)
+      ? data
+      : null;
+  } catch {
+    return null;
+  }
+}
+function planSVG(site, v, status, opts) {
+  const s = site.span;
+  const path = (rings, c, stroke = 'none', opacity = 1) =>
+    `<path d="${rings.map((r) => 'M' + r.join('L') + 'Z').join(' ')}" fill="${c}" fill-rule="evenodd" stroke="${stroke}" stroke-width="${s / 420}" opacity="${opacity}"/>`;
+  return `<svg class="planDrawing" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" xmlns="http://www.w3.org/2000/svg"><image href="thumb/${site.photo}.webp" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>${opts.neighbours ? site.existing.map((e) => path(e[2], '#ddd', '#455')).join('') : ''}${opts.cad ? site.lots.map((e) => path(e[1], 'none', '#ffd365')).join('') : ''}${path(site.poly, '#69c983', '#c4ff7d', 0.68)}${opts.after ? `<g transform="translate(${v.x} ${v.y}) rotate(${v.angle})"><rect x="${-v.w / 2 - v.margin}" y="${-(v.d + v.yard) / 2 - v.margin}" width="${v.w + 2 * v.margin}" height="${v.d + v.yard + 2 * v.margin}" stroke="white" fill="#709857" stroke-width="${s / 420}"/><rect x="${-v.w / 2}" y="${-(v.d + v.yard) / 2}" width="${v.w}" height="${v.d}" fill="${status === 'ok' ? '#216278' : '#ef6953'}"/><rect x="${-v.w / 2}" y="${(v.d - v.yard) / 2}" width="${v.w}" height="${v.yard}" fill="#b9bdbe"/></g>` : ''}</svg>`;
+}
+const studioNote = () =>
+  `<p class="fine">${t('Estudio preliminar sobre ortofoto IGN / PNOA y suelo plano. El verde marca la oferta, el amarillo el Catastro y el gris los edificios con altura estimada (3 m si falta). Se comprueba el perímetro ofertado con la franja elegida y las huellas existentes. Acceso, aparcamiento y vegetación son ilustrativos. Verifica lindes, rasantes, retranqueos, edificabilidad, incendios, maniobra y acometidas con un técnico y el ayuntamiento.', 'Aurretiazko azterketa IGN / PNOA ortoargazkian eta lur lauan. Berdeak eskaintza markatzen du, horiak Katastroa eta grisak altuera zenbatetsiko eraikinak (3 m daturik ez badago). Eskaintzaren perimetroa, hautatutako zerrenda eta lehendik dauden oinplanoak egiaztatzen dira. Sarbidea, aparkalekua eta landaredia adibideak dira. Egiaztatu mugak, sestrak, tarteak, eraikigarritasuna, suteak, maniobrak eta hartuneak teknikariarekin eta udalarekin.')}</p>`;
+async function mountStudio(root) {
+  $('#plotChoice').onchange = (e) => (location.hash = planLink(e.target.value));
+  const a = find(root.dataset.code),
+    site = await geoLoad('plant/' + encodeURIComponent(a.code));
+  site.lots = d.land[a.code].lots;
+  if (!root.isConnected) return;
+  const initial = propose(site);
+  const shared = read('draft3d', {});
+  const temp =
+    shared?.id === a.code &&
+    shared?.plan &&
+    Object.keys(sliders).every(
+      (k) => Number.isFinite(shared.plan[k]) && Math.abs(shared.plan[k]) < 5000,
+    )
+      ? shared.plan
+      : null;
+  let v = temp || (a.code === p.modelCode && modelRead()) || { ...initial };
+  const opts = { after: true, solar: v.solar !== false, neighbours: true, cad: true };
+  const control = (k, label) =>
+    `<button type="button" class="viewBtn" data-view="${k}">${label}</button>`;
+  const checks = (k, label) =>
+    `<label class="tick"><input type="checkbox" data-display="${k}" ${opts[k] ? 'checked' : ''}>${label}</label>`;
+  const limit = Math.ceil(site.span / 2);
+  root.innerHTML = `<div class="workshop"><div class="workview"><div class="sceneCard"><div class="viewbar"><div>${control('focus', t('Perspectiva', 'Perspektiba'))}${control('north', t('Planta', 'Oinplanoa'))}${control('entry', t('Fachada', 'Fatxada'))}${control('wide', t('Entorno', 'Ingurunea'))}</div><div>${control('in', '+')}${control('out', '−')}</div></div><div id="stage">${waiting()}</div><div class="stageLegend"><button type="button" id="compareNow" class="btn dark"></button><small>IGN · GeoAraba · © OpenStreetMap</small></div></div>
+    <div id="fitReading" aria-live="polite"></div><div class="displayTools">${checks('solar', t('Paneles solares', 'Eguzki-panelak'))}${checks('neighbours', t('Entorno construido', 'Eraikitako ingurunea'))}${checks('cad', t('Catastro', 'Katastroa'))}</div></div>
+    <aside class="panel parameters"><div class="minihead"><h2>${t('Dimensiones', 'Neurriak')}</h2><button class="quiet" id="autoFit">${ic('rotate-ccw', 16)} ${t('Reajustar', 'Berregokitu')}</button></div>
+    ${Object.entries(sliders)
+      .map(([k, [label, lo, step, hi]]) => {
+        const attrs = `min="${lo ?? -limit}" max="${hi ?? (lo === null ? limit : limit * 2)}" step="${step}"`;
+        return `<div class="measure"><label for="num${k}">${label}</label><input id="num${k}" type="number" ${attrs} data-measure="${k}"><small>${k === 'angle' ? '°' : 'm'}</small><input type="range" aria-label="${label}" ${attrs} data-measure="${k}"></div>`;
+      })
+      .join('')}
+    <p class="fine">${t('El patio admite una fila de plazas a partir de 12 m de fondo y 11 m de ancho. La franja libre rodea el conjunto. El vial ilustrativo se detiene antes del límite y no implica que exista un acceso autorizado.', 'Patioan aparkaleku ilara bat sartzen da 12 m-ko sakoneratik eta 11 m-ko zabaleratik aurrera. Eremu libreak multzo osoa inguratzen du. Irudikatutako bidea muga baino lehen amaitzen da eta sarbidea egiaztatu behar da.')}</p>
+    <div class="stack"><button id="keepModel" class="btn dark">${ic('save')} ${t('Usar esta propuesta', 'Proposamen hau erabili')}</button><button id="saveImage" class="btn">${ic('download')} ${t('Guardar vista PNG', 'Gorde PNG irudia')}</button></div></aside></div>
+    <div class="layout equal"><div>${panel(t('Obra y urbanización', 'Obra eta urbanizazioa'), fields(...['buildPrice', 'yardPrice'].map((k, i) => `<label>${i ? t('Patio pavimentado', 'Zolatutako patioa') : t('Nave', 'Pabiloia')} · €/m²<input type="number" min="0" max="1000000" step="any" placeholder="—" id="${k}" value="${p.modelCode === a.code ? esc(p[k]) : ''}"></label>`)) + `<div id="modelPrice"></div><p class="fine">${t('Introduce tus precios. Solo se incluyen la nave y el patio. El vial interior se valora aparte. Añade acometidas, licencias, movimiento de tierras y otras obras en el presupuesto.', 'Sartu zure prezioak. Pabiloia eta patioa bakarrik sartzen dira. Barne-bidea aparte baloratzen da. Gehitu hartuneak, lizentziak, lur-mugimenduak eta gainerako obrak aurrekontuan.')}</p><button id="postCost" class="btn">${t('Llevar al presupuesto', 'Aurrekontura eraman')}</button>`, 'calculator')}</div>
+    <div>${panel(t('Antes de construir', 'Eraiki aurretik'), row(t('Cotas del terreno', 'Lurraren kotak'), fmt(site.slope[0], 1) + ' – ' + fmt(site.slope[1], 1) + ' m') + row(t('Pendiente estimada', 'Aldapa zenbatetsia'), fmt(site.slope[2], 2) + ' %') + studioNote() + sourceBlock(), 'hard-hat')}</div></div>`;
+  let scene,
+    estimate = null,
+    status;
+  const sync = () =>
+    root.querySelectorAll('[data-measure]').forEach((x) => (x.value = v[x.dataset.measure]));
+  function update(reset = false) {
+    status = testFit(site, v);
+    opts.access = status === 'ok' ? approach(site, v) : 0;
+    store('draft3d', { id: a.code, plan: { ...v, solar: opts.solar } });
+    const { area, paving, spaces } = dimensions(v);
+    if (scene) scene.update(v, status, opts, reset);
+    else $('#stage').innerHTML = planSVG(site, v, status, opts);
+    $('#compareNow').textContent = opts.after
+      ? t('Ver estado actual', 'Egungo egoera ikusi')
+      : t('Ver propuesta', 'Proposamena ikusi');
+    $('#fitReading').innerHTML =
+      `<div class="readout"><strong class="${status === 'ok' ? '' : 'trouble'}">${ic(status === 'ok' ? 'circle-check' : 'triangle-alert', 17)} ${fitText(status)}</strong><span>${t('Nave', 'Pabiloia')} <b>${fmt(area)} m²</b></span><span>${t('Patio', 'Patioa')} <b>${fmt(paving)} m²</b></span><span>${t('Vial interior', 'Barne-bidea')} <b>${fmt(opts.access, 1)} m</b></span><span>${t('Ocupación de nave', 'Pabiloiaren okupazioa')} <b>${fmt((area / a.size) * 100, 1)} %</b></span><span>${t('Plazas', 'Aparkalekuak')} <b>${spaces}</b></span></div>`;
+    const rates = [$('#buildPrice'), $('#yardPrice')];
+    estimate = rates.every((x) => x.value !== '' && x.validity.valid)
+      ? Math.round(area * rates[0].value + paving * rates[1].value)
+      : null;
+    $('#modelPrice').innerHTML = row(
+      t('Obra estimada', 'Aurreikusitako obra'),
+      money(estimate),
+    );
+    $('#postCost').disabled = estimate === null || status !== 'ok' || estimate > 1e12;
+    $('#keepModel').disabled = status !== 'ok';
+    $('#saveImage').disabled = !scene;
+  }
+  function save(costs) {
+    const keep = () => {
+      Object.assign(p, {
+        location: a.code,
+        modelCode: a.code,
+        modelValues: JSON.stringify({ ...v, solar: opts.solar }),
+        buildPrice: $('#buildPrice').value,
+        yardPrice: $('#yardPrice').value,
+        works: true,
+      });
+      if (costs) p.construction = estimate;
+      persist();
+      location.hash = costs ? 'costes' : 'informe';
+    };
+    if (costs || (p.location && p.location !== a.code))
+      verify(
+        (costs
+          ? t('Sustituir la partida de obra por', 'Ordeztu obraren zenbatekoa honekin') +
+            ' ' +
+            money(estimate) +
+            ' · '
+          : '') +
+          t('Usar esta parcela en el proyecto', 'Lursaila proiektuan erabili') +
+          ' · ' +
+          esc(a.code),
+        keep,
+      );
+    else keep();
+  }
+  $('#keepModel').onclick = () => save(false);
+  $('#postCost').onclick = () => save(true);
+  $('#autoFit').onclick = () => {
+    v = { ...initial };
+    opts.after = true;
+    sync();
+    update(true);
+  };
+  $('#compareNow').onclick = () => {
+    opts.after = !opts.after;
+    update();
+  };
+  root.oninput = (e) => {
+    const x = e.target,
+      k = x.dataset.measure;
+    if (k) {
+      if (!x.validity.valid || x.value === '') return;
+      v[k] = Number(x.value);
+      opts.after = true;
+      root.querySelectorAll(`[data-measure="${k}"]`).forEach((y) => {
+        if (y !== x) y.value = x.value;
+      });
+    }
+    if (x.dataset.display) opts[x.dataset.display] = x.checked;
+    update();
+  };
+  root.onchange = (e) => {
+    if (e.target.dataset.measure) sync();
+  };
+  root.onclick = (e) => {
+    const cmd = e.target.closest('[data-view]')?.dataset.view;
+    if (!cmd || !scene) return;
+    if (cmd === 'in' || cmd === 'out') scene.zoom(cmd === 'in' ? 0.8 : 1.25);
+    else scene.view(cmd);
+  };
+  $('#saveImage').onclick = () => {
+    const c = $('#stage canvas');
+    if (!c) return;
+    const link = document.createElement('a');
+    const out = document.createElement('canvas');
+    out.width = c.width;
+    out.height = c.height + 68;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#d5e5e0';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(c, 0, 0);
+    ctx.fillStyle = '#123d30';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(
+      'ArabaLur · ' +
+        a.code +
+        ' · ' +
+        (opts.after ? t('Simulación', 'Simulazioa') : t('Estado actual', 'Egungo egoera')),
+      14,
+      out.height - 39,
+      out.width - 28,
+    );
+    ctx.font = '13px sans-serif';
+    ctx.fillText(
+      'IGN / PNOA · GeoAraba · © OpenStreetMap contributors',
+      14,
+      out.height - 16,
+      out.width - 28,
+    );
+    link.download = 'ArabaLur-' + a.code + '.png';
+    link.href = out.toDataURL();
+    link.click();
+  };
+  sync();
+  update();
+  try {
+    const test = document.createElement('canvas').getContext('webgl2');
+    if (!test) throw Error();
+    test.getExtension('WEBGL_lose_context')?.loseContext();
+    const mod = await import('./scene.mjs');
+    if (!root.isConnected) return;
+    scene = mod.createScene($('#stage'), site);
+    teardown = () => scene.dispose();
+    update(true);
+  } catch {
+    if (root.isConnected) {
+      root.querySelector('.viewbar').innerHTML = note(
+        t(
+          'Vista en planta. Activa WebGL 2 para girar en 3D.',
+          'Oinplanoa. Aktibatu WebGL 2 3Dn biratzeko.',
+        ),
+      );
+      scene = null;
+      update();
+    }
+  }
+}
+function modelReport(a) {
+  const v = modelRead();
+  if (!v || p.modelCode !== a?.code) return '';
+  return panel(
+    t('Implantación propuesta', 'Proposatutako kokapena'),
+    `<div id="sketch"></div>` +
+      row(
+        t('Nave · ancho × fondo × altura', 'Pabiloia · zabalera × sakonera × altuera'),
+        v.w + ' × ' + v.d + ' × ' + v.h + ' m',
+      ) +
+      row(
+        t('Patio · plazas', 'Patioa · aparkalekuak'),
+        fmt(v.w * v.yard) + ' m² · ' + dimensions(v).spaces,
+      ) +
+      row(
+        t('Giro · franja', 'Biraketa · eremua'),
+        v.angle + '° · ' + fmt(v.margin, 1) + ' m',
+      ) +
+      studioNote() +
+      link(planLink(a.code), titles.estudio, 'box'),
+    'box',
+  );
+}
+
+function expansion() {
+  return `<section id="expandPanel" class="panel" ${p.purpose === 'expand' ? '' : 'hidden'}><h2>${t('Ampliar cerca de tu sede', 'Handitu egoitzatik gertu')}</h2><p>${t('Introduce la referencia catastral de tu centro actual. Buscaremos los espacios más cercanos que superen los filtros de tu proyecto.', 'Sartu egungo lantokiaren katastro-erreferentzia. Proiektuko iragazkiak gainditzen dituzten gertuko espazioak bilatuko ditugu.')}</p>${txt('homeRef', t('Parcela de origen · 8 u 11 cifras', 'Jatorrizko lursaila · 8 edo 11 zifra'), '59070135')}<div id="expansion" aria-live="polite"></div></section>`;
+}
+async function nearestOffers(box) {
+  const rawRef = String(p.homeRef).replace(/[\s/-]/g, '');
+  const ref = shortRef(rawRef);
+  const msg = (msg) => {
+    if (box.isConnected) box.innerHTML = msg;
+  };
+  if (
+    !/^\d{8}$/.test(ref) ||
+    (rawRef.length === 11 && !/^0\d{2}00\d{6}$/.test(rawRef)) ||
+    !validDistricts.includes(ref.slice(0, 2))
+  )
+    return msg(
+      ref ? `<p>${t('Comprueba la referencia.', 'Egiaztatu erreferentzia.')}</p>` : '',
+    );
+  const db = await geoLoad('cad/' + ref.slice(0, 2));
+  if (ref !== shortRef(String(p.homeRef).replace(/[\s/-]/g, ''))) return;
+  if (!db[ref])
+    return msg(
+      note(
+        t(
+          'Referencia sin cruce en este corte.',
+          'Erreferentzia hori ez dago bertsio honetan.',
+        ),
+        true,
+      ),
+    );
+  const [area, x, y, bu] = db[ref];
+  const offers = rows
+    .filter((o) => passed(o) && d.land[o.code])
+    .map((o) => {
+      const [a, b] = d.land[o.code].utm;
+      return [o, Math.hypot(x - a, y - b)];
+    })
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 5);
+  msg(
+    `<p>${esc(ref)} · ${fmt(area, 2)} m² · ${bu?.length || 0} ${t('edificios enlazados', 'eraikin lotuta')}</p>` +
+      (offers.length
+        ? offers
+            .map(
+              ([a, m]) =>
+                `<div class="firm">${link(slug(a), refName(a), 'map-pin', 'out')}<span>${met(m)} · ${size(a)}</span>${a.kind === 0 ? link(planLink(a.code), '3D', 'box', 'out') : link(nearLink(a.code), titles.entorno, '', 'out')}</div>`,
+            )
+            .join('')
+        : note(
+            t(
+              'No hay coincidencias con estos filtros.',
+              'Ez dago aukerarik iragazki hauekin.',
+            ),
+          )) +
+      `<p class="fine">${t('En línea recta desde el punto catastral hasta un punto interior de cada oferta. Revisa disponibilidad, accesos, continuidad de la producción durante la obra y capacidad adicional de las redes.', 'Katastroko puntutik eskaintza bakoitzaren barneko puntu bateraino lerro zuzenean. Egiaztatu erabilgarritasuna, sarbideak, obretako ekoizpenaren jarraipena eta sareen gaitasun gehigarria.')}</p>`,
+  );
+}
+function updateExpansion() {
+  const node = $('#expandPanel');
+  if (!node) return;
+  node.hidden = p.purpose !== 'expand';
+  if (!node.hidden)
+    nearestOffers($('#expansion')).catch(() => {
+      if (node.isConnected) $('#expansion').innerHTML = problem();
+    });
+}
+
+async function transportComparison(el) {
+  const [data, osm] = await Promise.all([geoLoad('access'), getData('atlas/osm')]);
+  if (!el.isConnected) return;
+  const list = chosen.map(find).filter((a) => a && data.sites[a.code]);
+  el.innerHTML = panel(
+    t('El desplazamiento de la plantilla', 'Langileen joan-etorria'),
+    `<p>${t('Compara en línea recta la parada y el tramo ciclista más próximos. Revisa horarios, itinerarios y cruces antes de decidir los turnos.', 'Konparatu hurbileneko geltokia eta bizikleta-tartea lerro zuzenean. Txandak erabaki aurretik egiaztatu ordutegiak, ibilbideak eta bidegurutzeak.')}</p><div class="scroll"><table><thead><tr><th>${titles.espacios}</th><th>${t('Autobús', 'Autobusa')}</th><th>${t('Vía ciclista', 'Bizikleta-bidea')}</th><th>${t('Puntos de actividad · OSM', 'Jarduera-puntuak · OSM')}</th></tr></thead><tbody>` +
+      list
+        .map((a) => {
+          const s = data.sites[a.code],
+            near = s.bus.find(([k]) => data.stops[k][2] === '3'),
+            bus = near && data.stops[near[0]];
+          return `<tr><th>${link(nearLink(a.code), refName(a), '', 'out')}</th><td>${bus ? met(near[1]) + ' · ' + esc(bus[0]) + '<br>' + esc(bus[1]) + ' · ' + esc(bus[3].join(' · ')) : missing}</td><td>${met(s.bike[0])}</td><td>${osm.sites.filter((o) => o.park === s.park).length || missing}</td></tr>`;
+        })
+        .join('') +
+      `</tbody></table></div><p class="fine">Moveuskadi · 28/12/2026 · VG · © OpenStreetMap</p>`,
+    'route',
+  );
+}
+
 async function init() {
   const keys = [
     'geo/listings',
+    'portal/land',
     'geo/poi',
     'geo/checks',
     'geo/thumb',
@@ -2093,6 +3208,8 @@ async function init() {
   d = Object.fromEntries(files);
   d.nodes = d.poi.filter((o) => o.xy[1] > 42 && o.xy[1] < 44);
   rows = rowsFrom(d);
+  for (const a of rows)
+    if (a.checks && d.land[a.code]) a.checks = { ...a.checks, cad: d.land[a.code].cad };
   places = Object.fromEntries(d.balance.areas.map((x) => [x.code, x.name]));
   document.addEventListener('click', actions);
   document.addEventListener('input', syncForm);

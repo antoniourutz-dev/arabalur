@@ -782,6 +782,12 @@ function detail() {
     '<a class="doc" href="./?lang=' + (eu ? 'eu' : 'es') + '#ficha/' + encodeURIComponent(a.code) + '">' +
     icon('briefcase-business') + '<span>' + t('Evaluar y financiar este espacio', 'Espazioa ebaluatu eta finantzatu') +
     '</span>' + icon('chevron-right', 16) + '</a>' +
+    (a.center ? '<a class="doc" href="./?lang=' + (eu ? 'eu' : 'es') + '#entorno/' + encodeURIComponent(a.code) + '">' +
+      icon('map-pinned') + '<span>' + t('Catastro, empresas y transporte', 'Katastroa, enpresak eta garraioa') +
+      '</span>' + icon('chevron-right', 16) + '</a>' : '') +
+    (a.center && a.type === 0 ? '<a class="doc" href="./?lang=' + (eu ? 'eu' : 'es') + '#estudio/' + encodeURIComponent(a.code) + '">' +
+      icon('box') + '<span>' + t('Diseñar implantación 3D', '3D kokapena diseinatu') +
+      '</span>' + icon('chevron-right', 16) + '</a>' : '') +
     locationExamples(a.code) +
     visitActions(a) +
     studyEntry(a) +
