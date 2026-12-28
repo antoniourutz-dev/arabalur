@@ -10,7 +10,7 @@ import {
   milestones,
 } from '../dist/portal/advice.mjs';
 import { market } from '../dist/portal/market.mjs';
-import { normalize } from '../api/convocatorias.mjs';
+import { normalize, fromRegistry } from '../api/convocatorias.mjs';
 
 const t = (es) => es;
 const workshop = clean({
@@ -66,7 +66,7 @@ assert.equal(budget(offers).operating, 120);
 assert.equal(budget({ ...offers, prices: { 'M-SU032': 280000 } }).uses, 283600);
 assert.equal(budget(offers, 'M-SU029').uses, 0);
 assert.equal(budget(offers, 'GILJ21G18').uses, 150000);
-assert.equal(market.length, 24);
+assert.equal(market.length, 33);
 assert.equal(new Set(market.map(([ref]) => ref)).size, market.length);
 const parks = JSON.parse(readFileSync('dist/atlas/data.json')).parks;
 for (const [ref, town, , , price, zone] of market) {
@@ -92,7 +92,7 @@ assert.equal(scenario({ ...setting, staff: 2 }, 'innova'), 45000);
 assert.equal(scenario({ ...setting, ruleScore: 40 }, 'create'), 0);
 assert.equal(scenario(setting, 'create'), 80000);
 const list = programs(setting, t, '2026-12-28');
-assert.equal(list.length, 11);
+assert.equal(list.length, 16);
 assert.ok(list.every((g) => g.url.startsWith('https://')));
 assert.equal(list.find((x) => x.id === 'create').period, 'soon');
 assert.equal(
@@ -133,3 +133,57 @@ assert.equal(clean({ watch: [...norm, { url: 'javascript:foo' }, null] }).watch.
 console.log(
   'PASS · Proyectos, mercado, ordenanzas, clasificación de actividad, vencimientos y ayudas',
 );
+import { taxState } from '../dist/portal/tax.mjs';
+import { paymentRoom, fundingOptions } from '../dist/portal/finance.mjs';
+
+const entry = {
+  nivel1: 'ESTADO',
+  nivel2: 'MINISTERIO',
+  numeroConvocatoria: '123123',
+  fechaRecepcion: '2026-12-28',
+  descripcion: 'Innovación en empresas',
+};
+const selected = fromRegistry({
+  content: [
+    entry,
+    entry,
+    { ...entry, numeroConvocatoria: '12/33' },
+    { ...entry, nivel1: 'LOCAL', nivel2: 'SEVILLA', numeroConvocatoria: '123456' },
+    {
+      ...entry,
+      descripcion: 'Subvención nominativa para innovación',
+      numeroConvocatoria: '5555',
+    },
+  ],
+});
+assert.equal(selected.length, 1);
+assert.equal(selected[0].start, '');
+assert.equal(selected[0].open, false);
+assert.equal(clean({ watch: selected }).watch.length, 1);
+assert.equal(scenario({ isvBand: 'sme', isvEligible: '100000' }, 359), 40000);
+assert.equal(scenario({ isvBand: 'other', isvEligible: '60000' }, 359), 6000);
+assert.equal(scenario({ isvBand: 'unknown', isvEligible: '60000' }, 359), null);
+const getEve = (p) =>
+  programs({ ...setting, ...p }, t, '2026-12-28').find((x) => x.id === 214);
+assert.equal(getEve({ profile: 'self' }).excluded, true);
+assert.equal(getEve({ profile: 'small', eveSupport: 9001, eveTep: 2 }).excluded, true);
+assert.equal(getEve({ profile: 'small', eveSupport: 9000, eveTep: 2 }).amount, 9000);
+assert.equal(
+  paymentRoom(
+    { funds: 20000, existingService: 3000, coverTarget: 1.25 },
+    { principal: 120000, bank: { payment: 1000, annual: 1000 } },
+  ).max,
+  120000,
+);
+assert.equal(
+  paymentRoom({ funds: '', existingService: 0 }, { principal: 100, bank: {} }),
+  null,
+);
+assert.equal(taxState({ ...workshop, ibiBase: 200000 }).high, 882);
+assert.equal(taxState({ ...workshop, ibiBase: 200000, ibiOverride: 0.23 }).ibi, 460);
+assert.equal(
+  taxState({ ...workshop, profile: 'self', taxGroup: 'small', taxable: 10000 }).corp,
+  null,
+);
+assert.equal(fundingOptions(t).length, 12);
+console.log('PASS · Fiscalidad, BDNS, EVE, ISV y capacidad de financiación');

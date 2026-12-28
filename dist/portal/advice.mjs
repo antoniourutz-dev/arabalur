@@ -1,3 +1,4 @@
+import { taxState } from './tax.mjs';
 const urlLaw = 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-951';
 const tariffs =
   'https://www.vitoria-gasteiz.org/docs/wb021/contenidosEstaticos/adjuntos/es/59/86/105986.pdf';
@@ -132,14 +133,35 @@ function fees(p, code = p.location) {
     icio = null,
     permit = null,
     first = null;
+  const tx = taxState(p),
+    next = tx.year === 2027;
+  if (code === p.location && p.works && base > 0 && tx.icio != null)
+    icio = (base * tx.icio) / 100;
   if (local) {
     if (area > 0 && p.soilType === 'industrial' && p.activity !== 'retail') {
       const factor = 1 + Math.min(10, Math.max(0, Math.ceil((area - 1000) / 1000))) / 10;
       if (type === 'C')
-        activity = area <= 100 ? 1417.12 : area <= 500 ? 2834.1 : 3559.74 * factor;
+        activity = next
+          ? area <= 100
+            ? 1459.63
+            : area <= 500
+              ? 2919.13
+              : 3666.53 * factor
+          : area <= 100
+            ? 1417.12
+            : area <= 500
+              ? 2834.1
+              : 3559.74 * factor;
       if (type === 'D')
-        activity =
-          area <= 75
+        activity = next
+          ? area <= 75
+            ? 395.15
+            : area <= 100
+              ? 1040.09
+              : area <= 500
+                ? 1248.11
+                : 1456.15 * factor
+          : area <= 75
             ? 383.64
             : area <= 100
               ? 1009.79
@@ -148,10 +170,13 @@ function fees(p, code = p.location) {
                 : 1413.74 * factor;
     }
     if (p.works && base > 0) {
-      icio = base * 0.05;
       if (['major', 'minor'].includes(p.workKind))
-        permit = Math.max(18.67, base * (p.workKind === 'major' ? 0.0023 : 0.0011));
-      if (p.firstUse && +p.finalWorks > 0) first = Math.max(18.67, +p.finalWorks * 0.00017);
+        permit = Math.max(
+          next ? 19.23 : 18.67,
+          base * (p.workKind === 'major' ? (next ? 0.0024 : 0.0023) : 0.0011),
+        );
+      if (p.firstUse && +p.finalWorks > 0)
+        first = Math.max(next ? 19.23 : 18.67, +p.finalWorks * 0.00017);
     }
   }
   const cents = (n) => (n === null ? null : Math.round((n + Number.EPSILON) * 100) / 100);
@@ -218,6 +243,15 @@ const sourceLinks = {
 };
 
 function scenario(p, kind) {
+  if (kind === 359) {
+    const rate = { sme: 0.4, medium: 0.2, other: 0.1 }[p.isvBand];
+    return typeof rate === 'number' && +p.isvEligible > 0
+      ? Math.round(rate * p.isvEligible * 100) / 100
+      : null;
+  }
+  if (kind === 214 && +p.eveTep > 0) return Math.round(p.eveTep * 4500 * 100) / 100;
+  if (kind !== 'innova' && kind !== 'create') return null;
+
   if (
     !has(p.ruleScore) ||
     !has(p.ruleBase) ||
@@ -356,16 +390,110 @@ function programs(p, t, today) {
     ),
     bots + '03537_C.pdf',
   );
+
+  add(
+    6,
+    t(
+      'OSALAN · Investigación en seguridad y salud laboral 2027',
+      'OSALAN · Laneko segurtasun eta osasuneko ikerketa 2027',
+    ),
+    '2026-12-17',
+    '2027-01-18',
+    rd,
+    p.profile === 'self',
+    t(
+      'Para personas jurídicas con un proyecto de investigación en prevención de riesgos laborales. Una compra ordinaria de equipos no demuestra un proyecto investigador.',
+      'Laneko arriskuen prebentzioan ikerketa-proiektua duten pertsona juridikoentzat. Ekipamenduak erostea ez da berez ikerketa.',
+    ),
+    t(
+      'Constitución, equipo investigador, hipótesis, plan de trabajo, presupuesto e informes de seguimiento y final. Acredita las obligaciones tributarias y sociales.',
+      'Eraketa, ikerketa-taldea, hipotesia, lan-plana, aurrekontua eta jarraipeneko eta amaierako txostenak. Egiaztatu zerga eta gizarte betebeharrak.',
+    ),
+  );
+  add(
+    105,
+    t(
+      'EVE · EGUZKI HOTZ · Autoconsumo y calor renovable',
+      'EEE · EGUZKI HOTZ · Autokontsumoa eta bero berriztagarria',
+    ),
+    '2026-11-05',
+    '2028-09-29',
+    energy,
+    false,
+    t(
+      'Generación para autoconsumo o electrificación mediante bombas de calor. Verifica tecnología, titular y sector. La división 47 del CNAE 2025 tiene condiciones específicas para pequeñas empresas de comercio minorista. Comprueba el crédito disponible.',
+      'Autokontsumorako sorkuntza edo bero-ponpen bidezko elektrifikazioa. Egiaztatu teknologia, titularra eta sektorea. 2025eko EJSNko 47. dibisioak baldintza bereziak ditu txikizkako enpresa txikientzat. Egiaztatu funtsak.',
+    ),
+    t(
+      'Consumos y suministro, potencia en kW, esquema, emplazamiento, presupuesto desglosado y ficha del equipo.',
+      'Kontsumoak eta hornidura, potentzia kW-tan, eskema, kokapena, aurrekontu xehatua eta ekipamenduaren fitxa.',
+    ),
+  );
+  add(
+    154,
+    t(
+      'Lanbide · Sustituciones por conciliación',
+      'Lanbide · Kontziliazioagatiko ordezkapenak',
+    ),
+    '',
+    '',
+    hire,
+    false,
+    t(
+      'Sustituciones por excedencia o reducción de jornada para cuidados. El plazo individual es de tres meses desde el fin del contrato o del periodo semestral o restante solicitado.',
+      'Zaintzagatiko eszedentzia edo lanaldi murrizketarako ordezkapenak. Hiru hilabeteko epea kontratua, sei hileko aldia edo eskatutako gainerako aldia bukatzen denetik.',
+    ),
+    t(
+      'Contrato de sustitución, justificante de excedencia o reducción y cálculo del periodo solicitado.',
+      'Ordezkapen-kontratua, eszedentziaren edo murrizketaren egiaztagiria eta eskatutako aldiaren kalkulua.',
+    ),
+  );
+  add(
+    361,
+    t(
+      'ISV · Promoción de vino en terceros países',
+      'ISV · Ardoaren sustapena hirugarren herrialdeetan',
+    ),
+    '2026-09-10',
+    '2026-12-31',
+    wine,
+    false,
+    t(
+      'Promoción extracomunitaria del 1 de marzo al 31 de diciembre de 2027. Hasta el 50 % del gasto admisible. Comprueba los productos, el mercado y los avisos previos a cada acción.',
+      'EBtik kanpoko sustapena 2027ko martxoaren 1etik abenduaren 31ra. Gastu hautagarriaren % 50era arte. Egiaztatu produktuak, merkatua eta aldez aurreko jakinarazpenak.',
+    ),
+    t(
+      'País, público objetivo, plan por acciones, presupuestos, calendario e indicadores de alcance.',
+      'Herrialdea, hartzaileak, ekintza-plana, aurrekontuak, egutegia eta irismen-adierazleak.',
+    ),
+  );
+  add(
+    429,
+    t('Lanbide · Morrokotudak · Contratación', 'Lanbide · Morrokotudak · Kontratazioa'),
+    '2026-06-05',
+    '2027-09-30',
+    hire,
+    false,
+    t(
+      'Empresas que contratan alumnado del programa en ámbitos masculinizados o feminizados de Euskadi. Comprueba el salario mínimo por titulación, el plazo del contrato y el crédito restante.',
+      'Euskadiko eremu maskulinizatu edo feminizatuetan programako ikasleak kontratatzen dituzten enpresentzat. Egiaztatu titulazioaren araberako gutxieneko soldata, kontratuaren epea eta funtsak.',
+    ),
+    t(
+      'Vinculación a la formación, contrato, puesto, titulación y retribución bruta anual equivalente a jornada completa.',
+      'Prestakuntzarekiko lotura, kontratua, lanpostua, titulazioa eta lanaldi osoko urteko ordainsari gordina.',
+    ),
+  );
+
   add(
     214,
     t('EVE · Eficiencia energética industrial', 'EEE · Industria-eraginkortasun energetikoa'),
     '2026-05-19',
     '2027-06-30',
     industry || energy,
-    false,
+    p.profile === 'self' || (+p.eveTep > 0 && +p.eveSupport > p.eveTep * 4500),
     t(
-      'Inversiones de ahorro o descarbonización industrial. Comprueba CNAE, umbral técnico y fondos disponibles antes de encargar. El plazo puede cerrarse por agotamiento.',
-      'Industriako aurrezpen edo deskarbonizazio inbertsioak. Egiaztatu EJSN, baldintza teknikoak eta funtsak enkargua egin aurretik. Kreditua agortuz gero itxi daiteke.',
+      'Personas jurídicas industriales en Euskadi. Verifica CNAE 2025 y fondos antes del pedido. En actuaciones 1 a 5, superar 4.500 € de ayuda por tep anual ahorrada excluye la actuación. El límite calculado no es una subvención prevista.',
+      'Euskadiko industriako pertsona juridikoak. Egiaztatu 2025eko EJSN eta funtsak eskaera egin aurretik. 1-5 jarduketetan urtean aurreztutako tep bakoitzeko 4.500 € gaindituz gero, jarduketa kanpoan geratzen da. Muga ez da aurreikusitako dirulaguntza.',
     ),
     t(
       'Facturas energéticas, balance antes y después, ahorro calculado, memoria y ofertas.',
@@ -378,11 +506,11 @@ function programs(p, t, today) {
     t('ISV · Inversión vitivinícola 2027', 'ISV · Ardogintzako inbertsioa 2027'),
     '2026-12-17',
     '2027-01-31',
-    wine || p.activity === 'food',
+    wine,
     false,
     t(
-      'Transformación, infraestructuras o comercialización de vino. Verifica operador, producto, moderación de costes y situación de las inversiones.',
-      'Ardoa eraldatzea, azpiegiturak edo merkaturatzea. Egiaztatu operadorea, produktua, kostuak eta inbertsioen egoera.',
+      'Tipo base del 40, 20 o 10 % según dimensión y grupo. Transformación, infraestructuras o comercialización de vino. Verifica operador, producto, moderación de costes y situación de las inversiones.',
+      'Oinarrizko tasa % 40, % 20 edo % 10, tamaina eta taldearen arabera. Ardoa eraldatzea, azpiegiturak edo merkaturatzea. Egiaztatu operadorea, produktua, kostuak eta inbertsioen egoera.',
     ),
     t(
       'Proyecto, registros vitivinícolas, viabilidad financiera, permisos, planos y ofertas comparables.',
@@ -427,8 +555,8 @@ function programs(p, t, today) {
       'Lanbide · Cuotas tras el pago único',
       'Lanbide · Ordainketa bakarraren ondorengo kuotak',
     ),
-    '2026-01-01',
-    '2040-12-31',
+    '',
+    '',
     p.profile === 'self',
     false,
     t(
@@ -443,8 +571,8 @@ function programs(p, t, today) {
   add(
     202,
     t('Lanbide · Empleo y discapacidad', 'Lanbide · Enplegua eta desgaitasuna'),
-    '2026-01-01',
-    '2030-12-31',
+    '',
+    '',
     hire,
     false,
     t(

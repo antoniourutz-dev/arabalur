@@ -17,3 +17,8 @@ cat data/industrial/geo.[0-9][0-9][0-9] > "$tmp"
 echo "7334274f497f0a4a7aff1fa366bd0cd03bfc66258b2c481448d606ceb4f8178f  $tmp" | sha256sum -c -
 mkdir -p dist/portal/industrial
 tar -xzf "$tmp" -C dist/portal/industrial --no-same-owner --no-same-permissions
+
+# Overview and surroundings of cadastral parcels within industrial areas.
+cat data/lots/industrial.[0-9][0-9][0-9] > "$tmp"
+echo "a138db572f3435eab52dc20a368e6e1e9cbf9942d52e4aa66ef9a5ed8c32c2d5  $tmp" | sha256sum -c -
+gzip -dc "$tmp" > dist/portal/industrial-lots.json

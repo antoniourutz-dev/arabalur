@@ -91,7 +91,23 @@ export function createScene(host, site) {
     g.rotateX(-Math.PI / 2);
     return mesh(group, g, mat(color, alpha), 0, level, 0);
   }
-  const img = new T.TextureLoader().load('thumb/' + site.photo + '.webp', render);
+  function surveyGrid() {
+    const board = document.createElement('canvas');
+    board.width = board.height = 1024;
+    const c = board.getContext('2d');
+    c.fillStyle = '#e6ece9';
+    c.fillRect(0, 0, 1024, 1024);
+    const step = (1024 * (s > 600 ? 25 : 10)) / s;
+    for (let i = 512 % step; i < 1024; i += step) {
+      c.fillStyle = '#c9d6d2';
+      c.fillRect(i, 0, 1.3, 1024);
+      c.fillRect(0, i, 1024, 1.3);
+    }
+    return new T.CanvasTexture(board);
+  }
+  const img = site.photo
+    ? new T.TextureLoader().load('thumb/' + site.photo + '.webp', render)
+    : surveyGrid();
   img.colorSpace = T.SRGBColorSpace;
   img.anisotropy = 4;
   const terrain = mesh(

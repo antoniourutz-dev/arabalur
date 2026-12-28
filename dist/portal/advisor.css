@@ -368,3 +368,79 @@
 #quoteSummary {
   margin-bottom: 14px;
 }
+
+#cad3d .fields {
+  margin-block: 14px;
+}
+.lotFocus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: var(--pale);
+  border-radius: 16px;
+  margin: 12px 0;
+  padding: 16px;
+}
+.lotFocus svg.planDrawing {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  display: block;
+}
+#lotResults {
+  overflow: auto;
+  max-height: 395px;
+  margin-top: 12px;
+}
+.lotPick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: transparent;
+  color: var(--mid);
+  padding: 13px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.55;
+}
+.lotPick:hover,
+.lotPick:focus-visible {
+  background: var(--pale);
+}
+.lotPick strong {
+  display: block;
+  color: var(--dark);
+}
+#bankCards .match {
+  background: white;
+}
+#bankCards .match h3 {
+  margin: 12px 0 6px;
+}
+#lenders {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+.panel .actions a[href^='mailto:'],
+.panel .actions a[href^='tel:'] {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-width: 100%;
+  word-break: break-word;
+}
+#taxOutput > .out,
+#feeResults > .out {
+  margin: 10px 0;
+}
+@media (max-width: 680px) {
+  .lotFocus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel .actions a[href^='mailto:'] {
+    font-size: 13px;
+  }
+}

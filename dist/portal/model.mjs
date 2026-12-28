@@ -1,8 +1,25 @@
+import { taxState } from './tax.mjs';
 import { fees } from './advice.mjs';
 import { market } from './market.mjs';
 const marketPrices = new Map(market.map(([ref, , , area, price]) => ['M-' + ref, price]));
 const empty = {
   activity: 'any',
+  footprints: {},
+  lender: '',
+  lenderB: '',
+  valuation: '',
+  financeUse: 'auto',
+  coverTarget: '1.25',
+  levyYear: '2026',
+  taxGroup: 'unknown',
+  ibiBase: '',
+  ibiOverride: '',
+  icioRate: '',
+  iaeVolume: '',
+  taxable: '',
+  includeIbi: false,
+  buildClass: 'general',
+
   watch: [],
   extras: [],
   profile: 'unknown',
@@ -25,6 +42,10 @@ const empty = {
   siteTown: '',
   zoneId: '',
   ruleScore: '',
+  isvEligible: '',
+  isvBand: 'unknown',
+  eveTep: '',
+  eveSupport: '',
   ruleBase: '',
   innovation: false,
   hiring: false,
@@ -113,11 +134,18 @@ const empty = {
 };
 
 function clean(raw = {}) {
-  const valid = { ...empty, prices: {}, done: {}, watch: [], extras: [] };
+  const valid = { ...empty, footprints: {}, prices: {}, done: {}, watch: [], extras: [] };
   if (!raw || typeof raw !== 'object') return valid;
   for (const key of Object.keys(empty)) {
     const value = raw[key];
-    if (key === 'extras') {
+    if (key === 'footprints') {
+      if (value && typeof value === 'object')
+        valid.footprints = Object.fromEntries(
+          Object.entries(value).filter(
+            ([k, v]) => /^M-[\w-]+$/.test(k) && typeof v === 'string' && /^\d{8}$/.test(v),
+          ),
+        );
+    } else if (key === 'extras') {
       if (Array.isArray(value))
         valid.extras = value
           .filter(
@@ -141,7 +169,10 @@ function clean(raw = {}) {
               r &&
               typeof r.name === 'string' &&
               typeof r.url === 'string' &&
-              /^https:\/\/([a-z0-9-]+\.)*euskadi\.eus\//i.test(r.url) &&
+              (/^https:\/\/([a-z0-9-]+\.)*euskadi\.eus\//i.test(r.url) ||
+                /^https:\/\/www\.infosubvenciones\.es\/bdnstrans\/GE\/es\/convocatoria\/\d+$/.test(
+                  r.url,
+                )) &&
               [r.start, r.end].every(
                 (v) => typeof v === 'string' && /^(?:\d{4}-\d{2}-\d{2})?$/.test(v),
               ),
@@ -242,8 +273,16 @@ function budget(p, code = p.location, shock = 0, alternative = p.plan) {
   const people = val('jobs') * val('pay'),
     power = val('usage') * val('unitPower'),
     water = val('water') * val('unitWater');
+  const propertyTax = p.includeIbi && code === p.location ? taxState(p).ibi || 0 : 0;
   const annual =
-    extraAnnual + people + power + water + val('rent') * 12 + val('overhead') + val('tax');
+    propertyTax +
+    extraAnnual +
+    people +
+    power +
+    water +
+    val('rent') * 12 +
+    val('overhead') +
+    val('tax');
   const operating = annual + shock * (power * 0.2 + water * 0.1);
   const needed = Math.max(uses - val('equity'), 0);
   const principal = p.ownLoan === '' ? needed : val('ownLoan');
@@ -282,6 +321,7 @@ function budget(p, code = p.location, shock = 0, alternative = p.plan) {
   };
   return {
     municipal,
+    propertyTax,
     extraInitial,
     extraAnnual,
     fixed,
