@@ -1,0 +1,370 @@
+.startDesk,
+.planPlace,
+.sourcesBar,
+.briefStats,
+.mDate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.startDesk,
+.planPlace {
+  background: #e2f4e9;
+  border: 1px solid #cce5d8;
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.startDesk strong,
+.planPlace strong {
+  font:
+    740 21px/1.26 Manrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+  display: block;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.planPlace .actions,
+.startDesk .actions {
+  margin: 0;
+}
+.startDesk span,
+.planPlace small {
+  display: block;
+  color: var(--mid);
+  font-size: 14px;
+}
+.startDesk > div,
+.planPlace > div {
+  min-width: 0;
+}
+.startDesk {
+  margin-top: -17px;
+}
+.nextItem {
+  padding: 16px;
+  background: #eef7f1;
+  border-radius: 12px;
+  margin: 12px 0 16px;
+}
+.nextItem strong,
+.nextItem small {
+  display: block;
+}
+.nextItem strong {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.nextItem small {
+  color: var(--green);
+  font-weight: 620;
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+.nextItem p {
+  font-size: 13.5px;
+}
+.priorities {
+  padding: 0;
+  list-style: none;
+  counter-reset: action;
+}
+.priorities li {
+  counter-increment: action;
+  border-top: 1px solid var(--border);
+}
+.stepAction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 570;
+  color: var(--dark);
+  padding: 14px 0;
+  line-height: 1.4;
+}
+.stepAction:before {
+  content: counter(action);
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--pale);
+  font-size: 13px;
+  color: var(--dark);
+}
+.stepAction svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.stepAction:hover {
+  text-decoration: underline;
+}
+.briefStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  background: #074535;
+  border-radius: 17px;
+  color: white;
+  margin: 20px 0;
+  padding: 24px;
+}
+.briefStats small {
+  display: block;
+  margin-bottom: 6px;
+  color: #caeddf;
+}
+.briefStats strong {
+  font: 720 clamp(18px, 2vw, 25px)/1.18 Manrope;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.lawItem {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  font-size: 14px;
+}
+.lawItem h3 {
+  line-height: 1.3;
+}
+.lawItem p,
+.match p {
+  margin: 9px 0;
+  color: var(--mid);
+  font-size: 14px;
+}
+.includeFee {
+  background: var(--pale);
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.matchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+}
+.match {
+  padding: 19px;
+  border-radius: 15px;
+  background: #f8faf8;
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.match h3 {
+  font-size: 20px;
+  line-height: 1.24;
+  margin-top: 12px;
+}
+.mDate {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mDate small {
+  color: #506660;
+}
+#catalog #grantHits {
+  max-height: 380px;
+}
+#catalog .parcel-line {
+  padding-right: 10px;
+}
+#catalog .out {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.sourcePicker {
+  padding: 17px 22px;
+}
+.sourcesBar > label {
+  flex: 1 0 260px;
+}
+.sourcesBar p {
+  max-width: 760px;
+  margin: 0;
+}
+.sourcePicker details {
+  border: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.sourcePicker summary {
+  font-size: 14px;
+  color: var(--dark);
+}
+.marketTile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: repeating-linear-gradient(45deg, #dcedec 0 1px, transparent 1px 18px), #f1f8f6;
+  width: 100%;
+  height: 100%;
+  color: #0a5b4b;
+  gap: 3px;
+  min-height: 145px;
+}
+.listing .askPrice {
+  margin: 7px 0;
+  font-weight: 700;
+  color: #0b6449;
+}
+.listing .direct {
+  display: flex;
+  justify-content: center;
+  font-size: 14px;
+  padding: 9px;
+  width: 100%;
+  margin-top: 10px;
+}
+.trail a {
+  font-size: 13.5px;
+}
+@media (max-width: 850px) {
+  .briefStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matchGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sourcesBar {
+    display: block;
+  }
+  .sourcesBar p {
+    margin-top: 10px;
+  }
+  .startDesk,
+  .planPlace {
+    padding: 16px;
+    gap: 9px;
+  }
+  .startDesk {
+    margin-top: 0;
+  }
+}
+@media (max-width: 580px) {
+  .startDesk strong,
+  .planPlace strong {
+    font-size: 18px;
+  }
+  .planPlace .actions,
+  .startDesk .actions {
+    gap: 6px;
+  }
+  .planPlace .btn,
+  .startDesk .btn {
+    min-width: 0;
+    padding: 9px;
+    font-size: 12px;
+  }
+  .briefStats {
+    padding: 16px;
+    gap: 14px;
+  }
+  .match,
+  .nextItem {
+    padding: 13px;
+  }
+  .sourcePicker {
+    padding: 13px;
+  }
+  .trail a {
+    font-size: 12px;
+  }
+  .match h3 {
+    font-size: 18px;
+  }
+  .mDate .tag {
+    white-space: normal;
+  }
+  .lawItem p {
+    font-size: 13px;
+  }
+  .match .actions .btn {
+    width: 100%;
+  }
+}
+@media print {
+  .noPrint,
+  .stepAction svg,
+  .includeFee {
+    display: none !important;
+  }
+  .lawItem,
+  .briefStats {
+    break-inside: avoid;
+  }
+  .stepAction {
+    padding: 5px 0;
+    font-size: 11px;
+  }
+  .briefStats {
+    background: white;
+    color: black;
+    border: 1px solid #aaa;
+  }
+  .briefStats small,
+  .briefStats strong {
+    color: black !important;
+    font-size: 12px;
+  }
+  .lawItem p {
+    font-size: 10px;
+  }
+}
+
+.watched {
+  margin: 12px 0;
+  background: #e4f2e9;
+  border-radius: 10px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 12px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+}
+#catalog .parcel-line {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#catalog .parcel-line .btn {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 7px 12px;
+}
+#catalog .parcel-line p {
+  margin: 8px 0;
+}
+#catalog .trim {
+  padding: 0 12px 0 0;
+  margin-top: 12px;
+}
+.qLine {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.qLine strong {
+  display: block;
+  font-size: 15px;
+}
+.qLine p {
+  font-size: 14px;
+  margin: 6px 0;
+}
+#costOffer button {
+  margin-top: 12px;
+}
+#quoteSummary {
+  margin-bottom: 14px;
+}

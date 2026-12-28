@@ -1,5 +1,35 @@
+import { fees } from './advice.mjs';
+import { market } from './market.mjs';
+const marketPrices = new Map(market.map(([ref, , , area, price]) => ['M-' + ref, price]));
 const empty = {
   activity: 'any',
+  watch: [],
+  extras: [],
+  profile: 'unknown',
+  ageMonths: '',
+  staff: '',
+  fteTarget: '',
+  prior: 'ask',
+  environment: 'ask',
+  premises: '',
+  soilType: 'ask',
+  mechanical: '',
+  floorArea: '',
+  paint: 'ask',
+  hazard: '',
+  workKind: 'ask',
+  pem: '',
+  finalWorks: '',
+  firstUse: false,
+  includeFees: false,
+  siteTown: '',
+  zoneId: '',
+  ruleScore: '',
+  ruleBase: '',
+  innovation: false,
+  hiring: false,
+  saving: false,
+  onlySales: false,
   purpose: 'new',
   homeRef: '',
   funds: '',
@@ -83,11 +113,41 @@ const empty = {
 };
 
 function clean(raw = {}) {
-  const valid = { ...empty, prices: {}, done: {} };
+  const valid = { ...empty, prices: {}, done: {}, watch: [], extras: [] };
   if (!raw || typeof raw !== 'object') return valid;
   for (const key of Object.keys(empty)) {
     const value = raw[key];
-    if (['prices', 'done'].includes(key)) {
+    if (key === 'extras') {
+      if (Array.isArray(value))
+        valid.extras = value
+          .filter(
+            (q) =>
+              q &&
+              Number.isFinite(q.amount) &&
+              q.amount > 0 &&
+              q.amount <= 1e9 &&
+              ['initial', 'annual'].includes(q.frequency) &&
+              [q.name, q.source, q.site, q.until].every(
+                (v) => typeof v === 'string' && v.length <= 100,
+              ) &&
+              /^(?:\d{4}-\d{2}-\d{2})?$/.test(q.until),
+          )
+          .slice(0, 60);
+    } else if (key === 'watch') {
+      if (Array.isArray(value))
+        valid.watch = value
+          .filter(
+            (r) =>
+              r &&
+              typeof r.name === 'string' &&
+              typeof r.url === 'string' &&
+              /^https:\/\/([a-z0-9-]+\.)*euskadi\.eus\//i.test(r.url) &&
+              [r.start, r.end].every(
+                (v) => typeof v === 'string' && /^(?:\d{4}-\d{2}-\d{2})?$/.test(v),
+              ),
+          )
+          .slice(0, 20);
+    } else if (['prices', 'done'].includes(key)) {
       if (value && typeof value === 'object')
         valid[key] = Object.fromEntries(
           Object.entries(value).filter(
@@ -155,14 +215,35 @@ function loan(principal, rate, years, grace, fee, guarantees = 0, annualFee = 0)
 
 function budget(p, code = p.location, shock = 0, alternative = p.plan) {
   const val = (k) => Math.max(0, Number(p[k]) || 0);
-  const property = Object.hasOwn(p.prices, code) ? p.prices[code] : val('land');
-  const fixed = property + val('construction') + val('equipment') + val('other') + val('once');
+  const property = Object.hasOwn(p.prices, code)
+    ? p.prices[code]
+    : marketPrices.has(code)
+      ? (marketPrices.get(code) ?? 0)
+      : String(code).startsWith('M-')
+        ? 0
+        : val('land');
+  const municipal = p.includeFees ? fees(p, code).total : 0;
+  const extras = (key) =>
+    (p.extras || [])
+      .filter((q) => q.frequency === key && (!q.site || q.site === code))
+      .reduce((acc, q) => acc + q.amount, 0);
+  const extraInitial = extras('initial'),
+    extraAnnual = extras('annual');
+  const fixed =
+    extraInitial +
+    property +
+    val('construction') +
+    val('equipment') +
+    val('other') +
+    val('once') +
+    municipal;
   const delay = val('lost') * val('delay');
   const uses = fixed + delay + val('buffer');
   const people = val('jobs') * val('pay'),
     power = val('usage') * val('unitPower'),
     water = val('water') * val('unitWater');
-  const annual = people + power + water + val('rent') * 12 + val('overhead') + val('tax');
+  const annual =
+    extraAnnual + people + power + water + val('rent') * 12 + val('overhead') + val('tax');
   const operating = annual + shock * (power * 0.2 + water * 0.1);
   const needed = Math.max(uses - val('equity'), 0);
   const principal = p.ownLoan === '' ? needed : val('ownLoan');
@@ -200,6 +281,9 @@ function budget(p, code = p.location, shock = 0, alternative = p.plan) {
     };
   };
   return {
+    municipal,
+    extraInitial,
+    extraAnnual,
     fixed,
     property,
     delay,
@@ -318,6 +402,11 @@ function assess(a, p, confirmed = {}) {
   const stop = [],
     review = [];
   if (a.issue) stop.push('award');
+  if (
+    a.limit === 'services' &&
+    ['industry', 'food', 'wine', 'workshop', 'log'].includes(p.activity)
+  )
+    stop.push('use');
   if (p.kind !== 'all' && Number(p.kind) !== a.kind) stop.push('kind');
   if (+p.min > 0 && a.size && a.size < +p.min) stop.push('size');
   if (!a.size) review.push('size');

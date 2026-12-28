@@ -1,3 +1,15 @@
+import { market } from './market.mjs';
+import {
+  fees,
+  regime,
+  modeName,
+  laws,
+  programs,
+  milestones,
+  tariffs,
+  urlLaw,
+  has,
+} from './advice.mjs';
 import {
   clean,
   budget,
@@ -78,6 +90,8 @@ const mainLinks = {
 };
 const titles = {
   ...mainLinks,
+  asesor: t('Mi hoja de ruta', 'Nire ibilbide-orria'),
+  mercado: t('Suelo en el mercado', 'Lurzorua merkatuan'),
   entorno: t('Entorno y Catastro', 'Ingurunea eta katastroa'),
   estudio: t('Implantación 3D', '3D kokapena'),
   solvencia: t('Evaluar solvencia', 'Kaudimena aztertu'),
@@ -92,8 +106,12 @@ const titles = {
   energia: t('Energía y suministros', 'Energia eta hornidurak'),
 };
 const projectTypes = {
+  workshop: t('Taller u obrador', 'Lantegia edo obradorea'),
+  office: t('Oficina', 'Bulegoa'),
+  wine: t('Bodega industrial', 'Industria-upategia'),
+  retail: t('Comercio', 'Merkataritza'),
   any: t('Otra actividad', 'Beste jarduera bat'),
-  log: t('Logística', 'Logistika'),
+  log: t('Almacén y logística', 'Biltegia eta logistika'),
   industry: t('Industria', 'Industria'),
   food: t('Agroalimentación', 'Nekazaritzako elikagaiak'),
   services: t('Servicios', 'Zerbitzuak'),
@@ -184,6 +202,9 @@ const tick = (key, label) =>
 const fields = (...s) => `<div class="fields">${s.join('')}</div>`;
 const guide = t('Ejemplos de implantación', 'Kokapen-adibideak');
 const tools = () => [
+  ['#asesor', titles.asesor, 'compass'],
+  ['#mercado', titles.mercado, 'land-plot'],
+  ['#ayudas', titles.ayudas, 'badge-euro'],
   ['#entorno', titles.entorno, 'map-pinned'],
   ['#estudio', titles.estudio, 'box'],
   ['#solvencia', titles.solvencia, 'scale'],
@@ -211,6 +232,7 @@ const tools = () => [
 function header() {
   const active =
     {
+      mercado: 'espacios',
       estudio: 'espacios',
       entorno: 'territorio',
       solvencia: 'costes',
@@ -228,9 +250,9 @@ function header() {
     `<div class="wrap bar">${logo}<nav aria-label="${t('Principal', 'Nagusia')}">${Object.keys(mainLinks).map(item).join('')}</nav>
   <div class="actions"><a href="#guardados" class="bookmark" aria-label="${titles.guardados} · ${marks.length}" title="${titles.guardados}">${ic('bookmark', 21)}${marks.length ? `<b>${marks.length}</b>` : ''}</a>
   <button class="language" data-action="lang" aria-label="${t('Euskara', 'Castellano')}">${lang.toUpperCase()} ${ic('chevron-down', 14)}</button>
-  ${link('#proyecto', titles.proyecto, 'briefcase-business', 'btn dark')}<button id="toggle" aria-expanded="false" aria-controls="mobile" data-action="menu" aria-label="${t('Menú', 'Menua')}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div>
+  ${link(route === 'ficha' && find(id) ? goProject(id) : '#proyecto', titles.proyecto, 'briefcase-business', 'btn dark')}<button id="toggle" aria-expanded="false" aria-controls="mobile" data-action="menu" aria-label="${t('Menú', 'Menua')}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div>
   <div id="mobile" hidden>${Object.keys(mainLinks).map(item).join('')}${tools()
-    .slice(0, 3)
+    .slice(0, 6)
     .map(([h, l, i]) => link(h, l, i, ''))
     .join(
       '',
@@ -260,7 +282,7 @@ function home() {
   <h1>${t('Instala tu empresa<br>en Álava', 'Kokatu zure enpresa<br>Araban')}</h1>
   <p>${t('Para instalarte o ampliar, explora cada polígono, diseña tu nave en 3D y calcula cómo financiarla.', 'Ezartzeko edo handitzeko, arakatu industrialdeak, diseinatu pabiloia 3Dn eta kalkulatu nola finantzatu.')}</p>
   <div class="actions">${link('#proyecto', (brief ? t('Continuar mi proyecto', 'Nire proiektuarekin jarraitu') : t('Empezar mi proyecto', 'Nire proiektua hasi')) + arrow, '', 'btn bright')}${link(map(), t('Explorar el mapa', 'Mapa arakatu'), 'map', 'btn glass')}</div></div></section>
-  <div class="wrap home"><h2>${t('¿Qué necesitas resolver?', 'Zer argitu nahi duzu?')}</h2>
+  <div class="wrap home"><div class="startDesk"><div><strong>${t('Tu plan de implantación', 'Zure ezarpen-plana')}</strong><span>${t('Ayudas, licencias, calendario y documentos preparados para tu empresa.', 'Zure enpresarako laguntzak, baimenak, egutegia eta agiriak.')}</span></div><div class="actions">${link('#mercado', titles.mercado, 'land-plot')}${planBtn()}</div></div><h2>${t('¿Qué necesitas resolver?', 'Zer argitu nahi duzu?')}</h2>
   <div class="homeSteps">
   ${tile('#espacios', 'map-pin', t('Buscar un espacio', 'Espazio bat bilatu'), t('Compara parcelas, pabellones y oficinas.', 'Konparatu lursailak, pabiloiak eta bulegoak.'))}
 ${tile('#entorno', 'map-pinned', titles.entorno, t('Consulta parcelas, empresas, autobuses y bidegorris.', 'Ikusi lursailak, enpresak, autobusak eta bidegorriak.'), 'blue')}
@@ -311,14 +333,15 @@ const selectSite = () => {
 function project() {
   const local = read('myProjects', [], true);
   return (
-    info(t('Cuéntanos qué necesitas', 'Zer behar duzu?'), guideText, projectLink()) +
+    info(t('Cuéntanos qué necesitas', 'Zer behar duzu?'), guideText, planBtn()) +
+    contextBox() +
     `<div class="layout"><div>
   ${panel(t('Tu actividad y el espacio', 'Jarduera eta espazioa'), fields(txt('title', t('Nombre del proyecto', 'Proiektuaren izena'), t('Opcional', 'Aukerakoa')), select('activity', t('Actividad', 'Jarduera'), projectTypes), select('purpose', t('Objetivo', 'Helburua'), { new: t('Nueva implantación', 'Kokapen berria'), expand: t('Ampliación de actividad', 'Jarduera handitzea') }), typeField(), surface(), locationField(), field('jobs', t('Puestos de trabajo', 'Lanpostuak'), '', 1000000, 1)) + `<div class="actions cta">${link('#espacios', t('Ver espacios', 'Espazioak ikusi') + arrow, '', 'btn dark')}${link('#costes', t('Calcular inversión', 'Inbertsioa kalkulatu'), 'calculator')}</div>`, 'briefcase-business')}
-  ${expansion()}${foldout(t('Transporte, energía y agua', 'Garraioa, energia eta ura'), fields(select('node', t('Destino prioritario', 'Lehentasunezko helmuga'), nodes), field('maxKm', t('Radio máximo en línea recta', 'Gehieneko erradioa lerro zuzenean'), 'km'), field('demand', t('Potencia necesaria', 'Behar den potentzia'), 'kW'), field('usage', t('Electricidad anual', 'Urteko elektrizitatea'), 'kWh'), field('water', t('Agua anual', 'Urteko ura'), 'm³'), select('shifts', t('Turnos diarios', 'Eguneko txandak'), { 1: '1', 2: '2', 3: '3' })) + `<p>${t('Un radio de 0 km deja la búsqueda sin límite. La potencia es la máxima que necesitas a la vez.', '0 km-ko erradioak ez du mugarik ezartzen. Potentzia aldi berean behar duzun gehienekoa da.')}</p>`)}
+${profileFields()}  ${expansion()}${foldout(t('Transporte, energía y agua', 'Garraioa, energia eta ura'), fields(select('node', t('Destino prioritario', 'Lehentasunezko helmuga'), nodes), field('maxKm', t('Radio máximo en línea recta', 'Gehieneko erradioa lerro zuzenean'), 'km'), field('demand', t('Potencia necesaria', 'Behar den potentzia'), 'kW'), field('usage', t('Electricidad anual', 'Urteko elektrizitatea'), 'kWh'), field('water', t('Agua anual', 'Urteko ura'), 'm³'), select('shifts', t('Turnos diarios', 'Eguneko txandak'), { 1: '1', 2: '2', 3: '3' })) + `<p>${t('Un radio de 0 km deja la búsqueda sin límite. La potencia es la máxima que necesitas a la vez.', '0 km-ko erradioak ez du mugarik ezartzen. Potentzia aldi berean behar duzun gehienekoa da.')}</p>`)}
   ${foldout(t('Proceso, plantilla y apertura', 'Prozesua, langileak eta irekiera'), fields(txt('cnae', t('Código de actividad (CNAE)', 'Jarduera-kodea (EJSN)')), txt('target', t('Fecha de apertura deseada', 'Irekitzeko helburua'), '', 'date'), txt('process', t('Qué vas a fabricar o hacer', 'Zer ekoitzi edo egingo duzu')), txt('people', t('Perfiles profesionales', 'Lanbide-profilak'))) + processChoices())}
   ${foldout(t('Probar un ejemplo', 'Adibide bat probatu'), `<p>${t('Sustituye los datos de esta sesión tras pedirte confirmación. Las cifras económicas son ficticias.', 'Berretsi ondoren saio honetako datuak ordezten ditu. Zenbateko ekonomikoak asmatuak dira.')}</p><div class="actions">${['log', 'industry', 'food'].map((k) => btn('example:' + k, projectTypes[k])).join('')}</div>`)}
   </div><aside>
-  ${panel(t('Tu plan', 'Zure plana'), selectSite() + nearbyButtons(find(p.location)) + `<div id="briefSummary">${progress()}</div><div class="stack">${link('#bancos', titles.bancos, 'badge-euro')}${link('#tramites', titles.tramites, 'clipboard-check')}${projectLink()}</div>`, 'target')}
+  ${panel(t('Tu plan', 'Zure plana'), `<div id="nextAction">${adviceTeaser()}</div><div id="briefSummary">${progress()}</div><div class="stack">${link('#bancos', titles.bancos, 'badge-euro')}${link('#tramites', titles.tramites, 'clipboard-check')}${projectLink()}</div>`, 'target')}
   ${panel(t('Guardar y recuperar', 'Gorde eta berreskuratu'), `<p>${t('El borrador dura lo que esta pestaña. Guarda una copia solo en un dispositivo privado. Quien use este navegador podrá verla.', 'Zirriborroa fitxa honetan mantentzen da. Gailu pribatu batean soilik gorde. Nabigatzaile hau erabiltzen duen edonork ikus dezake.')}</p><div class="actions">${btn('saveplan', t('Guardar copia', 'Kopia gorde'), 'save')}${btn('reset', t('Nuevo', 'Berria'), 'plus')}</div>${Array.isArray(local) ? local.map((entry, i) => `<div class="strip">${btn('load:' + i, esc(entry.label), '', 'quiet')}${btn('delete:' + i, t('Borrar', 'Ezabatu'), 'trash-2', 'quiet')}</div>`).join('') : ''}`, 'save')}
   </aside></div>`
   );
@@ -334,7 +357,10 @@ function progress() {
       t('Posibles opciones', 'Aukera posibleak'),
       `${rows.filter(passed).length} / ${rows.length}`,
     ) +
-    row(t('Inversión y previsiones', 'Inbertsioa eta aurreikuspenak'), money(budget(p).uses)) +
+    row(
+      t('Inversión y previsiones', 'Inbertsioa eta aurreikuspenak'),
+      budget(p).uses ? money(budget(p).uses) : pending,
+    ) +
     row(
       t('Tareas revisadas', 'Berrikusitako zereginak'),
       `${tasks().filter((k) => p.done[k.key]).length} / ${tasks().length}`,
@@ -345,6 +371,7 @@ function progress() {
 const size = (a) => (a.size ? fmt(a.size, 2) + ' m²' : pending);
 const km = (v) => (Number.isFinite(v) ? fmt(v, 1) + ' km' : missing);
 const issues = {
+  use: t('Uso terciario', 'Hirugarren sektorea'),
   award: t('Aviso de adjudicación', 'Esleipen-abisua'),
   kind: t('Otro tipo de espacio', 'Beste espazio mota bat'),
   size: t('Superficie', 'Azalera'),
@@ -392,6 +419,8 @@ function compareButton(a) {
   );
 }
 function photo(a) {
+  if (a.market)
+    return `<div class="marketTile">${ic('land-plot', 34)}<b>${esc(a.seller)}</b><small>${a.custom ? t('Oferta propia', 'Norberaren eskaintza') : t('Zona aproximada', 'Gutxi gorabeherako eremua')}</small></div>`;
   return a.thumb
     ? `<img loading="lazy" src="thumb/${a.thumb}.webp" alt="${esc(t('Ortofoto del entorno', 'Inguruko ortoargazkia') + ' · ' + a.ref)}">`
     : `<div class="unlocated">${ic('map-pin-off')}${t('Sin coordenadas', 'Koordenaturik gabe')}</div>`;
@@ -404,20 +433,24 @@ const navCount = () =>
     chosen.length >= 2 ? 'btn dark' : 'btn',
   );
 function listing(a) {
-  return `<article class="listing"><a href="${slug(a)}" class="ortho">${photo(a)}<span>${types[a.kind]}</span></a><div class="ld"><small>${esc(a.city)} · ${esc(a.ref)}</small><h3>${link(slug(a), esc(a.title), '', '')}</h3><div class="met">${size(a)}${p.node !== 'none' ? ` · ${km(a.km[p.node])}` : ''}</div>${state(a)}<div class="actions">${saveButton(a)}${compareButton(a)}</div>${link(slug(a), t('Ver ficha', 'Fitxa ikusi') + arrow, '', 'more')}</div></article>`;
+  return `<article class="listing"><a href="${slug(a)}" class="ortho">${photo(a)}<span>${types[a.kind]}</span></a><div class="ld"><small>${esc(a.city)} · ${esc(a.ref)}</small><h3>${link(slug(a), esc(a.title), '', '')}</h3><div class="met">${size(a)}${p.node !== 'none' ? ` · ${km(a.km[p.node])}` : ''}</div>${a.market ? '<p class="askPrice">' + askPrice(a) + '</p>' : ''}${state(a)}<div class="actions">${saveButton(a)}${compareButton(a)}</div>${link(slug(a), t('Ver ficha', 'Fitxa ikusi') + arrow, '', 'more')}${link(goProject(a.code), t('Crear proyecto aquí', 'Sortu proiektua hemen'), 'briefcase-business', 'btn direct')}</div></article>`;
 }
 function inventory() {
   const saved = route === 'guardados';
   return (
     info(
-      saved ? titles.guardados : t('Busca tu espacio', 'Aurkitu zure espazioa'),
+      saved
+        ? titles.guardados
+        : route === 'mercado'
+          ? titles.mercado
+          : t('Busca tu espacio', 'Aurkitu zure espazioa'),
       t(
         'Filtra por tamaño y ubicación. Confirma la disponibilidad con el vendedor.',
         'Iragazi tamainaren eta kokapenaren arabera. Egiaztatu erabilgarritasuna saltzailearekin.',
       ),
       `${link(map(mapOptions()), t('Ver mapa', 'Mapa ikusi'), 'map')}${link('#proyecto', titles.proyecto, 'briefcase-business')}`,
     ) +
-    `
+    `<div class="panel sourcePicker">${marketToolbar()}</div>
   <div class="panel filters searchPanel"><div class="fields"><label>${t('Buscar', 'Bilatu')}<input type="search" id="search" value="${esc(q)}" placeholder="${t('Júndiz, Amurrio, nave…', 'Jundiz, Amurrio, pabiloia…')}"></label>${typeField()}${surface()}${locationField()}</div>
   <div class="moreFilters">${btn('filters', t('Filtros del proyecto', 'Proiektuaren iragazkiak'), 'sliders-horizontal', 'quiet')}<span id="activeFilters">${filterLabel()}</span></div>
   ${foldout(t('Cercanía y suministros', 'Hurbiltasuna eta hornidurak'), fields(select('node', t('Destino de referencia', 'Erreferentziazko helmuga'), nodes), field('maxKm', t('Radio en línea recta', 'Lerro zuzeneko erradioa'), 'km'), field('demand', t('Potencia eléctrica', 'Potentzia elektrikoa'), 'kW')))}
@@ -450,6 +483,7 @@ function results() {
   const saved = route === 'guardados',
     matches = rows.filter(
       (a) =>
+        matchesOrigin(a) &&
         (!saved || marks.includes(a.code)) &&
         fold(q)
           .split(/\s+/)
@@ -474,7 +508,8 @@ function results() {
   $('#cmp').innerHTML = navCount();
   $('#activeFilters').textContent = filterLabel();
   const mapLink = $('.pagehead a[href^="mapa"]');
-  if (mapLink) mapLink.href = map(mapOptions());
+  if (mapLink)
+    mapLink.href = map(['market', 'price'].includes(origin) ? { mercado: 1 } : mapOptions());
   $('#list').innerHTML =
     `<div class="strip"><h2>${fmt(items.length)} ${t('espacios', 'espazio')}</h2><small>${n} ${t('opciones por revisar de', 'berrikusteko aukerak /')} ${matches.length}</small></div>
   <p>${t('Primero se separan las incompatibilidades y adjudicaciones.', 'Lehenik bateraezintasunak eta esleipenak bereizten dira.')} ${sort === 'match' ? (p.node === 'none' ? t('Después se prioriza la menor superficie suficiente.', 'Ondoren nahikoa den azalera txikiena lehenesten da.') : t('Después se ordena por cercanía a ', 'Gero hurbiltasunaren arabera ordenatzen da · ') + nodes[p.node]) : ''} ${t('Distancias en línea recta.', 'Distantziak lerro zuzenean.')}</p>
@@ -539,9 +574,19 @@ const way = (a, n) =>
     ? `https://www.google.com/maps/dir/?api=1&origin=${[...a.xy].reverse().join(',')}&destination=${[...d.nodes[n].xy].reverse().join(',')}&travelmode=driving`
     : null;
 const refName = (a) => esc(a.title + ' · ' + a.ref);
-const selectedQuote = (a) => Object.hasOwn(p.prices, a.code);
+const selectedQuote = (a) => Object.hasOwn(p.prices, a.code) || a.ask > 0;
 function quote(a) {
-  return `<label>${t('Precio de compra previsto', 'Aurreikusitako erosketa-prezioa')}<span class="input"><input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" placeholder="€" data-price="${esc(a.code)}" value="${selectedQuote(a) ? p.prices[a.code] : ''}"><span>€</span></span></label>`;
+  if (a.limit === 'rent')
+    return (
+      note(
+        t(
+          'Alquiler llave en mano. Introduce el alquiler mensual en gastos de funcionamiento.',
+          'Giltza eskuko alokairua. Idatzi hileko alokairua ustiapen-gastuetan.',
+        ),
+      ) + link('#costes', titles.costes, 'calculator')
+    );
+
+  return `<label>${t('Precio de compra previsto', 'Aurreikusitako erosketa-prezioa')}<span class="input"><input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" placeholder="${a.ask || '€'}" data-price="${esc(a.code)}" value="${p.prices[a.code] ?? ''}"><span>€</span></span>${a.ask ? `<small>${t('Si lo dejas vacío se aplica el precio de la oferta', 'Hutsik utziz gero eskaintzaren prezioa erabiliko da')} · ${money(a.ask)}</small>` : ''}</label>`;
 }
 const levels = t(
   'A · Registro directo   B · Referencia parcial   C · Cálculo o supuesto   D · Falta confirmación',
@@ -552,6 +597,10 @@ const reasonText = (a) =>
     .stop.map(
       (k) =>
         ({
+          use: t(
+            'Consta un uso terciario. Solicita compatibilidad para la actividad indicada.',
+            'Hirugarren sektoreko erabilera ageri da. Eskatu bateragarritasuna.',
+          ),
           award: esc(a.issue?.[lang]),
           kind: t(
             'El tipo no coincide. Cambia el tipo de espacio.',
@@ -581,14 +630,16 @@ const routeAdvice = t(
   'Galdetu kudeatzaileari beste puntu batez, handitzeaz, fasekako loturaz, sarbide malguaz edo biltegiratze bidezko autokontsumoaz. Aukera bakoitza egiaztatu behar da.',
 );
 function matrix(a) {
-  const grid = map({ ref: a.code, red: 1 }),
-    site = map({ ref: a.code }),
+  const grid = a.market ? '#energia' : map({ ref: a.code, red: 1 }),
+    site = a.market ? a.source || slug(a) : map({ ref: a.code }),
     land = a.checks?.land?.map(([code]) => code).join(', ');
   const known = verdict(a).supplied,
     ask = t('Pedir al comercializador', 'Eskatu saltzaileari'),
     city = t('Consultar al ayuntamiento', 'Galdetu udalari'),
     operator = t('Pedir respuesta al gestor', 'Eskatu erantzuna kudeatzaileari');
-  const data = t('GeoAraba · 13/12/26', 'GeoAraba · 2026/12/13'),
+  const data = a.market
+      ? a.seller + (a.custom ? '' : ' · 28/12/26')
+      : t('GeoAraba · 13/12/26', 'GeoAraba · 2026/12/13'),
     date = t('Proyecto · sesión', 'Proiektua · saioa');
   const list = [];
   function add(k, v, level, label = data, url = site) {
@@ -612,9 +663,9 @@ function matrix(a) {
   );
   add(
     t('Compra prevista', 'Aurreikusitako erosketa'),
-    selectedQuote(a) ? money(p.prices[a.code]) : null,
+    selectedQuote(a) ? money(p.prices[a.code] ?? a.ask) : null,
     'C',
-    selectedQuote(a) ? date : ask,
+    selectedQuote(a) ? (a.ask && !Object.hasOwn(p.prices, a.code) ? data : date) : ask,
     '#costes',
   );
   add(
@@ -622,7 +673,7 @@ function matrix(a) {
     a.checks?.cad?.map(([c]) => c).join(', '),
     'C',
     'INSPIRE CP · 01/11/26',
-    nearLink(a.code),
+    a.market ? site : nearLink(a.code),
   );
   add(t('Código de planeamiento', 'Plangintza kodea'), land, 'C');
   add(
@@ -637,7 +688,7 @@ function matrix(a) {
     null,
     'D',
     t('Estudiar encaje', 'Egokitasuna aztertu'),
-    a.kind === 0 ? map({ study: 1, portal: 1, ref: a.code }) : site,
+    !a.market && a.kind === 0 ? map({ study: 1, portal: 1, ref: a.code }) : site,
   );
   add(t('Riesgo de inundación', 'Uholde-arriskua'), screen(a, 'flood'), 'C');
   add(t('Suelos inventariados', 'Inbentariatutako lurzoruak'), screen(a, 'soil'), 'C');
@@ -741,6 +792,7 @@ function matrixTable(arr) {
     .join('')}</tbody></table></div>`;
 }
 function detail(a) {
+  if (a?.market) return privateDetail(a);
   if (!a)
     return info(
       t('No encontramos esa referencia', 'Ez da erreferentzia aurkitu'),
@@ -820,7 +872,7 @@ function compare() {
 function compareCost(arr) {
   return panel(
     t('Coste parcial a diez años', 'Hamar urteko kostu partziala'),
-    `<p>${t('Utiliza los importes de compra indicados aquí y los gastos comunes del proyecto. Solo se calcula con precio propio. El enlace comparte las referencias sin datos económicos.', 'Hemen adierazitako prezioa eta gastu komunak erabiltzen ditu. Prezioa behar da. Estekak erreferentziak soilik partekatzen ditu.')}</p><div class="scroll"><table><thead><tr><th>${t('Referencia', 'Erreferentzia')}</th><th>${t('Favorable', 'Aldekoa')}</th><th>${t('Base', 'Oinarria')}</th><th>${t('Prudente', 'Zuhurra')}</th></tr></thead><tbody>${arr.map((a) => `<tr><th>${esc(a.ref)}</th>${[-1, 0, 1].map((s) => `<td>${selectedQuote(a) ? money(budget(p, a.code, s).horizon(10)?.total) : pending}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` +
+    `<p>${t('Utiliza los importes de compra indicados aquí y los gastos comunes del proyecto. Se usa tu precio o, en su defecto, el precio publicado. El enlace comparte las referencias sin datos económicos.', 'Hemen adierazitako prezioa eta gastu komunak erabiltzen ditu. Zure prezioa edo iragarritakoa erabiliko da. Estekak erreferentziak soilik partekatzen ditu.')}</p><div class="scroll"><table><thead><tr><th>${t('Referencia', 'Erreferentzia')}</th><th>${t('Favorable', 'Aldekoa')}</th><th>${t('Base', 'Oinarria')}</th><th>${t('Prudente', 'Zuhurra')}</th></tr></thead><tbody>${arr.map((a) => `<tr><th>${esc(a.ref)}</th>${[-1, 0, 1].map((s) => `<td>${selectedQuote(a) ? money(budget(p, a.code, s).horizon(10)?.total) : pending}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` +
       shockNote() +
       link('#costes', titles.costes, 'calculator'),
   );
@@ -870,6 +922,123 @@ const combined = t(
   'Kostuak inbertsioa, atzerapena, eragiketak, zergak, interesak eta banku-gastuak biltzen ditu. Laguntza haztatua kobrantza-urtetik kentzen da. Kapitala inbertsioan sartuta dago. Kutxako erreserba hasierako beharrerako da. Euro konstanteak, deskontu, BEZ, hondar-balio eta inflaziorik gabe. Eremu hutsak kanpo geratzen dira.',
 );
 const bankLabel = t('Propuesta', 'Proposamena');
+
+const quoteFor = () => p.location || '';
+const quoteScope = (code) => (code ? find(code)?.ref || code : t('Común', 'Guztientzat'));
+const costType = (q) =>
+  q.frequency === 'annual' ? t('Anual', 'Urtekoa') : t('Inicial', 'Hasierakoa');
+const originOf = (q) =>
+  q.source
+    ? t('Oferta', 'Eskaintza') + ' · ' + q.source
+    : t('Estimación propia', 'Norberaren estimazioa');
+const overdue = (q) => q.until && q.until < today();
+const relevantQuote = (q) => !q.site || q.site === quoteFor();
+function quoteSummary() {
+  const b = budget(p);
+  const inputs = p.extras.map((q, i) => ({ ...q, i }));
+  if (!inputs.length) return '';
+  return (
+    inputs
+      .map(
+        (q) => `<div class="qLine">
+    <strong>${esc(q.name)} · ${cents(q.amount)} · ${costType(q)}</strong>
+    <p>${esc(originOf(q))} · ${esc(quoteScope(q.site))}${q.until ? ' · ' + t('Válida hasta', 'Baliozkoa data honetara arte') + ' ' + day(q.until) : ''}</p>
+    ${!relevantQuote(q) ? tag(t('Otra ubicación. Fuera del cálculo.', 'Beste kokapen bat. Kalkulutik kanpo.'), true) : overdue(q) ? tag(t('Caducada. Se mantiene como estimación.', 'Iraungita. Estimazio gisa mantendu da.'), true) : ''}
+    ${btn('removeCost:' + q.i, t('Quitar', 'Kendu'), 'x', 'quiet')}</div>`,
+      )
+      .join('') +
+    row(t('Inicial añadido', 'Gehitutako hasierakoa'), cents(b.extraInitial)) +
+    row(t('Anual añadido', 'Gehitutako urtekoa'), cents(b.extraAnnual))
+  );
+}
+function quoteLedger() {
+  return panel(
+    t('Ofertas y costes adicionales', 'Eskaintzak eta kostu gehigarriak'),
+    `<p>${t('Desglosa acometidas, dirección de obra, urbanización, seguros o mantenimiento. Estos importes se suman al presupuesto. Evita repetirlos en las demás partidas.', 'Zehaztu hartuneak, obra-zuzendaritza, urbanizazioa, aseguruak edo mantentzea. Kopuru hauek aurrekontuari gehitzen zaizkio. Ez errepikatu beste partidetan.')}</p>
+      <div id="quoteSummary" aria-live="polite">${quoteSummary()}</div>
+      ${foldout(
+        t('Añadir una partida', 'Gehitu partida'),
+        `<form id="costOffer">${fields(
+          `<label>${t('Concepto', 'Kontzeptua')}<input required name="concept" maxlength="80"></label>`,
+          `<label>${t('Importe sin IVA', 'Zenbatekoa BEZik gabe')} (€)<input name="eur" required type="number" step=".01" min="0.01" max="1000000000"></label>`,
+          `<label>${t('Periodicidad', 'Maiztasuna')}<select name="period"><option value="initial">${t('Pago inicial', 'Hasierako ordainketa')}</option><option value="annual">${t('Gasto anual', 'Urteko gastua')}</option></select></label>`,
+          `<label>${t('Ubicación', 'Kokapena')}<select name="site">${siteOf() ? `<option value="${esc(quoteFor())}">${refName(siteOf())}</option>` : ''}<option value="">${t('Común a todas', 'Kokapen guztietarako')}</option></select></label>`,
+          `<label>${t('Proveedor y referencia de la oferta', 'Hornitzailea eta eskaintzaren erreferentzia')}<input name="source" placeholder="${t('Vacío si es estimación', 'Hutsik, estimazioa bada')}" maxlength="100"></label>`,
+          `<label>${t('Válida hasta', 'Balio-epea')}<input name="until" type="date"></label>`,
+        )}
+        <button type="submit" class="btn dark">${t('Sumar al presupuesto', 'Gehitu aurrekontuari')}</button></form>`,
+      )}`,
+    'file-spreadsheet',
+  );
+}
+function quoteStats() {
+  const parts = p.extras.filter(relevantQuote);
+  if (!parts.length) return '';
+  const due = parts.filter(overdue).length;
+  return (
+    `<section class="panel"><h2>${t('Detalle de costes añadidos', 'Gehitutako kostuen xehetasuna')}</h2><p>${t('Se incluyen en los totales del proyecto. Las ofertas sin vigencia confirmada se mantienen como estimación.', 'Proiektuaren guztizkoetan sartuta. Indarraldia egiaztatu gabeko eskaintzak estimazio gisa mantentzen dira.')}</p>` +
+    ['initial', 'annual']
+      .map((k) => {
+        const total = parts.filter((q) => q.frequency === k),
+          sum = (list) => list.reduce((v, q) => v + q.amount, 0);
+        const valid = total.filter((q) => q.source && q.until && !overdue(q));
+        return total.length
+          ? row(
+              costType(total[0]) +
+                ' · ' +
+                t('oferta vigente / añadido', 'indarreko eskaintza / gehitua'),
+              cents(sum(valid)) + ' / ' + cents(sum(total)),
+            )
+          : '';
+      })
+      .join('') +
+    (due
+      ? note(
+          t('Renueva las ofertas caducadas', 'Berritu iraungitako eskaintzak') + ' · ' + due,
+          true,
+        )
+      : '') +
+    parts
+      .map((q) =>
+        row(
+          esc(q.name) + ' · ' + costType(q),
+          cents(q.amount) + ' · ' + esc(originOf(q)) + (q.until ? ' · ' + day(q.until) : ''),
+        ),
+      )
+      .join('') +
+    `<div class="actions launch">${link('#costes', titles.costes, 'calculator')}</div></section>`
+  );
+}
+function addReceipt(form) {
+  if (p.extras.length >= 60)
+    return message(
+      t(
+        'El proyecto ya tiene 60 partidas adicionales.',
+        'Proiektuak 60 partida gehigarri ditu.',
+      ),
+    );
+  const fd = new FormData(form),
+    name = fd.get('concept').trim();
+  if (!name) return message(t('Introduce el concepto.', 'Adierazi kontzeptua.'));
+  p.extras.push({
+    name,
+    amount: +fd.get('eur'),
+    frequency: fd.get('period'),
+    source: fd.get('source').trim(),
+    until: fd.get('until'),
+    site: fd.get('site'),
+  });
+  form.reset();
+  form.closest('details').open = false;
+  updateReceipts();
+}
+function updateReceipts() {
+  persist();
+  $('#quoteSummary').innerHTML = quoteSummary();
+  redraw();
+  $('#quoteSummary').scrollIntoView({ block: 'nearest' });
+}
+
 function costs() {
   const a = find(p.location);
   return (
@@ -880,8 +1049,8 @@ function costs() {
         'Hasi dituzun datuekin. Hasierako gastua, jardueraren kostua eta finantzaketaren eragina ikusiko dituzu.',
       ),
     ) +
-    `<div class="layout"><div>${panel(t('Inversión inicial', 'Hasierako inbertsioa'), fields(a ? quote(a) : cashField('land', costNames.land), ...['construction', 'equipment', 'other'].map((k) => cashField(k, costNames[k])), cashField('once', t('Impuestos y tasas iniciales', 'Hasierako zergak eta tasak')), cashField('buffer', t('Reserva para circulante', 'Zirkulatzailerako erreserba'))) + (a ? `<p>${t('Si dejas el precio vacío se usa el general', 'Prezioa hutsik uzten baduzu orokorra aplikatzen da')} · ${money(+p.land)}</p>` : '') + link(atlas('prices'), t('Consultar referencias históricas', 'Erreferentzia historikoak kontsultatu'), 'chart-column-big', 'out'), 'warehouse')}
-  ${panel(
+    `<div class="layout"><div>${panel(t('Inversión inicial', 'Hasierako inbertsioa'), fields(a ? quote(a) : cashField('land', costNames.land), ...['construction', 'equipment', 'other'].map((k) => cashField(k, costNames[k])), cashField('once', t('Impuestos y tasas iniciales', 'Hasierako zergak eta tasak')), cashField('buffer', t('Reserva para circulante', 'Zirkulatzailerako erreserba'))) + (a && !a.market ? `<p>${t('Si dejas el precio vacío se usa el general', 'Prezioa hutsik uzten baduzu orokorra aplikatzen da')} · ${money(+p.land)}</p>` : '') + link(atlas('prices'), t('Consultar referencias históricas', 'Erreferentzia historikoak kontsultatu'), 'chart-column-big', 'out'), 'warehouse')}
+  ${quoteLedger()}${feeInputs()}${panel(
     t('Gastos de funcionamiento', 'Funtzionamendu-gastuak'),
     fields(
       field('jobs', t('Personas', 'Pertsonak'), '', 1e6, 1),
@@ -897,7 +1066,7 @@ function costs() {
     ) +
       `<p>${t('Incluye seguros, mantenimiento, gas, transporte y otros costes de explotación en el importe anual.', 'Sartu aseguruak, mantentzea, gasa, garraioa eta beste gastu batzuk urteko zenbatekoan.')}</p>` +
       link(
-        map({ energia: 1, ref: p.location }),
+        map({ energia: 1, ref: a?.market ? '' : p.location }),
         t('Estimar consumos con el simulador', 'Kontsumoak kalkulatu simulagailuarekin'),
         'zap',
         'out',
@@ -935,7 +1104,9 @@ function gaps() {
     if (yes) list.push(s);
   };
   lack(
-    !selectedQuote(find(p.location) || { code: '' }) && p.land === '' && p.rent === '',
+    !selectedQuote(find(p.location) || { code: '' }) &&
+      (siteOf()?.market || p.land === '') &&
+      p.rent === '',
     t('Precio o alquiler', 'Prezioa edo alokairua'),
   );
   lack(p.jobs === '' || (+p.jobs && p.pay === ''), t('Personal', 'Langileak'));
@@ -1166,24 +1337,8 @@ function grants() {
         'Egiaztatu oinarriak kontratatu edo obrak hasi aurretik. Sartu zure kasuko zenbatekoak.',
       ),
     ) +
-    `<div class="layout"><div>${panel(
-      t('Dónde buscar ayudas', 'Non bilatu laguntzak'),
-      [
-        [
-          t('Inversión y competitividad', 'Inbertsioa eta lehiakortasuna'),
-          src.dfa,
-          t('Diputación Foral de Álava', 'Arabako Foru Aldundia'),
-        ],
-        [t('Industria y transformación', 'Industria eta eraldaketa'), src.spr, 'SPRI'],
-        [t('Eficiencia y renovables', 'Eraginkortasuna eta berriztagarriak'), src.eve, 'EVE'],
-        [t('Buscador estatal', 'Estatuko bilatzailea'), src.state, 'Administración General'],
-        [t('Programas europeos', 'Europako programak'), src.eu, 'Funding & Tenders'],
-      ]
-        .map(([label, url, k]) => row(label, ext(url, k)))
-        .join('') +
-        `<p>${t('Comprueba plazo, tamaño de empresa, ubicación, gastos admitidos, compatibilidad y calendario de cobro. Son buscadores oficiales. La elegibilidad se introduce manualmente.', 'Begiratu epea, enpresaren tamaina, kokapena, gastu onartuak, bateragarritasuna eta kobrantzak. Bilatzaile ofizialak dira. Hautagarritasuna eskuz sartzen da.')}</p>`,
-      'search',
-    )}
+    funding() +
+    `<div class="layout"><div>
   ${panel(t('Simular una convocatoria', 'Deialdi bat simulatu'), fields(txt('aidName', t('Programa', 'Programa')), select('category', t('Partida financiable', 'Partida finantzagarria'), costNames), select('allowed', t('¿Las bases admiten este gasto?', 'Oinarriek gastua onartzen dute?'), { unknown: pending, no: t('No', 'Ez'), yes: t('Sí, lo he comprobado', 'Bai, egiaztatu dut') }), cashField('eligible', t('Gasto admitido por las bases', 'Onartutako gastua')), cashField('aid', t('Ayuda que solicitarías', 'Eskatuko zenukeen laguntza')), pct('chance', t('Probabilidad que estimas', 'Ustezko probabilitatea')), field('receive', t('Año de cobro', 'Kobrantza urtea'), '', 40, 1, 1)) + `<p>${t('La estimación se limita al gasto admitido y presupuestado. El cobro se imputa al final del año elegido.', 'Estimazioa onartutako eta aurrekontuko gastura mugatzen da. Kobrantza urtearen amaieran sartzen da.')}</p>`, 'badge-euro')}
   ${panel(t('Fiscalidad de tu ubicación', 'Zure kokapeneko zergak'), `<p>${t('Pide al ayuntamiento las liquidaciones de obras (ICIO), bienes inmuebles (IBI), actividades (IAE), tasas y posibles bonificaciones. Confirma con tu asesoría el impuesto sobre sociedades aplicable. Introduce importes netos, sin duplicar partidas.', 'Eskatu udalari obren, higiezinen eta jardueren likidazioak, tasak eta hobariak. Egiaztatu aholkularitzarekin sozietateen gaineko zerga. Sartu zenbateko garbiak behin bakarrik.')}</p>` + fields(cashField('once', t('Al instalarse', 'Ezartzean')), cashField('tax', t('Cada año', 'Urtero'))) + ext(src.tax, t('Hacienda Foral de Álava', 'Arabako Foru Ogasuna')), 'file-text')}</div>
   <aside id="financials">${grantSummary()}</aside></div><div id="scenarios">${horizons()}</div>`
@@ -1382,7 +1537,7 @@ function energy() {
         `<p>${routeAdvice}</p>`,
       'zap',
     )}</div>
-  <aside>${panel(t('Estudiar alternativas', 'Aukerak aztertu'), `<div class="stack">${link(map({ energia: 1, ref: a?.code || '' }), t('Simular energía y autoconsumo', 'Energia eta autokontsumoa simulatu'), 'sun')}${link(atlas('power'), t('Generación en Álava', 'Sorkuntza Araban'), 'factory')}${link('#costes', titles.costes, 'calculator')}${link('#ayudas', titles.ayudas, 'badge-euro')}${link('#fuentes', titles.fuentes, 'history')}</div>`)}</aside></div>`
+  <aside>${panel(t('Estudiar alternativas', 'Aukerak aztertu'), `<div class="stack">${link(map({ energia: 1, ref: a?.market ? '' : a?.code || '' }), t('Simular energía y autoconsumo', 'Energia eta autokontsumoa simulatu'), 'sun')}${link(atlas('power'), t('Generación en Álava', 'Sorkuntza Araban'), 'factory')}${link('#costes', titles.costes, 'calculator')}${link('#ayudas', titles.ayudas, 'badge-euro')}${link('#fuentes', titles.fuentes, 'history')}</div>`)}</aside></div>`
   );
 }
 function tasks() {
@@ -1473,7 +1628,7 @@ function tasks() {
       ),
       src.ura,
     );
-  if (p.pollution || p.activity === 'industry')
+  if (p.pollution || ['industry', 'workshop', 'wine', 'food'].includes(p.activity))
     add(
       1,
       'aai',
@@ -1484,7 +1639,7 @@ function tasks() {
       ),
       'https://www.euskadi.eus/informacion/aai/web01-tramite/es/',
     );
-  if (p.chemicals)
+  if (p.chemicals || +p.hazard > 0)
     add(
       1,
       'seveso',
@@ -1495,7 +1650,7 @@ function tasks() {
       ),
       src.risk,
     );
-  if (p.food || p.activity === 'food')
+  if (p.food || ['food', 'wine'].includes(p.activity))
     add(
       2,
       'food',
@@ -1598,8 +1753,9 @@ function permits() {
       projectLink(),
     ) +
     selectSite() +
+    `<div id="permitGuide">${legalBlock()}</div>` +
     `<div class="layout"><div>${panel(t('¿Qué incluye la actividad?', 'Zer hartzen du jarduerak?'), select('activity', t('Actividad', 'Jarduera'), projectTypes) + processChoices(), 'factory')}<div id="tasks">${checklist()}</div></div>
-  <aside>${panel(t('Calendario de apertura', 'Irekiera-egutegia'), `<p>${t('Usa tus plazos en meses. Se supone que la conexión se tramita en paralelo con permisos y obra. Se añade el retraso del presupuesto.', 'Erabili zure epeak hilabetetan. Konexioa baimenekin eta obrekin batera izapidetzen dela jo da. Aurrekontuko atzerapena gehitzen da.')}</p>` + fields(...Object.entries(timeNames).map(([k, label]) => field(k, label, months, 240, 1)), txt('target', t('Fecha deseada', 'Helburuko data'), '', 'date')) + `<div id="eta">${eta()}</div>`, 'history')}${link('#costes', t('Calcular el coste de un retraso', 'Atzerapenaren kostua kalkulatu'), 'calculator')}</aside></div>`
+  <aside>${panel(t('Calendario de apertura', 'Irekiera-egutegia'), `<p>${t('Usa tus plazos en meses. Se supone que la conexión se tramita en paralelo con permisos y obra. Se añade el retraso del presupuesto.', 'Erabili zure epeak hilabetetan. Konexioa baimenekin eta obrekin batera izapidetzen dela jo da. Aurrekontuko atzerapena gehitzen da.')}</p>` + txt('target', t('Apertura objetivo', 'Irekiera-helburua'), '', 'date') + fields(...Object.entries(timeNames).map(([k, label]) => field(k, label, months, 240, 1)), txt('target', t('Fecha deseada', 'Helburuko data'), '', 'date')) + `<div id="eta">${eta()}</div>`, 'history')}${link('#costes', t('Calcular el coste de un retraso', 'Atzerapenaren kostua kalkulatu'), 'calculator')}</aside></div>`
   );
 }
 
@@ -1623,7 +1779,14 @@ function sources() {
       t('Inventario industrial', 'Industria-inbentarioa'),
       `<p>${levels}</p>` +
         row('AAD · GeoAraba · 13/12/2026', ext(src.geo, t('Fuente', 'Iturria'))) +
-        row(t('Referencias únicas', 'Erreferentzia bakarrak'), rows.length) +
+        row(
+          t('Referencias únicas AAD', 'AADren erreferentzia bakarrak'),
+          rows.filter((a) => !a.market).length,
+        ) +
+        row(
+          t('Anuncios privados · 28/12/2026', 'Iragarki pribatuak · 2026/12/28'),
+          link('#mercado', market.length + ' ↗'),
+        ) +
         row(t('Geometrías disponibles', 'Geometria eskuragarriak'), g) +
         row(
           t('Cruces cartográficos', 'Gainjartze kartografikoak'),
@@ -1704,6 +1867,10 @@ function report() {
         ),
     ) +
     briefNotice() +
+    '<div class="actions noPrint">' +
+    docBtn() +
+    '</div>' +
+    roadmap(true) +
     `<div class="layout equal"><div>${panel(
       t('Proyecto', 'Proiektua'),
       row(
@@ -1737,10 +1904,25 @@ function report() {
     t('Partidas iniciales', 'Hasierako partidak'),
     Object.entries(costNames)
       .map(([k, l]) =>
-        row(l, k === 'land' ? money(b.property) : p[k] === '' ? missing : money(+p[k])),
+        row(
+          l,
+          k === 'land'
+            ? b.property || selectedQuote(a || {}) || (!a?.market && has(p.land))
+              ? money(b.property)
+              : missing
+            : p[k] === ''
+              ? missing
+              : money(+p[k]),
+        ),
       )
       .join('') +
-      row(t('Tributos iniciales', 'Hasierako zergak'), money(+p.once)) +
+      row(
+        t('Tributos iniciales', 'Hasierako zergak'),
+        has(p.once) || b.municipal ? money(+p.once + b.municipal) : missing,
+      ) +
+      (b.extraInitial
+        ? row(t('Partidas adicionales', 'Partida gehigarriak'), cents(b.extraInitial))
+        : '') +
       row(t('Fondos propios', 'Baliabide propioak'), money(+p.equity)) +
       row(profitCaption, p.revenue === '' ? missing : money(+p.revenue)) +
       row(t('Ayuda', 'Laguntza'), esc(p.aidName) || '—') +
@@ -1767,6 +1949,30 @@ function routeChange(top = true) {
     id = '';
   }
   loadLists();
+  if (['proyecto', 'asesor'].includes(route) && id) {
+    if (find(id)) bindSite(id);
+    else if (/^p[0-9]+$/.test(id)) {
+      const zone = d.data.parks.find((a) => 'p' + a.id === id);
+      if (zone) {
+        p.zoneId = String(zone.id);
+        p.town = zone.code;
+        p.location = '';
+        p.siteTown = '';
+        p.includeFees = false;
+        persist();
+      }
+    }
+    history.replaceState(null, '', location.pathname + location.search + '#' + route);
+    id = '';
+  }
+  if (route === 'mercado' || route === 'guardados' || (route === 'espacios' && top)) {
+    origin = route === 'mercado' ? 'market' : 'all';
+    if (route === 'mercado') {
+      mode = 'all';
+      q = '';
+      page = 1;
+    }
+  }
   if (route === 'comparar' && id) {
     chosen = [...new Set(id.split('|'))].filter(find).slice(0, 4);
   }
@@ -1776,6 +1982,8 @@ function routeChange(top = true) {
   }
   const pages = {
     inicio: home,
+    mercado: inventory,
+    asesor: advisorPage,
     entorno: around,
     estudio: studio,
     solvencia: solvency,
@@ -1812,6 +2020,8 @@ function routeChange(top = true) {
       });
   };
   updateExpansion();
+  conditions();
+  mount('#catalog', catalogView);
   mount('#plant', mountStudio);
   mount('#near', mountArea);
   mount('#commute', transportComparison);
@@ -1835,6 +2045,12 @@ function routeChange(top = true) {
   }
 }
 function redraw() {
+  conditions();
+  if ($('#nextAction')) $('#nextAction').innerHTML = adviceTeaser();
+  if ($('#permitGuide')) $('#permitGuide').innerHTML = legalBlock();
+  if ($('#matches')) $('#matches').innerHTML = matched();
+  if ($('#feeResults')) $('#feeResults').innerHTML = feeResults();
+
   updateExpansion();
   if ($('#health')) $('#health').innerHTML = diagnosis();
   if ($('#list')) {
@@ -1866,6 +2082,11 @@ function syncForm(e) {
     { field: key, price, done } = el.dataset;
   if (el.id === 'search') {
     q = el.value;
+    redraw();
+    return;
+  }
+  if (el.id === 'origin') {
+    origin = el.value;
     redraw();
     return;
   }
@@ -1901,6 +2122,7 @@ function syncForm(e) {
     return;
   }
   el.removeAttribute('aria-invalid');
+  if (key === 'town' && p.zoneId) p.zoneId = '';
   if (key) p[key] = el.type === 'checkbox' ? el.checked : el.value;
   if (price) {
     if (el.value === '') delete p.prices[price];
@@ -2045,6 +2267,43 @@ async function actions(e) {
         },
       );
       break;
+    case 'removeCost':
+      p.extras.splice(+k, 1);
+      updateReceipts();
+      break;
+    case 'draft':
+    case 'pack':
+      try {
+        await expediente(key === 'draft' ? 'Ayuda-' + k : '');
+      } catch (e) {
+        console.error(e);
+        message(
+          t(
+            'No se pudo crear el expediente. Vuelve a intentarlo.',
+            'Ezin izan da espedientea sortu. Saiatu berriro.',
+          ),
+        );
+      }
+      break;
+    case 'four':
+      if (p.permit !== '' && +p.permit !== 4)
+        verify(
+          t(
+            'Cambiar la hipótesis de permisos a cuatro meses',
+            'Aldatu baimenen hipotesia lau hilabetera',
+          ),
+          () => {
+            p.permit = 4;
+            persist();
+            location.hash = 'tramites';
+          },
+        );
+      else {
+        p.permit = 4;
+        persist();
+        location.hash = 'tramites';
+      }
+      break;
     case 'filters': {
       const open = $('.searchPanel').classList.toggle('expanded');
       el.setAttribute('aria-expanded', String(open));
@@ -2103,12 +2362,14 @@ async function actions(e) {
       break;
     case 'choose':
     case 'costsite':
-      p.location = k;
-      persist();
+      bindSite(k);
       location.hash = key === 'choose' ? 'proyecto' : 'bancos';
       break;
     case 'detach':
       p.location = '';
+      p.zoneId = '';
+      p.siteTown = '';
+      p.includeFees = false;
       persist();
       routeChange(false);
       break;
@@ -2122,7 +2383,22 @@ async function actions(e) {
       const list = read('myProjects', [], true);
       const label =
         (p.title || projectTypes[p.activity]) + ' · ' + new Date().toLocaleString('es-ES');
-      if (!store('myProjects', [{ label, p }, ...list], true))
+      if (
+        !store(
+          'myProjects',
+          [
+            {
+              label,
+              p,
+              own: siteOf()?.custom
+                ? read('privateOffers', []).find((x) => 'M-' + x[0] === p.location)
+                : null,
+            },
+            ...list,
+          ],
+          true,
+        )
+      )
         return message(t('No se pudo guardar la copia.', 'Ezin izan da kopia gorde.'));
       routeChange(false);
       message(t('Copia guardada en este navegador.', 'Kopia nabigatzaile honetan gorde da.'));
@@ -2139,7 +2415,14 @@ async function actions(e) {
       });
       break;
     case 'load':
-      verify(replaceDraft, () => changePlan(read('myProjects', [], true)[k]?.p));
+      verify(replaceDraft, () => {
+        const e = read('myProjects', [], true)[k];
+        if (e?.own && !find(e.p.location)) {
+          store('privateOffers', [e.own, ...read('privateOffers', [])]);
+          rows = [...rows.filter((x) => !x.market), ...marketRows()];
+        }
+        changePlan(e?.p);
+      });
       break;
     case 'schedule':
       downloadSchedule();
@@ -2329,25 +2612,38 @@ function trail() {
       : ['estudio', 'entorno'].includes(route)
         ? find(id) || find(p.location)
         : find(p.location);
-  const near = a?.xy ? nearLink(a.code) : '#entorno';
+  const near = a?.market
+    ? helpLink(a)
+    : a?.xy
+      ? nearLink(a.code)
+      : p.zoneId
+        ? nearLink('p' + p.zoneId)
+        : '#entorno';
   const plant = a?.kind === 0 && a.thumb ? planLink(a.code) : '#estudio';
   const links = [
-    ['proyecto', titles.proyecto],
+    ['proyecto', titles.proyecto, route === 'ficha' && a ? goProject(a.code) : '#proyecto'],
+    [
+      'asesor',
+      t('Hoja de ruta', 'Ibilbidea'),
+      route === 'ficha' && a ? '#asesor/' + encodeURIComponent(a.code) : '#asesor',
+    ],
     ['espacios', titles.espacios],
     ['entorno', t('Entorno', 'Ingurunea'), near],
-    ['estudio', t('Implantación 3D', '3D kokapena'), plant],
+    ...(a && !a.thumb ? [] : [['estudio', t('Diseño 3D', '3D diseinua'), plant]]),
     ['costes', t('Presupuesto', 'Aurrekontua')],
+    ['ayudas', t('Ayudas', 'Laguntzak')],
     ['solvencia', t('Crédito', 'Kreditua')],
     ['informe', titles.informe],
   ];
   const current =
     {
       ficha: 'espacios',
+      mercado: 'espacios',
       guardados: 'espacios',
       comparar: 'espacios',
       territorio: 'entorno',
       bancos: 'solvencia',
-      ayudas: 'costes',
+      mercado: 'espacios',
     }[route] || route;
   return `<nav class="trail" aria-label="${t('Pasos del proyecto', 'Proiektuaren urratsak')}">${links.map(([k, label, h], i) => `<a ${k === current ? 'aria-current="step"' : ''} href="${esc(h || '#' + k)}"><i>${i + 1}</i>${label}</a>`).join('')}</nav>`;
 }
@@ -2448,7 +2744,34 @@ async function mountArea(root) {
     ? id
     : Object.hasOwn(data.sites, p.location)
       ? p.location
-      : standard().code;
+      : Object.hasOwn(data.sites, 'p' + p.zoneId)
+        ? 'p' + p.zoneId
+        : siteOf()?.zone
+          ? 'p' + siteOf().zone
+          : standard().code;
+  if ((!id || id === p.location) && siteOf()?.market && !siteOf().zone) {
+    root.innerHTML =
+      note(
+        t(
+          'Falta una ubicación exacta. Consulta el municipio o selecciona un polígono para estudiar su entorno.',
+          'Kokapen zehatza falta da. Kontsultatu udalerria edo hautatu industrialde bat haren ingurunea aztertzeko.',
+        ),
+      ) +
+      link(helpLink(siteOf()), titles.territorio, 'building-2') +
+      '<div class="pickers">' +
+      select(
+        'parkChoice',
+        t('Polígono industrial', 'Industrialdea'),
+        Object.fromEntries([['', pending], ...parks.map((o) => ['p' + o.id, o.name])]),
+        '',
+        true,
+      ) +
+      '</div>';
+    $('#parkChoice').onchange = (e) => {
+      if (e.target.value) location.hash = 'entorno/' + e.target.value;
+    };
+    return;
+  }
   const site = data.sites[key],
     park = parks.find((o) => o.id === site.park),
     a = find(key),
@@ -2497,7 +2820,7 @@ async function mountArea(root) {
   ]);
   const role = a ? refName(a) : esc(park.name);
   root.innerHTML =
-    `<div class="pickers">${select('parkChoice', t('Polígono industrial', 'Industrialdea'), parkChoices, 'p' + park.id, true)}${select('unitChoice', t('Ubicación', 'Kokapena'), siteChoices, key, true)}<div class="actions">${a ? link(slug(a), titles.ficha, 'land-plot') : link('#territorio/' + park.code, titles.territorio, 'building-2')}${a?.kind === 0 ? link(planLink(a.code), titles.estudio, 'box', 'btn dark') : ''}</div></div>
+    `<div class="pickers">${select('parkChoice', t('Polígono industrial', 'Industrialdea'), parkChoices, 'p' + park.id, true)}${select('unitChoice', t('Ubicación', 'Kokapena'), siteChoices, key, true)}<div class="actions">${link(goProject(a?.code || 'p' + park.id), t('Crear proyecto aquí', 'Sortu proiektua hemen'), 'briefcase-business', 'btn dark')}${a ? link(slug(a), titles.ficha, 'land-plot') : link('#territorio/' + park.code, titles.territorio, 'building-2')}${a?.kind === 0 ? link(planLink(a.code), titles.estudio, 'box', 'btn dark') : ''}</div></div>
     ${!id && p.location !== key ? note(t('Ejemplo en Júndiz. Cambia la ubicación arriba para explorar otra zona.', 'Jundizko adibidea. Aldatu goiko kokapena beste eremu bat aztertzeko.')) : ''}
     <div class="nearStats"><div><small>${a ? t('Espacio', 'Espazioa') : t('Polígono', 'Industrialdea')}</small><strong>${role}</strong></div><div><small>${t('Autobús más próximo', 'Autobusik hurbilena')}</small><strong>${met(stops.find((s) => s[4] === '3')?.[1])}</strong></div><div><small>${t('Vía ciclista', 'Bizikleta-bidea')}</small><strong>${met(dist)}</strong></div><div><small>${park.companies != null ? t('Empresas · GeoAraba', 'Enpresak · GeoAraba') : t('Puntos de actividad · OSM', 'Jarduera-puntuak · OSM')}</small><strong>${park.companies ?? (firms.length || '—')}</strong></div></div>
     <div class="layout district"><div><div id="industryMap" aria-label="${t('Mapa del entorno', 'Ingurunearen mapa')}"></div><div class="legend"><span>● ${t('Ubicación', 'Kokapena')}</span><span>● ${t('Transporte', 'Garraioa')}</span><span>━ ${t('Bidegorri o vía ciclista', 'Bidegorria edo bizikleta-bidea')}</span><span>● ${t('Actividad', 'Jarduera')}</span></div>
@@ -2814,6 +3137,21 @@ function surroundings(a) {
 }
 
 function studio() {
+  if (!id && siteOf()?.market)
+    return (
+      info(
+        titles.estudio,
+        t(
+          'Para diseñar sobre esta oferta hacen falta límites verificados. Elige otra parcela con geometría o solicita al vendedor el plano y la referencia catastral.',
+          'Eskaintza honetan diseinatzeko muga egiaztatuak behar dira. Aukeratu geometria duen beste lurzati bat edo eskatu planoa eta katastro-erreferentzia.',
+        ),
+        planBtn(),
+      ) +
+      contextBox() +
+      link('#espacios', titles.espacios, 'land-plot') +
+      ' ' +
+      docBtn()
+    );
   const a =
     plots().find((a) => a.code === (id || p.location || read('draft3d', {})?.id)) ||
     plots().find((a) => a.code === p.modelCode) ||
@@ -2957,6 +3295,9 @@ async function mountStudio(root) {
     const keep = () => {
       Object.assign(p, {
         location: a.code,
+        siteTown: a.town,
+        includeFees: p.location === a.code && p.includeFees,
+        premises: String(v.w * v.d),
         modelCode: a.code,
         modelValues: JSON.stringify({ ...v, solar: opts.solar }),
         buildPrice: $('#buildPrice').value,
@@ -3184,6 +3525,1102 @@ async function transportComparison(el) {
   );
 }
 
+const names = {
+  unknown: t('Por definir', 'Zehazteke'),
+  self: t('Autónomo/a', 'Autonomoa'),
+  small: t('Microempresa o pyme', 'Mikroenpresa edo ETEa'),
+  large: t('Gran empresa', 'Enpresa handia'),
+};
+const pathLabel = t('Mi hoja de ruta', 'Nire ibilbide-orria');
+const goProject = (code) => '#proyecto/' + encodeURIComponent(code);
+const planBtn = () => link('#asesor', pathLabel, 'compass', 'btn dark');
+const today = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
+const day = (iso) =>
+  iso
+    ? new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'eu' ? 'eu-ES' : 'es-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : pending;
+const siteOf = () => find(p.location);
+const marketNote = (a) =>
+  ({
+    rent: t(
+      'Alquiler llave en mano. Introduce la renta mensual cuando recibas la oferta.',
+      'Giltza eskuko alokairua. Sartu hileko errenta eskaintza jasotzean.',
+    ),
+    partial: t(
+      'El anuncio indica solo 13.826 m² industriales útiles sobre 37.269 m². Verifica ubicación y calificación.',
+      'Iragarkiak 37.269 m²-tik 13.826 m² erabilgarri industrial aipatzen ditu. Egiaztatu kokapena eta kalifikazioa.',
+    ),
+    repeat: t(
+      'Hay otra referencia de igual superficie en Los Llanos. Comprueba si es la misma finca.',
+      'Azalera bereko beste erreferentzia bat dago Los Llanosen. Egiaztatu finka bera den.',
+    ),
+    services: t(
+      'Uso terciario anunciado. Verifica la compatibilidad con tu actividad.',
+      'Hirugarren sektoreko erabilera iragarria. Egiaztatu bateragarritasuna.',
+    ),
+    surface: t(
+      'La ficha indica 1.600 m² y la descripción 1.900 m². Se usa la cifra menor hasta confirmar.',
+      'Fitxak 1.600 m² dio eta deskribapenak 1.900 m². Txikiena erabili da egiaztatu arte.',
+    ),
+    urban: t(
+      'Suelo urbanizable. Solicita estado de gestión y cargas de urbanización.',
+      'Lurzoru urbanizagarria. Eskatu kudeaketa-egoera eta urbanizazio-kargak.',
+    ),
+    verify: t(
+      'El anunciante menciona el polígono de Lantarón con dirección aproximada. Confirma el municipio antes de calcular tasas.',
+      'Iragarkiak Lantarongo industrialdea aipatzen du, kokapen hurbilduarekin. Egiaztatu udalerria tasak kalkulatu aurretik.',
+    ),
+  })[a.limit] || '';
+const askPrice = (a) =>
+  a.ask
+    ? money(a.ask) + ' · ' + fmt(a.ask / (a.gross || a.size), 2) + ' €/m²'
+    : a.limit === 'rent'
+      ? t('Alquiler a consultar', 'Alokairua kontsultatu')
+      : t('Precio a consultar', 'Prezioa kontsultatu');
+function marketRows() {
+  const local = read('privateOffers', []);
+  const manual = Array.isArray(local)
+    ? local
+        .filter(
+          (x) =>
+            Array.isArray(x) &&
+            /^EXT-\d{13}$/.test(x[0]) &&
+            places[x[1]] &&
+            typeof x[2] === 'string' &&
+            Number.isFinite(x[3]) &&
+            x[3] > 0 &&
+            (x[4] == null || Number.isFinite(x[4])),
+        )
+        .slice(0, 40)
+    : [];
+  return [...market, ...manual].map(
+    ([ref, town, title, area, ask, zone, limit, seller, url]) => {
+      const city = places[town],
+        code = 'M-' + ref,
+        custom = ref.startsWith('EXT-');
+      const who = custom ? t('Mi oferta', 'Nire eskaintza') : seller || 'Ucieza';
+      return {
+        code,
+        town,
+        city,
+        ref,
+        park: title,
+        title,
+        kind: 0,
+        size: limit === 'partial' ? 13826 : area,
+        gross: area,
+        ask,
+        zone: custom ? null : zone,
+        limit: custom ? '' : limit,
+        seller: who,
+        market: true,
+        custom,
+        source: custom ? '' : url || 'https://www.ucieza.net/pabellones/' + ref,
+        km: Array(5).fill(null),
+        xy: null,
+        search: fold(
+          [
+            city,
+            title,
+            ref,
+            who,
+            'parcela suelo mercado privado lurzaila lurzorua merkatua',
+          ].join(' '),
+        ),
+      };
+    },
+  );
+}
+function bindSite(code) {
+  const a = find(code);
+  if (!a) return;
+  if (p.location !== a.code) {
+    p.includeFees = false;
+    if (p.zoneId) p.town = a.town;
+    p.zoneId = '';
+  }
+  p.location = a.code;
+  p.siteTown = a.town || '';
+  if (a.custom && a.ask && p.prices[a.code] === undefined) p.prices[a.code] = a.ask;
+  persist();
+}
+function contextBox(a = siteOf()) {
+  if (!a) {
+    const park = d.data.parks.find((n) => n.id === +p.zoneId);
+    return `<div class="planPlace"><div><small>${t('Ubicación de partida', 'Hasierako kokapena')}</small><strong>${esc(park?.name || places[p.town] || t('Elige una ubicación', 'Aukeratu kokapena'))}</strong></div><div class="actions">${link(map(park ? { park: park.name } : mapOptions()), t('Abrir el mapa', 'Ireki mapa'), 'map')}${link('#mercado', t('Suelo privado', 'Lurzoru pribatua'), 'land-plot')}</div></div>`;
+  }
+  const coords = a.market
+    ? a.zone
+      ? nearLink('p' + a.zone)
+      : '#territorio/' + a.town
+    : nearLink(a.code);
+  return `<section class="planPlace"><div><small>${esc(a.city)} · ${esc(a.seller)}</small><strong>${refName(a)} · ${size(a)}</strong>${a.market ? `<small>${askPrice(a)} · ${t('Sin deslinde verificado', 'Mugak egiaztatu gabe')}</small>` : ''}</div><div class="actions">${link(slug(a), titles.ficha, 'land-plot')}${a.xy || a.market ? link(coords, t('Zona', 'Eremua'), 'map-pinned') : ''}${a.thumb && a.kind === 0 ? link(planLink(a.code), '3D', 'box') : ''}${btn('detach', t('Quitar', 'Kendu'), 'x', 'quiet')}</div></section>`;
+}
+function offerForm() {
+  return foldout(
+    t('Añadir una oferta que he recibido', 'Jasotako eskaintza gehitu'),
+    `<form id="personalOffer">${fields(`<label>${t('Referencia o nombre', 'Erreferentzia edo izena')}<input name="name" required maxlength="70"></label>`, `<label>${t('Municipio', 'Udalerria')}<select name="town" required>${option({ '': t('Seleccionar', 'Hautatu'), ...townOptions() }, p.town)}</select></label>`, `<label>${t('Superficie del suelo', 'Lurzoruaren azalera')} · m²<input required type="number" step="any" min="1" max="100000000" name="area"></label>`, `<label>${t('Precio de venta', 'Salmenta-prezioa')} · €<input name="amount" type="number" step="any" min="0.01" max="1000000000000"></label>`)}<p class="fine">${t('Puedes comparar hasta 40 ofertas propias en esta pestaña. Evita datos personales. Guarda el proyecto para conservar una copia de la oferta elegida en este navegador.', 'Fitxa honetan 40 eskaintza propio aldera ditzakezu. Saihestu datu pertsonalak. Gorde proiektua hautatutako eskaintza nabigatzailean mantentzeko.')}</p><button class="btn dark">${t('Incorporar y evaluar', 'Gehitu eta ebaluatu')}</button></form>`,
+  );
+}
+function marketToolbar() {
+  return (
+    `<div class="sourcesBar">${select('origin', t('Origen de la oferta', 'Eskaintzaren jatorria'), { all: t('Todos los espacios', 'Espazio guztiak'), public: t('AAD y GeoAraba', 'AAD eta GeoAraba'), market: t('Mercado privado', 'Merkatu pribatua'), price: t('Solo con precio anunciado', 'Iragarritako prezioarekin soilik'), mine: t('Mis ofertas', 'Nire eskaintzak') }, origin, true)}<p class="fine">${t('Los anuncios de mercado se contrastaron el 28/12/2026. Son referencias comerciales, pueden repetirse o retirarse. Sin geometría verificada quedan fuera del plano de parcelas y del simulador 3D.', 'Merkatuko iragarkiak 2026/12/28an egiaztatu ziren. Erreferentzia komertzialak dira eta errepikatu edo ken daitezke. Geometria egiaztatu gabe ez dira lursailen mapan edo 3D simulagailuan ageri.')}</p></div>` +
+    offerForm()
+  );
+}
+let origin = 'all';
+const matchesOrigin = (a) =>
+  origin === 'all' ||
+  (origin === 'public'
+    ? !a.market
+    : origin === 'market'
+      ? a.market
+      : origin === 'mine'
+        ? a.custom
+        : a.market && a.ask);
+const helpLink = (a) => (a.zone ? nearLink('p' + a.zone) : '#territorio/' + a.town);
+function privateDetail(a) {
+  return (
+    info(
+      refName(a),
+      esc(a.city) + ' · ' + size(a),
+      link('#mercado', titles.mercado, 'chevron-left'),
+    ) +
+    `<div class="layout"><div>${panel(
+      t('Análisis de la oferta', 'Eskaintzaren azterketa'),
+      state(a) +
+        (reasonText(a) ? note(reasonText(a), true) : '') +
+        `<h3>${askPrice(a)}</h3>` +
+        row(t('Origen', 'Jatorria'), esc(a.seller)) +
+        row(t('Superficie en la ficha', 'Fitxako azalera'), fmt(a.gross) + ' m²') +
+        (marketNote(a) ? note(marketNote(a), true) : '') +
+        note(
+          t(
+            'Faltan referencia catastral, disponibilidad, titularidad, cargas, uso, capacidad de red y precio final. El área de referencia sirve para estudiar el entorno.',
+            'Katastro-erreferentzia, erabilgarritasuna, titulartasuna, kargak, erabilera, sare-gaitasuna eta azken prezioa falta dira. Erreferentzia-eremua ingurunea aztertzeko da.',
+          ),
+        ) +
+        `<div class="actions launch">${link(goProject(a.code), t('Crear proyecto aquí', 'Sortu proiektua hemen'), 'briefcase-business', 'btn dark')}${link(helpLink(a), t('Estudiar la zona', 'Aztertu eremua'), 'map')}${saveButton(a)}${compareButton(a)}</div>` +
+        (a.source ? `<p>${ext(a.source, a.seller + ' · 28/12/2026')}</p>` : ''),
+      'land-plot',
+    )}
+      ${panel(t('Análisis detallado', 'Azterketa xehatua'), '<div id="singleMatrix">' + matrixTable([a]) + '</div>')}</div><aside>${panel(t('Simulación económica', 'Simulazio ekonomikoa'), quote(a) + `<p>${t('Se toma el precio anunciado si no introduces uno propio. Pide impuestos, comisión y urbanización pendientes por separado.', 'Zure preziorik ezean iragarritakoa erabiliko da. Eskatu zergak, komisioa eta ordaintzeko urbanizazioa bereizita.')}</p>` + btn('costsite:' + a.code, t('Simular financiación', 'Finantzaketa simulatu'), 'calculator'))}</aside></div>`
+  );
+}
+const conditional = (name, body) => `<div data-when="${name}">${body}</div>`;
+function profileFields() {
+  const yn = { ask: t('No lo sé', 'Ez dakit'), yes: t('Sí', 'Bai'), no: t('No', 'Ez') };
+  return panel(
+    t('Perfil para el asesoramiento', 'Aholkularitzarako profila'),
+    fields(
+      select('profile', t('Tipo de solicitante', 'Eskatzaile mota'), names),
+      field(
+        'ageMonths',
+        t('Antigüedad al solicitar', 'Antzinatasuna eskaera egitean'),
+        t('meses', 'hilabete'),
+        1800,
+        1,
+      ),
+      field(
+        'staff',
+        t(
+          'Plantilla equivalente en Álava · últimos 12 meses',
+          'Arabako plantilla baliokidea · azken 12 hilabeteak',
+        ),
+        '',
+        1000000,
+      ),
+      field(
+        'premises',
+        t('Superficie del local o nave', 'Lokalaren edo pabiloiaren azalera'),
+        'm²',
+        1e7,
+      ),
+      select('soilType', t('Clasificación del suelo', 'Lurzoruaren sailkapena'), {
+        ask: pending,
+        industrial: t('Urbano industrial', 'Industriako hiri-lurzorua'),
+        res: t('Urbano residencial', 'Bizitegiko hiri-lurzorua'),
+        other: t('Otro', 'Bestelakoa'),
+      }),
+      select(
+        'environment',
+        t('Anexo ambiental I.A o I.B', 'Ingurumeneko I.A edo I.B eranskina'),
+        {
+          ask: pending,
+          ab: t('Posible autorización autonómica', 'Balizko baimen autonomikoa'),
+          no: t('Descartado por técnico', 'Teknikariak baztertua'),
+        },
+      ),
+    ) +
+      conditional(
+        'workshop',
+        fields(
+          field(
+            'mechanical',
+            t('Potencia instalada sin iluminación', 'Instalatutako potentzia argiteria gabe'),
+            'kW',
+          ),
+          field('floorArea', t('Zona de producción', 'Ekoizpen-eremua'), 'm²'),
+          select(
+            'paint',
+            t(
+              'Tratamiento superficial o pintura a pistola',
+              'Gainazaleko tratamendua edo pistola bidezko pintura',
+            ),
+            yn,
+          ),
+        ),
+      ) +
+      conditional(
+        'storage',
+        fields(
+          field(
+            'hazard',
+            t(
+              'Máximo de tóxicos, inflamables o peligrosos · 0 si no hay',
+              'Toxiko, sukoi edo arriskutsuen gehienekoa · 0 ez badago',
+            ),
+            'kg',
+          ),
+        ),
+      ) +
+      conditional(
+        'grow',
+        fields(
+          select(
+            'prior',
+            t(
+              'Emprender · Creación recibida en 2023–2026',
+              'Ekiten · Sorrera 2023–2026 aldian jasota',
+            ),
+            yn,
+          ),
+          field(
+            'fteTarget',
+            t(
+              'Empleo equivalente en Álava al concederse',
+              'Arabako enplegu baliokidea ematean',
+            ),
+            '',
+            1e6,
+          ),
+        ),
+      ) +
+      `<div class="checks">${tick('onlySales', t('Delegación solo de venta o distribución', 'Salmenta edo banaketa hutseko ordezkaritza'))}${tick('hiring', t('Nuevas contrataciones', 'Kontratazio berriak'))}${tick('innovation', t('Innovación o digitalización', 'Berrikuntza edo digitalizazioa'))}${tick('saving', t('Ahorro energético o descarbonización', 'Energia-aurrezpena edo deskarbonizazioa'))}</div><div class="actions launch">${planBtn()}${link('#ayudas', titles.ayudas, 'badge-euro')}</div>`,
+    'briefcase-business',
+  );
+}
+function conditions() {
+  const rules = {
+    workshop: p.activity === 'workshop',
+    storage: ['log', 'retail'].includes(p.activity),
+    grow: p.purpose === 'expand',
+    works: p.works,
+    first: p.works && p.firstUse,
+  };
+  document.querySelectorAll('[data-when]').forEach((x) => (x.hidden = !rules[x.dataset.when]));
+}
+
+const feeNames = [
+  'ICIO',
+  t('Tasa de obra', 'Obra-tasa'),
+  t('Primera ocupación', 'Lehen okupazioa'),
+  t('Tramitación de actividad', 'Jardueraren izapidea'),
+];
+function feeResults() {
+  const f = fees(p);
+  if (!p.location && !p.town)
+    return (
+      note(
+        t(
+          'Elige el municipio o la parcela para determinar las tarifas aplicables.',
+          'Aukeratu udalerria edo lurzatia aplikatu beharreko tarifak zehazteko.',
+        ),
+      ) + link('#proyecto', titles.proyecto, 'map-pin')
+    );
+  if (!f.local)
+    return note(
+      t(
+        'Las tarifas se calculan para Vitoria-Gasteiz con las ordenanzas de 2026. Para este municipio se ha preparado una consulta de liquidación. Introduce el importe confirmado en tributos iniciales.',
+        '2026ko ordenantzekin Gasteizko tarifak kalkulatzen dira. Udalerri honetarako likidazio-kontsulta prestatu da. Idatzi baieztatutako zenbatekoa hasierako zergetan.',
+      ),
+    );
+  return (
+    `<p class="fine">${t('Vitoria-Gasteiz · Ordenanzas 2026. Referencia anterior a bonificaciones. Para otro ejercicio solicita los importes vigentes.', 'Vitoria-Gasteiz · 2026ko ordenantzak. Hobarien aurreko erreferentzia. Beste ekitaldi baterako eskatu indarreko zenbatekoak.')}</p>` +
+    f.values.map((n, i) => row(feeNames[i], n === null ? pending : cents(n))).join('') +
+    row(
+      t('Subtotal calculable', 'Kalkula daitekeen azpitotala'),
+      f.known ? cents(f.total) : '—',
+    ) +
+    (f.known
+      ? `<p>${p.includeFees ? t('Incluido en el presupuesto.', 'Aurrekontuan sartuta.') : t('Todavía fuera del presupuesto.', 'Oraindik aurrekontutik kanpo.')}</p>`
+      : '') +
+    `<p class="fine">${t('ICIO general del 5 % sobre ejecución material, sin IVA, honorarios ni beneficio del contratista. Tasa de obra mayor del 0,23 % o menor del 0,11 %. Primera ocupación del 0,017 % sobre coste final. Mínimo de 18,67 € por tasa de obra u ocupación. Actividad por tramos de superficie en suelo urbano industrial, según vía orientativa I.C o I.D. Se excluye el comercio pendiente de revisar la Ley 12/2012.', 'EIOZ orokorra % 5 da, gauzatze materialaren gainean, BEZa, ordainsariak eta kontratistaren irabazia gabe. Obra handia % 0,23 edo txikia % 0,11. Lehen okupazioa azken kostuaren % 0,017. Bi tasetako bakoitzaren gutxienekoa 18,67 €. Jarduera azaleraren arabera, industriako hiri-lurzoruan, I.C edo I.D bidea erabiliz. Merkataritza kanpo, 12/2012 Legea aztertu arte.')}</p>` +
+    ext(
+      tariffs,
+      t(
+        'Ordenanzas de Vitoria-Gasteiz · ICIO, 6.1 y 6.2',
+        'Gasteizko ordenantzak · EIOZ, 6.1 eta 6.2',
+      ),
+    )
+  );
+}
+function feeInputs() {
+  return panel(
+    t('Calcula los tributos de implantación', 'Kalkulatu ezarpen-zergak'),
+    `<p>${t('La base fiscal de obra se introduce por separado para evitar incluir maquinaria, honorarios o suelo.', 'Obraren zerga-oinarria aparte sartzen da makineria, ordainsariak eta lurzorua ez sartzeko.')}</p>` +
+      tick('works', t('Obra o reforma', 'Obra edo eraberritzea')) +
+      conditional(
+        'works',
+        fields(
+          select('workKind', t('Tipo de obra', 'Obra mota'), {
+            ask: pending,
+            major: t('Mayor', 'Handia'),
+            minor: t('Menor', 'Txikia'),
+          }),
+          field('pem', t('Ejecución material de la obra', 'Obraren gauzatze materiala'), '€'),
+        ) +
+          tick('firstUse', t('Se solicita primera ocupación', 'Lehen okupazioa eskatu da')) +
+          conditional(
+            'first',
+            field(
+              'finalWorks',
+              t('Coste final de ejecución', 'Gauzatzearen azken kostua'),
+              '€',
+            ),
+          ),
+      ) +
+      `<div id="feeResults" aria-live="polite">${feeResults()}</div>` +
+      `<div class="includeFee">${tick('includeFees', t('Añadir el subtotal calculado al presupuesto. Excluirlo de los tributos introducidos a mano.', 'Gehitu kalkulatutako azpitotala aurrekontuari. Kendu eskuz sartutako zergetatik.'))}</div>`,
+    'calculator',
+  );
+}
+const statusLabels = {
+  window: t('En plazo según calendario', 'Egutegiaren arabera epean'),
+  soon: t('Próxima', 'Laster'),
+  closed: t('Plazo finalizado', 'Epea amaituta'),
+  review: t('Verificar plazo', 'Egiaztatu epea'),
+};
+
+const priority = (g) => g.relevant && !g.excluded && g.period !== 'closed';
+const grantLabel = (g) =>
+  g.excluded
+    ? t('No encaja con los datos actuales', 'Ez dator bat egungo datuekin')
+    : statusLabels[g.period];
+const windowText = (g) =>
+  g.from || g.to
+    ? g.to.slice(0, 4) >= '2030'
+      ? t('Plazo individual a confirmar', 'Banakako epea egiaztatu')
+      : day(g.from) + ' – ' + day(g.to)
+    : pending;
+function matchCard(g, print = false) {
+  return `<article class="match" id="aid-${g.id}"><div class="mDate">${tag(grantLabel(g), g.excluded || g.period === 'closed')}<small>${windowText(g)}</small></div><h3>${esc(g.name)}</h3><p>${esc(g.why)}</p><p><b>${t('Prepara', 'Prestatu')}</b> · ${esc(g.docs)}</p>${g.amount == null ? '' : row(t('Simulación del gasto externo', 'Kanpoko gastuaren simulazioa'), money(g.amount))}<div class="actions">${!print && priority(g) ? btn('draft:' + g.id, t('Preparar memoria', 'Memoria prestatu'), 'file-text') : ''}${ext(g.url, t('Bases y solicitud', 'Oinarriak eta eskaera'))}</div></article>`;
+}
+function matched() {
+  const list = ruleList();
+  return (
+    `<div class="matchGrid">${
+      list
+        .filter(priority)
+        .map((g) => matchCard(g))
+        .join('') ||
+      note(
+        t(
+          'Completa tu perfil para priorizar programas.',
+          'Osatu profila programak lehenesteko.',
+        ),
+      )
+    }</div>` +
+    foldout(
+      t('Otras líneas y motivos de descarte', 'Beste lerro batzuk eta baztertzeko arrazoiak'),
+      `<div class="matchGrid">${list
+        .filter((g) => !priority(g))
+        .map((g) => matchCard(g))
+        .join('')}</div>`,
+    )
+  );
+}
+function funding() {
+  return (
+    panel(
+      t('Ayudas para tu proyecto', 'Zure proiekturako laguntzak'),
+      `<p>${t('Selección por actividad, antigüedad, inversión y contratación. Separa las fechas de solicitud de las de ejecución. Confirma los requisitos, la compatibilidad, los fondos y el efecto incentivador antes de realizar pedidos.', 'Jarduera, antzinatasuna, inbertsioa eta kontratazioa kontuan hartuta. Bereizi eskaera eta gauzatze datak. Egiaztatu baldintzak, bateragarritasuna, funtsak eta pizgarri-efektua eskaerak egin aurretik.')}</p><div class="actions">${link('#proyecto', t('Ajustar perfil', 'Egokitu profila'), 'briefcase-business')}${btn('pack', t('Descargar expediente', 'Espedientea deskargatu'), 'download', 'btn dark')}</div>` +
+        foldout(
+          t(
+            'Calcular un escenario de las dos líneas forales',
+            'Bi foru-lerroen agertoki bat kalkulatu',
+          ),
+          `<p>${t('Solo servicios externos ordinarios que hayas comprobado como admisibles, sin software, personal, obras ni inmovilizado. Prueba una puntuación hipotética del 0 al 100. Se aplican porcentajes base, topes y mínimo de 1.500 €. Innova limita a 15.000 € si faltan datos de plantilla o hay menos de dos empleos equivalentes. Sin incrementos ni excepciones. Cada escenario es independiente y queda fuera de tesorería.', 'Ohiko kanpo-zerbitzu hautagarriak soilik, softwarerik, langilerik, obrarik edo ibilgeturik gabe. Probatu 0-100 puntu hipotetiko. Oinarrizko ehunekoak, mugak eta 1.500 €-ko gutxienekoa erabiltzen dira. Innovan 15.000 €-ko muga bi lanaldi baliokide baino gutxiago edo daturik ez badago. Gehikuntzak eta salbuespenak kanpo. Agertokiak bereizita eta diruzaintzatik kanpo.')}</p>` +
+            fields(
+              field(
+                'ruleBase',
+                t('Gasto externo elegible sin IVA', 'Kanpo-gastu hautagarria BEZik gabe'),
+                '€',
+              ),
+              field(
+                'ruleScore',
+                t('Puntuación supuesta', 'Ustezko puntuazioa'),
+                '/ 100',
+                100,
+                1,
+              ),
+            ),
+        ) +
+        `<div id="matches">${matched()}</div>`,
+      'badge-euro',
+    ) +
+    panel(
+      t('Buscar más convocatorias', 'Bilatu deialdi gehiago'),
+      `<p>${t('Consulta Open Data Euskadi sin salir del proyecto. Incluye programas y avisos europeos que pueden requerir una convocatoria posterior. Los títulos se muestran en el idioma de la fuente.', 'Kontsultatu Open Data Euskadi proiektutik irten gabe. Geroko deialdia eska dezaketen Europako programak eta oharrak ere biltzen ditu. Izenburuak jatorrizko hizkuntzan agertzen dira.')}</p><div id="catalog">${waiting()}</div>`,
+      'search',
+    )
+  );
+}
+
+const watchedPrograms = () =>
+  p.watch.map((r, i) => {
+    const date = today(),
+      closed = r.end && r.end < date,
+      future = r.start > date;
+    return {
+      id: 'extra' + (1 + i),
+      name: r.name,
+      from: r.start,
+      to: r.end,
+      url: r.url,
+      period: closed ? 'closed' : future ? 'soon' : r.open && r.end ? 'window' : 'review',
+      relevant: true,
+      manual: true,
+      why: t(
+        'Seleccionada en el buscador. Confirma la condición de beneficiario, la fecha y la vigencia del crédito antes de asumir gastos.',
+        'Bilatzailean hautatua. Gastuak egin aurretik egiaztatu onuraduna, data eta kreditua indarrean dagoen.',
+      ),
+      docs: t(
+        'Contrasta las bases. Prepara identificación, memoria de actividades, calendario, costes, fuentes de financiación y relación de otras ayudas.',
+        'Egiaztatu oinarriak. Prestatu identifikazioa, jardueren memoria, egutegia, kostuak, finantzaketa eta bestelako laguntzen zerrenda.',
+      ),
+    };
+  });
+const ruleList = () => {
+  const known = programs(p, t, today());
+  return [
+    ...known,
+    ...watchedPrograms().filter((v) => !known.some((x) => x.url === v.url)),
+  ].sort((a, b) => (a.to || 'z').localeCompare(b.to || 'z'));
+};
+function searchTopics() {
+  const roots = [];
+  if (p.profile === 'self') roots.push('autonom', 'autoempleo', 'emprend');
+  if (p.profile === 'small') roots.push('pyme', 'pequenas y medianas');
+  if (p.hiring || +p.jobs > 0) roots.push('empleo', 'contratacion', 'insercion', 'formacion');
+  if (p.innovation) roots.push('innovacion', 'digitalizacion', 'investigacion', 'tecnolog');
+  if (p.saving)
+    roots.push('energetic', 'descarboniz', 'autoconsumo', 'eficiencia', 'renovables');
+  if (p.purpose === 'new') roots.push('emprendi', 'nuevas empresas');
+  if (['food', 'wine'].includes(p.activity))
+    roots.push('alimentari', 'agro', 'vitivin', 'vino', 'bodega');
+  if (['workshop', 'industry'].includes(p.activity))
+    roots.push('industria', 'maquinaria', 'fabricacion', 'productiv');
+  if (p.activity === 'retail') roots.push('comercio', 'comercial', 'minorista');
+  if (p.activity === 'log') roots.push('transporte', 'logistica', 'mercancias');
+  return roots;
+}
+async function catalogView(el) {
+  let snapshot = await getData('portal/catalog');
+  if (!el.isConnected) return;
+  el.innerHTML = `<div class="fields"><label>${t('Programa, sector o palabra clave', 'Programa, sektorea edo gako-hitza')}<input id="grantQuery" type="search" placeholder="${t('Industria, contratación…', 'Industria, kontratazioa…')}"></label>${select('grantScope', t('Convocatorias', 'Deialdiak'), { live: t('En plazo según la fuente', 'Iturriaren arabera epean'), related: t('Afines a tu perfil', 'Zure profilari lotuak'), all: t('Todas, incluido el histórico', 'Guztiak, historikoa barne') }, 'live', true)}</div><div class="actions"><button id="refreshCatalog" class="btn">${ic('refresh-cw')}${t('Actualizar datos', 'Datuak eguneratu')}</button><small id="asof"></small></div><p class="fine">${t('Primero se muestran coincidencias por palabras del perfil y luego por fecha. Una coincidencia no acredita que seas beneficiario. Añade las que quieras al proyecto para preparar un borrador y anotar sus fechas en tu calendario.', 'Lehenik profileko hitzekin bat datozenak eta gero dataren arabera. Bat etortzeak ez du onuradun zarenik ziurtatzen. Gehitu nahi dituzunak zirriborroa prestatu eta datak egutegian jasotzeko.')}</p><div id="tracked"></div><div class="trim" id="grantHits"></div>`;
+  const hits = $('#grantHits');
+  let failed = false;
+  const reviewed = programs(p, t, today());
+  const show = () => {
+    if (!el.isConnected) return;
+    const now = today(),
+      words = fold($('#grantQuery').value).split(/\s+/),
+      isOpen = (r) => r.open && (!r.end || r.end >= now) && (!r.start || r.start <= now);
+    const topics = searchTopics();
+    const mode = $('#grantScope').value;
+    const list = snapshot.items
+      .map((r, i) => {
+        const title = fold(r.name + ' ' + r.org);
+        return { r, i, title, rank: topics.filter((w) => title.includes(w)).length };
+      })
+      .filter(
+        ({ r, title, rank }) =>
+          (mode === 'all' ||
+            (mode === 'related' && rank > 0 && (!r.end || r.end >= now)) ||
+            (mode === 'live' && isOpen(r))) &&
+          words.every((w) => title.includes(w)),
+      )
+      .sort((a, b) => b.rank - a.rank || (a.r.end || 'z').localeCompare(b.r.end || 'z'));
+    $('#asof').textContent =
+      (failed
+        ? t('Sin actualización. Se mantiene la copia', 'Eguneratu gabe. Kopia mantendu da')
+        : snapshot.partial
+          ? t('Actualización parcial', 'Eguneratze partziala')
+          : 'Open Data Euskadi') +
+      ' · ' +
+      day(snapshot.date) +
+      ' · ' +
+      list.length +
+      ' / ' +
+      snapshot.items.length;
+    $('#tracked').innerHTML = p.watch
+      .map(
+        (r, i) =>
+          `<div class="watched"><b>${esc(r.name)}</b><button type="button" class="quiet" data-drop="${i}">${ic('x', 15)}${t('Quitar', 'Kendu')}</button></div>`,
+      )
+      .join('');
+    hits.innerHTML =
+      list
+        .map(({ r: x, i, rank }) => {
+          const linked = reviewed.find((r) => r.url === x.url);
+          const held = p.watch.some((r) => r.url === x.url);
+          const extras = linked
+            ? `<button class="quiet" data-locate="${linked.id}">${t('Ver requisitos', 'Ikusi baldintzak')}</button>`
+            : held
+              ? tag(t('En el proyecto', 'Proiektuan'))
+              : !x.end || x.end >= now
+                ? `<button type="button" class="btn" data-monitor="${i}">${ic('plus', 15)}${t('Añadir al proyecto', 'Proiektuari gehitu')}</button>`
+                : '';
+          return `<div class="parcel-line"><b>${esc(x.org)} · ${isOpen(x) ? statusLabels.window : x.end && x.end < now ? statusLabels.closed : t('Consultar estado', 'Egiaztatu egoera')}</b> · ${day(x.start)} – ${day(x.end)}${rank > 0 ? ' · ' + t('Afín al perfil', 'Profilari lotua') : ''}<p>${ext(x.url, x.name)}</p>${extras}</div>`;
+        })
+        .join('') ||
+      note(t('Sin coincidencias en este corte.', 'Ez dago emaitzarik bertsio honetan.'));
+  };
+  const repaint = () => {
+    persist();
+    $('#matches').innerHTML = matched();
+    show();
+  };
+  el.addEventListener('click', (e) => {
+    const target = e.target.closest('button')?.dataset;
+    if (!target) return;
+    if (target.locate) {
+      const c = document.getElementById('aid-' + target.locate);
+      if (c?.closest('details')) c.closest('details').open = true;
+      c?.scrollIntoView({ block: 'center' });
+    } else if (target.monitor) {
+      if (p.watch.length >= 20)
+        return message(
+          t(
+            'Tienes 20 convocatorias en seguimiento. Quita una para continuar.',
+            '20 deialdi dituzu jarraipenean. Kendu bat jarraitzeko.',
+          ),
+        );
+      p.watch.push(snapshot.items[+target.monitor]);
+      repaint();
+      message(
+        t(
+          'Añadida al expediente. Revisa las bases.',
+          'Espedienteari gehituta. Egiaztatu oinarriak.',
+        ),
+      );
+    } else if (target.drop) {
+      p.watch.splice(+target.drop, 1);
+      repaint();
+    }
+  });
+  $('#grantQuery').oninput = () => show();
+  $('#grantScope').onchange = () => show();
+  show();
+  const refresh = async () => {
+    const b = el.querySelector('#refreshCatalog');
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/convocatorias', { signal: AbortSignal.timeout(10500) });
+      if (!r.ok) throw Error();
+      const value = await r.json();
+      if (!Array.isArray(value.items) || !value.items.length) throw Error();
+      if (!el.isConnected) return;
+      const fresh = new Map(value.items.map((x) => [x.url, x]));
+      const records = new Map(snapshot.items.map((v) => [v.url, { ...v, open: false }]));
+      for (const [url, x] of fresh) records.set(url, x);
+      snapshot = { ...value, items: [...records.values()] };
+      p.watch = p.watch.map((r) => fresh.get(r.url) || { ...r, open: false });
+      failed = false;
+      repaint();
+    } catch {
+      failed = true;
+      show();
+    } finally {
+      b.disabled = false;
+    }
+  };
+  $('#refreshCatalog').onclick = refresh;
+  if (location.hostname.endsWith('.vercel.app')) refresh();
+}
+
+const docBtn = () =>
+  btn('pack', t('Descargar expediente', 'Espedientea deskargatu'), 'download', 'btn dark');
+function legalBlock() {
+  return panel(
+    t('Normativa y pasos aplicables', 'Araudia eta egin beharrekoak'),
+    note(
+      t(
+        'Orientación condicionada al proceso y a la capacidad. Las vías municipales se muestran suponiendo descartados los anexos I.A y I.B y otros regímenes especiales. Confirma la clasificación antes de invertir.',
+        'Prozesuaren eta gaitasunaren araberako orientazioa. Udal-bideak I.A eta I.B eranskinak eta araubide bereziak baztertuta erakusten dira. Egiaztatu sailkapena inbertitu aurretik.',
+      ),
+    ) +
+      laws(p, t)
+        .map(
+          (rule) =>
+            `<div class="lawItem"><h3>${esc(rule.name)}</h3><p>${esc(rule.text)}</p>${ext(rule.url, rule.url === urlLaw ? t('Ley 10/2021 · Euskadi', '10/2021 Legea · Euskadi') : t('Referencia oficial', 'Erreferentzia ofiziala'))}</div>`,
+        )
+        .join(''),
+    'scale',
+  );
+}
+function nextSteps() {
+  const a = siteOf(),
+    items = [],
+    v = a ? verdict(a) : null,
+    b = budget(p);
+  const add = (url, label) => items.push({ url, label });
+  if (!a)
+    add(
+      '#espacios',
+      t('Elige el espacio que vas a estudiar', 'Aukeratu aztertuko duzun espazioa'),
+    );
+  if (v?.stop.length)
+    add(
+      slug(a),
+      t(
+        'Resuelve primero las incompatibilidades del espacio',
+        'Konpondu espazioaren bateraezintasunak lehenik',
+      ),
+    );
+  if (p.activity === 'any' || p.profile === 'unknown' || regime(p) === 'X')
+    add(
+      '#proyecto',
+      t('Completa el perfil para precisar los trámites', 'Osatu profila izapideak zehazteko'),
+    );
+  if (a?.market && !p.done['seller-' + a.code])
+    add(
+      slug(a),
+      t(
+        'Pide referencia, cargas y disponibilidad al anunciante',
+        'Eskatu iragarleari erreferentzia, kargak eta erabilgarritasuna',
+      ),
+    );
+  if (a?.checks?.soil?.length || a?.checks?.flood?.length)
+    add(
+      slug(a),
+      t(
+        'Aclara los cruces de suelo o inundabilidad antes de reservar',
+        'Argitu lurzoruaren edo uholde-arriskuaren gainjartzeak erreserbatu aurretik',
+      ),
+    );
+  if (p.environment !== 'no' || !p.done['use-' + (p.location || 'project')])
+    add(
+      '#tramites',
+      t(
+        'Confirma el régimen ambiental y la compatibilidad urbanística',
+        'Egiaztatu ingurumen-araubidea eta hirigintza-bateragarritasuna',
+      ),
+    );
+  if (+p.demand > 0 && !v?.supplied && !p.done['power-' + (p.location || 'project')])
+    add(
+      '#energia',
+      t(
+        'Solicita potencia, coste y plazo de conexión por escrito',
+        'Eskatu potentzia, konexio-kostua eta epea idatziz',
+      ),
+    );
+  if (ruleList().some(priority))
+    add(
+      '#ayudas',
+      t(
+        'Revisa las ayudas antes de comprometer gastos',
+        'Berrikusi laguntzak gastuak konprometitu aurretik',
+      ),
+    );
+  if (p.extras.some((q) => relevantQuote(q) && overdue(q)))
+    add(
+      '#costes',
+      t(
+        'Solicita precios actualizados para las ofertas caducadas',
+        'Eskatu prezio berriak iraungitako eskaintzetarako',
+      ),
+    );
+  if ((!b.property && !+p.rent) || (p.works && !+p.construction) || !b.uses)
+    add(
+      '#costes',
+      t('Completa los costes de implantación pendientes', 'Osatu falta diren ezarpen-kostuak'),
+    );
+  if (!timeline(p) || !p.target)
+    add(
+      '#tramites',
+      t('Define la fecha objetivo y las duraciones', 'Zehaztu helburu-data eta iraupenak'),
+    );
+  if (b.balance < -0.005 || !b.bank)
+    add(
+      '#bancos',
+      t(
+        'Revisa el déficit o las condiciones del préstamo',
+        'Berrikusi defizita edo maileguaren baldintzak',
+      ),
+    );
+  else if (b.principal > 0)
+    add(
+      '#solvencia',
+      t(
+        'Contrasta la cuota con tu caja disponible',
+        'Alderatu kuota erabilgarri dagoen kutxarekin',
+      ),
+    );
+  add(
+    '#informe',
+    t(
+      'Revisa y exporta el informe para la reunión',
+      'Berrikusi eta esportatu bilerarako txostena',
+    ),
+  );
+  return items;
+}
+function datesBlock() {
+  const items = milestones(p, t);
+  return panel(
+    t('Calendario desde la apertura objetivo', 'Egutegia helburuko irekieratik'),
+    (items.length
+      ? `<p>${t('Fechas de planificación calculadas hacia atrás con tus duraciones. La conexión va en paralelo a permisos y obras. Los plazos administrativos y las incidencias se confirman por separado.', 'Zure iraupenekin atzera kalkulatutako datak. Konexioa baimenekin eta obrekin batera doa. Administrazio-epeak eta gorabeherak bereizita egiaztatu behar dira.')}</p>` +
+        items.map(([l, dt]) => row(l, day(dt))).join('') +
+        (items[0][1] < today()
+          ? note(
+              t(
+                'El inicio calculado ya ha pasado. Revisa la apertura prevista.',
+                'Kalkulatutako hasiera igaro da. Berrikusi irekiera.',
+              ),
+              true,
+            )
+          : '')
+      : note(
+          t(
+            'Indica la apertura objetivo y la duración de cada fase para obtener fechas. Puedes introducir cero en las fases que no necesites.',
+            'Adierazi irekiera eta fase guztien iraupena datak lortzeko. Behar ez dituzun faseetan idatzi zero.',
+          ),
+        )) +
+      `<div class="actions launch">${link('#tramites', titles.tramites, 'clipboard-check')}${regime(p) === 'C' ? btn('four', t('Simular cuatro meses de licencia', 'Simulatu lizentziarako lau hilabete')) : ''}</div>`,
+    'history',
+  );
+}
+function roadmap(print = false) {
+  const a = siteOf(),
+    b = budget(p),
+    g = ruleList().filter(priority);
+  const steps = nextSteps();
+  return (
+    `<div class="briefStats"><div><small>${t('Inversión y reservas anotadas', 'Inbertsioa eta erreserbak')}</small><strong>${b.uses ? money(b.uses) : pending}</strong></div><div><small>${t('Costes anuales anotados', 'Urteko gastuak')}</small><strong>${b.operating ? money(b.operating) : pending}</strong></div><div><small>${t('Líneas para revisar', 'Aztertzeko lerroak')}</small><strong>${g.length}</strong></div><div><small>${t('Plazo del plan', 'Planaren epea')}</small><strong>${timeline(p) ? timeline(p).total + ' ' + months : pending}</strong></div></div>` +
+    `<div class="layout"><div>${panel(t('Qué hacer ahora', 'Zer egin orain'), (a ? state(a) + (reasonText(a) ? note(reasonText(a), true) : '') : '') + `<ol class="priorities">${steps.map(({ url, label }) => `<li>${link(url, label + arrow, '', 'stepAction')}</li>`).join('')}</ol>`, 'target')}${legalBlock()}${quoteStats()}</div><aside>${panel(t('Ayudas que conviene revisar', 'Aztertu beharreko laguntzak'), g.map((r) => row(esc(r.name), r.period === 'review' || r.to.slice(0, 4) >= '2030' ? pending : day(r.to))).join('') + `<p class="fine">${t('Fechas límite previstas. Confirma fondos y elegibilidad.', 'Aurreikusitako azken egunak. Egiaztatu funtsak eta hautagarritasuna.')}</p>` + link('#ayudas', titles.ayudas, 'badge-euro'), 'badge-check')}${datesBlock()}${panel(t('Costes municipales', 'Udal-kostuak'), feeResults() + `<div class="actions launch">${link('#costes', titles.costes, 'calculator')}</div>`)}</aside></div>` +
+    (print
+      ? ''
+      : panel(
+          t('Expediente listo para revisar', 'Berrikusteko espedientea'),
+          `<p>${t('Incluye memoria editable, borradores para el ayuntamiento, el vendedor, el banco y la distribuidora, fichas de ayudas, presupuesto y calendario. Ningún documento se envía al descargar.', 'Memoria editagarria, udalarentzako, saltzailearentzako, bankuarentzako eta banatzailearentzako zirriborroak, laguntza-fitxak, aurrekontua eta egutegia. Deskargatzean ez da agiririk bidaltzen.')}</p><div class="actions">${docBtn()}${projectLink()}</div>`,
+          'file-text',
+        ))
+  );
+}
+function advisorPage() {
+  return (
+    info(
+      pathLabel,
+      t(
+        'Tus próximos pasos, los gastos que ya conoces y los que aún debes confirmar.',
+        'Hurrengo urratsak, ezagutzen dituzun gastuak eta egiaztatu behar dituzunak.',
+      ),
+      docBtn(),
+    ) +
+    contextBox() +
+    roadmap()
+  );
+}
+function adviceTeaser() {
+  const steps = nextSteps();
+  return `<section class="nextItem"><small>${t('Próximo paso', 'Hurrengo urratsa')}</small><strong>${steps[0].label}</strong><p>${esc(modeName(t, regime(p)))} · ${ruleList().filter(priority).length} ${t('líneas para revisar', 'lerro aztertzeko')}</p><div class="actions">${planBtn()}${steps[0].url === '#proyecto' ? '' : link(steps[0].url, t('Resolver', 'Ebatzi'), 'chevron-right')}</div></section>`;
+}
+
+function expediente(one) {
+  const a = siteOf(),
+    b = budget(p),
+    feesQ = fees(p),
+    cal = milestones(p, t),
+    active = ruleList().filter(priority);
+  const docs = {},
+    events = cal.map(([title, dt], i) => [
+      title,
+      dt,
+      'project-' + (a?.code || 'plan').replace(/\W/g, '') + '-' + i,
+    ]);
+  const prefix = t('Borrador para revisar · ', 'Berrikusteko zirriborroa · ') + day(today());
+  const unit = a
+    ? `${a.city} · ${titleOf(a)} · ${size(a)} · ${a.seller}`
+    : [places[p.town], d.data.parks.find((x) => x.id === +p.zoneId)?.name]
+        .filter(Boolean)
+        .join(' · ') || pending;
+  const base = [
+    prefix,
+    (p.title || t('[Razón social]', '[Sozietatearen izena]')) + ' · ' + names[p.profile],
+    unit,
+    t('Referencia catastral', 'Katastro-erreferentzia') +
+      ' · ' +
+      (a?.checks?.cad?.map(([c]) => c).join(', ') || pending),
+    projectTypes[p.activity] +
+      ' · CNAE / EJSN ' +
+      (p.cnae || pending) +
+      ' · ' +
+      (p.process || pending),
+    t('Puestos previstos', 'Aurreikusitako lanpostuak') +
+      ' · ' +
+      (p.jobs || pending) +
+      '   /   ' +
+      t('Apertura objetivo', 'Irekiera-helburua') +
+      ' · ' +
+      day(p.target),
+  ];
+  const needs = [
+    `${t('Suministros', 'Hornidurak')} · ${p.demand || '—'} kW · ${p.usage || '—'} kWh · ${p.water || '—'} m³`,
+    `${t('Superficie de local', 'Lokalaren azalera')} · ${p.premises || '—'} m²`,
+  ];
+  const totals = [
+    `${t('Aplicaciones iniciales registradas', 'Hasierako erabilera erregistratuak')} · ${b.uses ? money(b.uses) : pending}`,
+    `${t('Costes de operación anuales registrados', 'Urteko ustiapen-kostu erregistratuak')} · ${b.operating ? money(b.operating) : pending}`,
+    `${t('Fondos propios', 'Funts propioak')} · ${p.equity === '' ? pending : money(+p.equity)}`,
+    t(
+      'Las cifras incompletas son parciales. Los importes de anuncios están sujetos a oferta y los incentivos a concesión.',
+      'Osatu gabeko zifrak partzialak dira. Iragarkietako zenbatekoak eskaintzaren mende daude, eta pizgarriak ebazpenaren mende.',
+    ),
+  ];
+  const sign = t(
+    '[Nombre, cargo, datos de contacto y firma]',
+    '[Izena, kargua, kontaktua eta sinadura]',
+  );
+  const title = t('Memoria de implantación', 'Ezarpen-memoria');
+  docs['01-ArabaLur'] = [
+    title,
+    [
+      ...base,
+      ...needs,
+      ...totals,
+      '##' + pathLabel,
+      ...nextSteps().map((s, i) => `${i + 1}. ${s.label}`),
+      '##' + titles.tramites,
+      t(
+        'Vía municipal condicional tras descartar I.A, I.B y regímenes especiales. Verificar con técnico y ayuntamiento.',
+        'I.A, I.B eta araubide bereziak baztertu ondoko balizko udal-bidea. Egiaztatu teknikariarekin eta udalarekin.',
+      ),
+      ...laws(p, t).flatMap((r) => ['##' + r.name, r.text, r.url]),
+      '##' + titles.ayudas,
+      ...active.map((g) => g.name + ' · ' + grantLabel(g) + ' · ' + windowText(g)),
+      '##' + t('Calendario', 'Egutegia'),
+      ...cal.map(([label, dt]) => day(dt) + ' · ' + label),
+    ],
+  ];
+  docs['02-Udala'] = [
+    t('Consulta urbanística y de actividad', 'Hirigintza eta jarduera kontsulta'),
+    [
+      ...base,
+      ...needs,
+      t(
+        'Solicitamos confirmación escrita de compatibilidad de uso, alineaciones, retranqueos, alturas, edificabilidad, aparcamiento y condicionantes del emplazamiento. Indiquen tramitación de actividad y obra, documentación, tasas, ICIO, posibles bonificaciones y plazo aplicable.',
+        'Eskatzen dugu idatziz baieztatzea erabilera, lerrokadurak, atzeraemanguneak, altuerak, eraikigarritasuna, aparkalekuak eta baldintzak. Adierazi jarduera eta obra izapideak, dokumentazioa, tasak, EIOZ, hobariak eta epea.',
+      ),
+      p.purpose === 'expand'
+        ? t(
+            'Solicitamos criterio sobre el carácter sustancial de la ampliación.',
+            'Handitzea funtsezkoa den argitzea eskatzen dugu.',
+          )
+        : '',
+      sign,
+    ],
+  ];
+  docs['03-Oferta'] = [
+    t('Solicitud de oferta desglosada', 'Eskaintza banakatuaren eskaera'),
+    [
+      ...base,
+      t(
+        'Rogamos confirmar disponibilidad y remitir oferta con referencia catastral, superficie neta, edificabilidad, precio, vigencia, impuestos, comisiones, cargas de urbanización y fechas de entrega. Detallen qué suministros y accesos están ejecutados y sus capacidades documentadas.',
+        'Baieztatu erabilgarritasuna eta bidali eskaintza, katastro-erreferentzia, azalera garbia, eraikigarritasuna, prezioa, indarraldia, zergak, komisioak, urbanizazio-kargak eta entrega-datak barne. Zehaztu hornidurak, sarbideak eta dokumentatutako gaitasunak.',
+      ),
+      sign,
+    ],
+  ];
+  docs['04-Red'] = [
+    t('Consulta de suministro eléctrico', 'Argindar-horniduraren kontsulta'),
+    [
+      ...base,
+      ...needs,
+      t(
+        'Solicitamos punto de conexión propuesto, capacidad, tensión, condiciones técnicas, obras y refuerzos, presupuesto detallado, hitos de pago y fecha viable de puesta en servicio. Si no hay capacidad firme, rogamos indicar alternativas por fases.',
+        'Adierazi konexio-puntua, gaitasuna, tentsioa, baldintza teknikoak, obrak eta indartzeak, aurrekontu xehatua, ordainketa-mugarriak eta martxan jartzeko data. Gaitasun irmorik ez badago, adierazi fasekako aukerak.',
+      ),
+      sign,
+    ],
+  ];
+  docs['05-Banco'] = [
+    t('Petición de propuesta financiera', 'Finantza-proposamenaren eskaera'),
+    [
+      ...base,
+      ...totals,
+      t('Principal a estudiar', 'Aztertu beharreko kapitala') +
+        ' · ' +
+        (b.principal ? money(b.principal) : pending),
+      t(
+        'Solicitamos propuesta con tipo, cuadro de cuotas, carencia, comisiones, avales, garantías, productos vinculados y coste de cancelación.',
+        'Eskatzen dugu proposamena, tasa, kuotak, gabealdia, komisioak, abalak, bermeak, lotutako produktuak eta ezeztapen-kostua barne.',
+      ),
+      ['self', 'small'].includes(p.profile) ? bankRequest : '',
+      sign,
+    ],
+  ];
+  const list = one ? ruleList().filter((g) => 'Ayuda-' + g.id === one) : active;
+  for (const g of list) {
+    docs['Ayuda-' + g.id] = [
+      g.name,
+      [
+        ...base,
+        ...needs,
+        ...totals,
+        grantLabel(g) + ' · ' + windowText(g),
+        g.why,
+        '##' + t('Objeto de la solicitud', 'Eskaeraren xedea'),
+        p.process || t('[Detallar proceso y necesidad]', '[Zehaztu prozesua eta beharra]'),
+        t(
+          '[Completar situación inicial, mejora medible, proveedores, fechas, resultados e indicadores]',
+          '[Osatu abiapuntua, hobekuntza neurgarria, hornitzaileak, datak, emaitzak eta adierazleak]',
+        ),
+        '##' + t('Anexos a preparar', 'Prestatu beharreko eranskinak'),
+        g.docs,
+        t(
+          'Comprobar el formulario oficial, la compatibilidad, la fecha de inicio admisible y la firma de la representación. Documento de trabajo sin presentar.',
+          'Egiaztatu inprimaki ofiziala, bateragarritasuna, hasiera-data onargarria eta ordezkaritzaren sinadura. Aurkeztu gabeko lan-dokumentua.',
+        ),
+        g.url,
+        sign,
+      ],
+    ];
+    for (const [dt, s] of [
+      [g.from, t('Apertura', 'Hasiera')],
+      [g.to, t('Cierre previsto', 'Aurreikusitako amaiera')],
+    ])
+      if (
+        dt &&
+        dt >= today() &&
+        dt.slice(0, 4) < '2030' &&
+        (!g.manual || g.period !== 'review')
+      )
+        events.push([s + ' · ' + g.name, dt, 'aid-' + g.id]);
+  }
+  const moneyValue = (k) => (p[k] === '' ? null : +p[k]);
+  const sheets = {
+    [t('Inversión', 'Inbertsioa')]: [
+      [t('Partida', 'Kontzeptua'), 'EUR', t('Criterio', 'Irizpidea')],
+      [
+        costNames.land,
+        a?.limit === 'rent'
+          ? null
+          : selectedQuote(a || {}) || (!a?.market && p.land !== '')
+            ? b.property
+            : null,
+        a?.ask && !Object.hasOwn(p.prices, a.code)
+          ? t('Anuncio', 'Iragarkia')
+          : t('Dato propio o pendiente', 'Datu propioa edo bete gabe'),
+      ],
+      ...['construction', 'equipment', 'other'].map((k) => [costNames[k], moneyValue(k)]),
+      [t('Otros tributos', 'Beste zergak'), moneyValue('once')],
+      ...(b.extraInitial
+        ? [[t('Partidas adicionales', 'Partida gehigarriak'), b.extraInitial]]
+        : []),
+      ...feeNames.map((name, i) => [
+        name,
+        feesQ.values[i],
+        p.includeFees
+          ? t('Incluido si consta', 'Badago, barne')
+          : t('Fuera del total', 'Guztizkotik kanpo'),
+      ]),
+      [t('Circulante', 'Zirkulatzailea'), moneyValue('buffer')],
+      [t('Retraso', 'Atzerapena'), b.delay],
+      [t('Total inicial parcial', 'Hasierako kopuru partziala'), b.uses],
+      [t('Fondos propios', 'Funts propioak'), moneyValue('equity')],
+      [t('Préstamo simulado', 'Simulatutako mailegua'), b.principal],
+      [t('Saldo de apertura', 'Hasierako saldoa'), b.balance],
+    ],
+    [t('Operación', 'Ustiapena')]: [
+      [t('Concepto', 'Kontzeptua'), 'EUR / ' + t('año', 'urte')],
+      [t('Personal', 'Langileak'), has(p.pay) && has(p.jobs) ? b.people : null],
+      [t('Electricidad', 'Argindarra'), has(p.usage) && has(p.unitPower) ? b.power : null],
+      [t('Agua', 'Ura'), has(p.water) && has(p.unitWater) ? b.water : null],
+      [t('Alquiler', 'Alokairua'), has(p.rent) ? p.rent * 12 : null],
+      [t('Generales', 'Orokorrak'), moneyValue('overhead')],
+      [t('Impuestos', 'Zergak'), moneyValue('tax')],
+      ...(b.extraAnnual
+        ? [[t('Partidas adicionales', 'Partida gehigarriak'), b.extraAnnual]]
+        : []),
+      [partial, b.operating],
+      [t('Deuda anual nueva', 'Urteko zor berria'), b.service],
+    ],
+    [t('Acciones', 'Ekintzak')]: [
+      [t('Tarea', 'Egitekoa'), t('Revisado', 'Berrikusita'), t('Preparación', 'Prestaketa')],
+      ...tasks().map((x) => [x.title, p.done[x.key] ? '✓' : '', x.text]),
+    ],
+    [t('Ayudas', 'Laguntzak')]: [
+      [
+        t('Línea', 'Lerroa'),
+        t('Estado', 'Egoera'),
+        t('Fechas', 'Datak'),
+        t('Documentación', 'Dokumentazioa'),
+        t('Fuente', 'Iturria'),
+      ],
+      ...ruleList().map((g) => [g.name, grantLabel(g), windowText(g), g.docs, g.url]),
+    ],
+    [t('Calendario', 'Egutegia')]: [
+      [t('Hito', 'Mugarria'), t('Fecha', 'Data')],
+      ...events.map(([l, dt]) => [l, dt]),
+    ],
+  };
+  const extra = p.extras.filter(relevantQuote);
+  if (extra.length) {
+    sheets[t('Desglose', 'Xehetasunak')] = [
+      [
+        t('Concepto', 'Kontzeptua'),
+        t('Periodo', 'Aldia'),
+        'EUR',
+        t('Origen', 'Jatorria'),
+        t('Vigencia', 'Indarraldia'),
+        t('Ámbito', 'Eremua'),
+      ],
+      ...extra.map((q) => [
+        q.name,
+        costType(q),
+        q.amount,
+        originOf(q),
+        (overdue(q) ? t('Caducada', 'Iraungita') + ' · ' : '') + (q.until || pending),
+        quoteScope(q.site),
+      ]),
+    ];
+    docs['01-ArabaLur'][1].push(
+      '##' + t('Partidas adicionales incluidas', 'Barne hartutako partida gehigarriak'),
+      ...extra.map(
+        (q) =>
+          q.name +
+          ' · ' +
+          costType(q) +
+          ' · ' +
+          cents(q.amount) +
+          ' · ' +
+          originOf(q) +
+          ' · ' +
+          (overdue(q) ? t('Caducada', 'Iraungita') : day(q.until)),
+      ),
+    );
+  }
+  return import('./export.mjs').then((mod) => mod.emit({ docs, sheets, events }, one));
+}
+
 async function init() {
   const keys = [
     'geo/listings',
@@ -3211,6 +4648,8 @@ async function init() {
   for (const a of rows)
     if (a.checks && d.land[a.code]) a.checks = { ...a.checks, cad: d.land[a.code].cad };
   places = Object.fromEntries(d.balance.areas.map((x) => [x.code, x.name]));
+  rows.push(...marketRows());
+  if (siteOf()) p.siteTown = siteOf().town;
   document.addEventListener('click', actions);
   document.addEventListener('input', syncForm);
   document.addEventListener('focusout', (e) => {
@@ -3224,6 +4663,40 @@ async function init() {
     if (e.key === 'Escape') closeMenus();
   });
   document.addEventListener('submit', (e) => {
+    if (e.target.id === 'costOffer') {
+      e.preventDefault();
+      addReceipt(e.target);
+      return;
+    }
+    if (e.target.id === 'personalOffer') {
+      e.preventDefault();
+      const fd = new FormData(e.target),
+        old = read('privateOffers', []);
+      if (old.length >= 40) {
+        message(
+          t('Has alcanzado 40 ofertas en esta sesión.', '40 eskaintza dituzu saio honetan.'),
+        );
+        return;
+      }
+      const ref = 'EXT-' + Date.now();
+      const item = [
+        ref,
+        fd.get('town'),
+        String(fd.get('name')).trim(),
+        +fd.get('area'),
+        +fd.get('amount') || null,
+      ];
+      if (!item[2] || !store('privateOffers', [item, ...old]))
+        return message(
+          t(
+            'Revisa el nombre y el almacenamiento del navegador.',
+            'Begiratu izena eta nabigatzaileko biltegiratzea.',
+          ),
+        );
+      rows = [...rows.filter((r) => !r.market), ...marketRows()];
+      location.hash = 'ficha/M-' + ref;
+      return;
+    }
     if (e.target.id !== 'quick') return;
     e.preventDefault();
     q = $('#quickQuery').value;

@@ -23,6 +23,8 @@ class PortalMenu extends HTMLElement {
       const entries = [
         ['inicio', 'Inicio', 'Hasiera'],
         ['proyecto', 'Mi proyecto', 'Nire proiektua'],
+        ['asesor', 'Hoja de ruta', 'Ibilbide-orria'],
+        ['mercado', 'Suelo privado', 'Lurzoru pribatua'],
         ['espacios', 'Buscar espacios', 'Espazioak bilatu'],
         ['entorno', 'Entorno y Catastro', 'Ingurunea eta katastroa'],
         ['estudio', 'Implantación 3D', '3D kokapena'],
@@ -37,7 +39,10 @@ class PortalMenu extends HTMLElement {
         ['informe', 'Mi informe', 'Nire txostena'],
       ];
       root.querySelector('nav').innerHTML = entries
-        .map((e) => `<a href="./?lang=${lang}#${e[0]}">${e[eu ? 2 : 1]}</a>`)
+        .map(
+          (e) =>
+            `<a href="./?lang=${lang}#${e[0]}${['proyecto', 'asesor', 'entorno'].includes(e[0]) && typeof selected !== 'undefined' && selected?.code ? '/' + encodeURIComponent(selected.code) : ''}">${e[eu ? 2 : 1]}</a>`,
+        )
         .join('');
       modal.showModal();
     };

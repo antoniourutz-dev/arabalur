@@ -1,0 +1,92 @@
+.here,
+.supplyNav,
+.supplyNav a,
+.supplyNav button,
+.rightTop a.project {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.here,
+.leaflet-container a.here {
+  width: 100%;
+  margin-top: 9px;
+  padding: 12px 14px;
+  min-height: 43px;
+  background: #075440;
+  border-radius: 10px;
+  font-weight: 670;
+  color: white;
+}
+.here:hover,
+.leaflet-container a.here:hover {
+  background: #087758;
+}
+.here span {
+  flex: 1;
+}
+.supplyNav {
+  justify-content: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 9px 0 -3px;
+}
+.supplyNav a,
+.supplyNav button {
+  white-space: normal;
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 7px;
+  color: #0a5644;
+  background: #e6f4ee;
+  line-height: 1.2;
+  font-weight: 610;
+}
+.supplyNav button:first-child {
+  color: #7a400c;
+  background: #ffedd2;
+}
+.showSupply .supplyNav button:first-child,
+.zoneBadge {
+  background: #a14d0f;
+  color: white;
+}
+.zoneBadge {
+  border-radius: 50%;
+  border: 2px solid white;
+  text-align: center;
+  line-height: 28px;
+  box-shadow: 0 3px 12px #331e1455;
+  font-size: 14px;
+  font-weight: 680;
+}
+.zoneOffer {
+  margin: 8px 0 15px;
+}
+.zoneOffer a.here {
+  font-size: 13px;
+  padding: 8px;
+  min-height: 36px;
+}
+.leaflet-popup-content {
+  overflow-wrap: anywhere;
+}
+.rightTop .project {
+  min-height: 36px;
+  color: white;
+}
+@media (max-width: 500px) {
+  .supplyNav {
+    gap: 4px;
+  }
+  .supplyNav a,
+  .supplyNav button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .supplyNav button svg {
+    display: none;
+  }
+}

@@ -25,6 +25,35 @@ function modal(title, body, cls = '', foot = '') {
   if (!e.open) e.showModal();
 }
 const countSaved = () => assets.filter((a) => saved.has(a.code)).length;
+
+  function portalPath(route='proyecto',code=''){
+    return './?lang='+(eu?'eu':'es')+'#'+route+(code?'/'+encodeURIComponent(code):'')
+  }
+  function projectHere(code){
+    return `<a class="here" href="${portalPath('proyecto',code)}">${icon('briefcase-business',19)}<span>${t('Crear proyecto aquí','Sortu proiektua hemen')}</span>${icon('chevron-right',17)}</a>`
+  }
+  let marketLayer
+  async function showMarket(){
+    if(marketLayer&&map.hasLayer(marketLayer)){map.removeLayer(marketLayer);document.body.classList.remove('showSupply');map.closePopup();return}
+    try{
+      const [{market},geo]=await Promise.all([import('./portal/market.mjs'),loadJSON('portal/industrial/access.json')])
+      const zones=new Map()
+      for(const row of market)if(row[5]){const k=row[5];if(!zones.has(k))zones.set(k,[]);zones.get(k).push(row)}
+      if(!marketLayer){
+        marketLayer=L.layerGroup()
+        for(const [id,items] of zones){
+          const xy=geo.sites['p'+id]?.xy
+          if(!xy)continue
+          const label=items[0][2],popup=`<b>${esc(label)} · ${t('Zona aproximada','Gutxi gorabeherako eremua')}</b><p>${t('Marcador de zona. Las ofertas no tienen lindes verificados.','Eremuaren marka. Iragarkiek ez dute muga egiaztaturik.')}</p>`+items.map(([ref,,title,m,price])=>`<div class="zoneOffer"><a href="${portalPath('ficha','M-'+ref)}">${esc(ref)} · ${fmt(m)} m² · ${price?fmt(price)+' €':t('Consultar','Kontsultatu')}</a>${projectHere('M-'+ref)}</div>`).join('')+`<a href="${portalPath('mercado')}">${t('Todo el mercado','Merkatu osoa')}</a>`
+          L.marker([xy[1],xy[0]],{title:label,zIndexOffset:950,icon:L.divIcon({className:'zoneBadge',html:String(items.length),iconSize:[32,32]})}).bindPopup(popup,{maxHeight:290,maxWidth:260}).addTo(marketLayer)
+        }
+      }
+      marketLayer.addTo(map);document.body.classList.add('showSupply');mapMode(true);fitRegion()
+      notice(t('En ámbar, anuncios agrupados por zona. Consulta el listado para ver también las ofertas sin zona.','Anbarrez, iragarkiak eremuka. Ikusi eremurik gabeko eskaintzak ere zerrendan.'))
+    }catch{location.href=portalPath('mercado')}
+  }
+
+
 function header() {
   document.documentElement.lang = eu ? 'eu' : 'es';
   document.title =
@@ -65,13 +94,8 @@ function header() {
     (!eu ? 'current' : '') +
     '">ES</button><button data-act="lang:eu" class="' +
     (eu ? 'current' : '') +
-    '">EU</button></div><button class="primary project" data-act="project" aria-label="' +
-    t('Estudio técnico', 'Azterketa teknikoa') +
-    '">' +
-    icon('target', 19) +
-    '<span>' +
-    t('Estudio técnico', 'Azterketa teknikoa') +
-    '</span></button><portal-menu></portal-menu></div>';
+    '">EU</button></div><a class="primary project" href="'+portalPath('proyecto',selected?.code)+'" aria-label="'+
+    t('Mi proyecto','Nire proiektua')+'">'+icon('briefcase-business',19)+'<span>'+t('Mi proyecto','Nire proiektua')+'</span></a><portal-menu></portal-menu></div>';
 }
 const activeFilters = () =>
   Object.entries(f).filter(([k, v]) => v !== '' && v !== false && k !== 'q')
@@ -82,6 +106,7 @@ function searchbar() {
     tab === 'saved'
       ? '<h1>' + t('Espacios guardados', 'Gordetako espazioak') + '</h1>'
       : inventoryTitle() +
+       `<div class="supplyNav"><button data-act="showMarket">${icon('map-pin',15)}${t('Mercado en mapa','Merkatua mapan')}</button><a href="${portalPath('mercado')}">${t('Ofertas privadas','Eskaintza pribatuak')}</a><button data-act="project">${t('Estudio técnico','Azterketa teknikoa')}</button></div>` +
         '<label class="search">' +
         icon('search', 20) +
         '<input type="search" value="' +
@@ -757,7 +782,7 @@ function detail() {
       : '') +
     btn('share', 'share-2', t('Copiar enlace', 'Kopiatu esteka')) +
     book(a) +
-    '</div></div>';
+    '</div></div>'+projectHere(a.code);
   $('#sortbar').innerHTML = '';
   let s =
     '<div class="data">' +
@@ -1090,7 +1115,7 @@ function parkDetail(id) {
     rows = assets.filter((a) => a.park === p.POLIGONOS);
   modal(
     esc(nice(p.POLIGONOS)),
-    dl([
+    (Number(id)<=99?projectHere('p'+id):'')+dl([
       [t('Municipio', 'Udalerria'), p.Munic],
       [t('Cuadrilla', 'Kuadrilla'), p.Cuadrilla],
       [t('Empresas', 'Enpresak'), p.Empresas || '—'],
@@ -1606,6 +1631,7 @@ async function action(op) {
       );
       window.print();
       break;
+    case 'showMarket':await showMarket(); break;
     case 'project':
       command3('new');
       break;
@@ -1945,6 +1971,10 @@ async function boot() {
       .concat(loadJSON('base/names.json'), loadJSON('base/roads.json')),
   );
   const extra = await extras;
+  try{
+    const cadIndex=await loadJSON('portal/land.json')
+    for(const [key,item] of Object.entries(cadIndex))if(ch[key])ch[key].cad=item.cad
+  }catch{notice(t('Comprueba las referencias en Entorno y Catastro.','Egiaztatu erreferentziak Ingurunea eta Katastroa atalean.'))}
   if (extra[3]) visitData = extra[3];
   else {
     notice(
@@ -2043,6 +2073,7 @@ async function boot() {
     return;
   }
   render();
+  if(params.get('mercado')==='1')await showMarket();
   if (params.get('encaje') === '1') {
     siteFit.open(params);
     sync();
